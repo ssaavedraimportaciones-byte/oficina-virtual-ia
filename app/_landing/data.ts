@@ -311,10 +311,9 @@ export const streetX = (i: number) => 15.6 + i * 7
 /** Datos del producto (no métricas de clientes): lo que trae ZeroVisto hoy. */
 /** Solo cifras comprobables: ver app/_landing/resultados.ts. */
 export const FACTS = [
-  { value: '24/7', label: 'atiende de noche, fines de semana y feriados: tu WhatsApp nunca cierra' },
-  { value: '3,5 s', label: 'en responder (mediana medida en respuestas reales)' },
-  { value: '3', label: 'bots en vivo para que los pruebes hoy' },
-  { value: '$45.000', label: `al mes + implementación desde $${SETUP_FEE_BY_TIER.SIMPLE.toLocaleString('es-CL')}, una sola vez` },
+  { value: '24/7', label: 'noches, fines de semana y feriados' },
+  { value: '3,5 s', label: 'en responder (mediana medida)' },
+  { value: '$45.000', label: `al mes + implementación desde $${SETUP_FEE_BY_TIER.SIMPLE.toLocaleString('es-CL')}` },
 ]
 
 /**
@@ -326,18 +325,18 @@ export const LOSS_CAUSES = [
   {
     icon: '⏳',
     title: 'Contestas tarde',
-    text: 'Estás atendiendo, en la cocina o con las manos ocupadas, y el WhatsApp se acumula. Cuando por fin respondes, horas después, ese cliente ya agendó o compró en otra parte.',
+    text: 'Estás atendiendo y el WhatsApp se acumula. Cuando respondes, ese cliente ya compró en otra parte.',
   },
   {
     icon: '🌙',
     title: 'Tu local está cerrado',
-    text: 'Cierras a las 20:00, pero tus clientes siguen escribiendo de noche, el domingo y el feriado. Su mensaje espera hasta mañana… y mañana ya eligieron a otro.',
+    text: 'Tus clientes escriben de noche, el domingo y el feriado. Mañana ya eligieron a otro.',
   },
 ]
 export const LOSS_FIX = {
   icon: '⚡',
   title: 'Tu agente atiende 24/7',
-  text: 'Contesta en segundos, las 24 horas, los 7 días de la semana, también feriados. Agenda, vende y reserva aunque estés ocupado o con el local cerrado: ningún cliente queda en visto.',
+  text: 'Contesta en segundos, a cualquier hora. Agenda, vende y reserva por ti: ningún cliente queda en visto.',
 }
 
 /** Capítulos del riel lateral: toda la página. */
@@ -357,10 +356,8 @@ export const RAIL = [
 
 export const NAV = [
   { id: 'demo', label: 'Pruébalo' },
-  { id: 'noche', label: 'Una noche' },
   { id: 'rubros', label: 'Rubros' },
   { id: 'mesas', label: 'Reservas' },
-  { id: 'ahorro', label: 'Ahorro' },
   { id: 'precios', label: 'Precios' },
   { id: 'empieza', label: 'Cómo empieza' },
 ]
@@ -370,38 +367,6 @@ export const NAV = [
  * (responder con tus datos, agendar, tomar pedidos, derivar a una persona): no
  * hay cifras inventadas; el ahorro se calcula con los números de cada uno.
  */
-export const BENEFITS = [
-  {
-    emoji: '🧑‍💼',
-    title: 'Ahorro de personal',
-    text: 'Las preguntas de siempre —precio, horario, dirección, stock— las contesta el agente. Tu equipo deja de vivir pegado al teléfono.',
-  },
-  {
-    emoji: '🌙',
-    title: 'Ventas fuera de horario',
-    text: 'Responde de noche, fines de semana y feriados. El cliente que escribe a las 23:47 no se va con la competencia.',
-  },
-  {
-    emoji: '⚡',
-    title: 'Respuesta al tiro',
-    text: 'Contesta en segundos, no en horas. Menos clientes que se aburren de esperar y le escriben a otro.',
-  },
-  {
-    emoji: '📅',
-    title: 'Agenda y pedidos en orden',
-    text: 'Las horas y los pedidos quedan registrados en tu panel. Nada de libretas, capturas de pantalla ni mensajes perdidos.',
-  },
-  {
-    emoji: '🎯',
-    title: 'Misma información para todos',
-    text: 'Responde con tus datos y tu catálogo: los mismos precios y condiciones para cada cliente, sin errores al copiar.',
-  },
-  {
-    emoji: '🙋',
-    title: 'Tu equipo, solo en lo importante',
-    text: 'Cuando hace falta una persona —un reclamo, un caso delicado— te pasa la conversación con todo el contexto.',
-  },
-]
 
 /**
  * Ejemplos de otros rubros, para que se entienda que la app no es solo para un
@@ -434,7 +399,7 @@ export const CASES: Caso[] = [
     title: 'Fila larga, celular sonando. Igual nadie se queda sin pedir.',
     accent: [5],
     intro:
-      'Estás con las manos en la plancha y no puedes mirar el teléfono. El agente le dice a Nico dónde estás, le muestra la carta, toma su pedido y se lo deja listo para retirar. Una venta que antes se perdía.',
+      'Tú en la plancha, sin mirar el teléfono. El agente le muestra la carta a Nico, toma su pedido y se lo deja listo para retirar.',
     name: 'Pancho Rodante',
     place: 'Food truck · Plaza Ñuñoa · viernes 21:34',
     messages: [
@@ -465,7 +430,7 @@ export const CASES: Caso[] = [
     title: 'Le duele una muela a las 22:10. Mañana es tu paciente.',
     accent: [10, 11],
     intro:
-      'La clínica cerró y Camila no puede dormir del dolor. Si nadie le contesta, mañana a primera hora llama a otra clínica. El agente entiende la urgencia, le agenda la primera hora y avisa al equipo para que la prioricen.',
+      'La clínica cerró y Camila no puede dormir. El agente entiende la urgencia, le da la primera hora y avisa al equipo.',
     name: 'Clínica Sonrisa',
     place: 'Clínica dental · martes 22:10',
     messages: [
@@ -503,7 +468,7 @@ export const RESERVA_CASO: Caso = {
   title: 'Te piden mesa en plena hora peak. El agente la reserva.',
   accent: [10],
   intro:
-    'Tú estás atendiendo el salón y no alcanzas a contestar. El agente le ofrece una mesa libre, le dice exactamente dónde se va a sentar —frente al ventanal, al sol o a la sombra, en la terraza— y se la deja reservada. Una mesa que antes quedaba vacía.',
+    'Tú atiendes el salón. El agente ofrece una mesa libre, le dice dónde se va a sentar y la deja reservada.',
   name: 'Altura Bistró',
   place: 'Restaurante · pisos 11 y 12 · jueves 18:42',
   messages: [
@@ -539,7 +504,7 @@ export const STEPS = [
   { title: 'Elige tu rubro', text: 'El agente parte con el tono y las preguntas de tu tipo de negocio. Tú ajustas lo que quieras.' },
   {
     title: 'Cárgale tu información',
-    text: 'Precios, horarios, servicios y productos. Es lo único que el agente puede afirmar, así que no inventa. Sube tu carta en foto, PDF o Excel, o tráela desde tu sitio o tu Instagram.',
+    text: 'Precios, horarios, servicios y productos. Sube tu carta en foto, PDF o Excel. El agente solo afirma lo que cargaste.',
   },
   { title: 'Conecta tus canales', text: 'Tu WhatsApp Business o tu Instagram. Antes lo pruebas en el simulador, escribiendo como si fueras el cliente.' },
   { title: 'Tú te dedicas a tu negocio', text: 'El agente atiende. Tú recibes las horas agendadas, los pedidos registrados y los casos que necesitan a una persona.' },

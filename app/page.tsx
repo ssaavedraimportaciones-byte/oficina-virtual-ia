@@ -16,8 +16,7 @@ import Demo from './_landing/Demo'
 import Ticker from './_landing/Ticker'
 import Precios from './_landing/Precios'
 import { CasoPhone, CasoSteps } from './_landing/CasoParts'
-import { BENEFITS, CASES, FACTS, GUARDRAILS, INTEGRATIONS, LOSS_CAUSES, LOSS_FIX, MULTI, STEPS, STREET } from './_landing/data'
-import { MEASURED } from './_landing/resultados'
+import { CASES, FACTS, GUARDRAILS, INTEGRATIONS, LOSS_CAUSES, LOSS_FIX, MULTI, STEPS, STREET } from './_landing/data'
 import '@fontsource-variable/archivo/wdth.css'
 import '@fontsource-variable/fraunces/index.css'
 import '@fontsource-variable/fraunces/wght-italic.css'
@@ -26,11 +25,12 @@ import './_landing/landing.css'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-function SectionHead({ id, n, label, title, intro, accent = [], breakAfter = [], big = false }: { id: string; n: string; label: string; title: string; intro?: string; accent?: number[]; breakAfter?: number[]; big?: boolean }) {
+function SectionHead({ id, n, label, title, intro, accent = [], breakAfter = [], big = false }: { id: string; n?: string; label: string; title: string; intro?: string; accent?: number[]; breakAfter?: number[]; big?: boolean }) {
   return (
     <header className={`zv-head${big ? ' zv-head--big' : ''}`} data-reveal>
       <p className="zv-label" data-reveal-item>
-        <span>{n}</span> — {label}
+        {n && <><span>{n}</span> — </>}
+        {label}
       </p>
       <h2 id={id} className={`zv-h2${big ? ' zv-h2--case' : ''}`}>
         <SplitWords text={title} accent={accent} breakAfter={breakAfter} />
@@ -51,7 +51,7 @@ function Hero() {
         <div className="zv-hero-grid">
           <div className="zv-hero-main">
             <p className="zv-label zv-hero-k">
-              <span>00</span> — Atención con IA para WhatsApp e Instagram
+              Atención con IA para WhatsApp e Instagram
             </p>
             <h1 id="zv-hero-title" className="zv-h1">
               <SplitWords text="Más horas agendadas. Cero clientes en visto." accent={[2, 6]} breakAfter={[2]} />
@@ -59,9 +59,8 @@ function Hero() {
           </div>
           <div className="zv-hero-side">
             <p className="zv-lead">
-              Cuando nadie contesta —porque estás ocupado o ya cerraste—, tu cliente le escribe a otro local. Con
-              ZeroVisto tu WhatsApp e Instagram contestan en segundos, <strong>24/7</strong>: agendan horas, reservan
-              mesas y toman pedidos aunque tu local esté cerrado.
+              Tu WhatsApp e Instagram contestan en segundos, <strong>24/7</strong>: agendan horas, reservan mesas y
+              toman pedidos aunque estés ocupado o ya hayas cerrado.
             </p>
             <div className="zv-cta-row">
               <a href="#demo" className="zv-btn" data-magnetic data-cursor="Probar">
@@ -99,12 +98,11 @@ function Porque() {
       <div className="zv-col zv-col--wide">
         <SectionHead
           id="zv-porque-title"
-          n="!"
           label="Por qué se te van los clientes"
           title="Si no contestas, le escriben al de al lado."
           accent={[3, 4, 5, 6, 7, 8]}
           breakAfter={[2]}
-          intro="Quien escribe por WhatsApp quiere respuesta ahora. Si no la recibe, no espera: le escribe a otro negocio y se queda con el primero que contesta. Cada mensaje sin responder es un cliente que se va con tu competencia."
+          intro="Quien escribe por WhatsApp quiere respuesta ahora. Si no la recibe, se queda con el primero que contesta."
         />
         <ul className="zv-porque-grid" data-reveal>
           {LOSS_CAUSES.map((c) => (
@@ -124,16 +122,6 @@ function Porque() {
             <p>{LOSS_FIX.text}</p>
           </li>
         </ul>
-        <div className="zv-247" data-reveal>
-          <p className="zv-247-v" data-reveal-item>
-            24/7
-          </p>
-          <p className="zv-247-t" data-reveal-item>
-            Tu agente no duerme, no sale a almorzar y no se toma feriados. Responde en{' '}
-            <strong>{MEASURED.medianSeconds} segundos</strong> (mediana medida en respuestas reales), a las 3 de la
-            tarde o a las 3 de la mañana.
-          </p>
-        </div>
       </div>
     </section>
   )
@@ -146,10 +134,9 @@ function Rubros() {
         <div className="zv-col">
           <SectionHead
             id="zv-rubros-title"
-            n="06"
             label="Rubros"
             title="Sirve para tu negocio, sea cual sea."
-            intro="Uñas, dentistas, talleres, restaurantes… Cada negocio parte con su plantilla: el agente ya sabe qué preguntar en tu rubro. Tú solo ajustas."
+            intro="Cada rubro parte con su plantilla: el agente ya sabe qué preguntar. Tú solo ajustas."
           />
           <ol className="zv-index" data-reveal>
             {/* El local de esta noche: queda activo hasta que la calle empieza a encenderse */}
@@ -180,7 +167,6 @@ function Rubros() {
               <span className="zv-tag-l">
                 {s.emoji} {s.label}
               </span>
-              <span className="zv-tag-d">{s.does}</span>
             </div>
           ))}
         </div>
@@ -194,7 +180,7 @@ function Negocios() {
     <section id="negocios" className="zv-sec zv-negocios" data-section="negocios" aria-labelledby="zv-negocios-title">
       <div className="zv-sticky">
         <div className="zv-col">
-          <SectionHead id="zv-negocios-title" n="07" label="Varios negocios" title="Muchos negocios. Cero mezcla." accent={[2, 3]} />
+          <SectionHead id="zv-negocios-title" label="Varios negocios" title="Muchos negocios. Cero mezcla." accent={[2, 3]} />
           <div className="zv-cols" data-reveal>
             {MULTI.map((m, i) => (
               <article key={m.title} className="zv-card" data-reveal-item data-tilt>
@@ -225,10 +211,9 @@ function Limites() {
       <div className="zv-col zv-col--wide">
         <SectionHead
           id="zv-limites-title"
-          n="08"
           label="Con los pies en la tierra"
           title="Tranquilo: no inventa ni se manda solo."
-          intro="Si no sabe algo, lo dice. Si el cliente reclama, te lo pasa. Un agente que atiende a las once de la noche tiene que saber cuándo parar, y este ya viene así."
+          intro="Si no sabe algo, lo dice. Si el cliente reclama, te lo pasa."
         />
         <ol className="zv-list" data-reveal>
           {GUARDRAILS.map((g, i) => (
@@ -274,11 +259,10 @@ function Integraciones() {
       <div className="zv-col zv-col--wide">
         <SectionHead
           id="zv-integra-title"
-          n="∞"
           label="Se conecta con lo que ya usas"
           title="Toda tu operación, dentro del chat."
           accent={[2]}
-          intro="Atiende por WhatsApp e Instagram, entiende las notas de voz, carga tu carta desde una foto, cobra con Mercado Pago o transferencia y reserva mesas, sin que tu cliente salga de la conversación."
+          intro="Agenda, cobra y reserva sin que tu cliente salga de la conversación."
         />
         <ul className="zv-integra-grid" data-reveal>
           {INTEGRATIONS.map((it) => (
@@ -290,9 +274,6 @@ function Integraciones() {
                 <div className="zv-integra-body">
                   <p className="zv-integra-name">
                     {it.name}
-                    <span className={`zv-integra-badge zv-integra-badge--${it.status}`}>
-                      {it.status === 'live' ? 'Ya conectas' : 'En camino'}
-                    </span>
                   </p>
                   <p className="zv-integra-text">{it.text}</p>
                 </div>
@@ -300,9 +281,6 @@ function Integraciones() {
             </li>
           ))}
         </ul>
-        <p className="zv-integra-note" data-reveal-item>
-          ¿Usas otra herramienta? Escríbenos y vemos cómo conectarla.
-        </p>
       </div>
     </section>
   )
@@ -314,24 +292,12 @@ function Resuelve() {
       <div className="zv-col zv-col--wide">
         <SectionHead
           id="zv-ahorro-title"
-          n="$"
           label="Lo que resuelve"
           title="Menos horas contestando. Más tiempo para tu negocio."
           accent={[4]}
-          intro="Cada pregunta que el agente contesta solo es tiempo que tu equipo recupera. Esto es lo que resuelve en el día a día, y abajo, la cuenta con tus propios números."
+          intro="Cada pregunta que el agente contesta es tiempo que tu equipo recupera. Haz la cuenta con tus números."
           big
         />
-        <ul className="zv-benefit-grid" data-reveal>
-          {BENEFITS.map((b) => (
-            <li key={b.title} className="zv-benefit" data-reveal-item>
-              <span className="zv-benefit-ico" aria-hidden="true">
-                {b.emoji}
-              </span>
-              <h3 className="zv-benefit-title">{b.title}</h3>
-              <p className="zv-benefit-text">{b.text}</p>
-            </li>
-          ))}
-        </ul>
         <div data-reveal>
           <Ahorro />
         </div>
@@ -344,7 +310,7 @@ function Empieza() {
   return (
     <section id="empieza" className="zv-sec zv-empieza" data-section="empieza" aria-labelledby="zv-empieza-title">
       <div className="zv-col zv-col--wide">
-        <SectionHead id="zv-empieza-title" n="09" label="Cómo empieza" title="Listo para esta noche, en cuatro pasos." />
+        <SectionHead id="zv-empieza-title" label="Cómo empieza" title="Listo para esta noche, en cuatro pasos." />
         <ol className="zv-steps" data-reveal>
           {STEPS.map((s, i) => (
             <li key={s.title} className="zv-step" data-reveal-item data-tilt>
@@ -366,14 +332,13 @@ function Final() {
     <section id="final" className="zv-sec zv-final" data-section="final" aria-labelledby="zv-final-title">
       <div className="zv-col" data-reveal>
         <p className="zv-label" data-reveal-item>
-          <span>10</span> — Esta noche
+          Esta noche
         </p>
         <h2 id="zv-final-title" className="zv-h2 zv-h2--xl">
           <SplitWords text="Que ningún cliente más quede en visto." accent={[6]} />
         </h2>
         <p className="zv-intro" data-reveal-item>
-          Escríbele a uno de nuestros bots y compruébalo en tu WhatsApp. Si te convence, dejamos el tuyo
-          funcionando en tu número.
+          Pruébalo en tu WhatsApp. Si te convence, dejamos el tuyo funcionando en tu número.
         </p>
         <div className="zv-cta-row" data-reveal-item>
           <a href="#demo" className="zv-btn" data-magnetic data-cursor="Probar">
@@ -382,9 +347,6 @@ function Final() {
           <a href={COMPANY_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="zv-btn zv-btn--ghost" data-magnetic data-cursor="Contratar">
             Contratar
           </a>
-          <Link href="/panel" className="zv-btn zv-btn--ghost" data-magnetic data-cursor="Entrar">
-            Ya tengo cuenta
-          </Link>
         </div>
         <div className="zv-contact" data-reveal-item>
           <p>¿Dudas sobre precios o si sirve para tu negocio?</p>

@@ -1,6 +1,5 @@
 import QRCode from 'qrcode'
-import { COMPANY_SALES_LIVE, COMPANY_SALES_WHATSAPP, COMPANY_WHATSAPP_URL } from '@/lib/legal'
-import { DEMO_BOTS, MEASURED, waLink } from './resultados'
+import { DEMO_BOTS, waLink } from './resultados'
 
 /**
  * La prueba que no se puede fingir: el visitante le escribe al agente desde su
@@ -26,15 +25,14 @@ export default async function Demo() {
       <div className="zv-col zv-col--wide">
         <header className="zv-head">
           <p className="zv-label">
-            <span>▶</span> — En vivo, ahora mismo
+            En vivo, ahora mismo
           </p>
           <h2 id="zv-demo-title" className="zv-h2">
             No nos creas. <em>Escríbele.</em>
           </h2>
           <p className="zv-intro">
-            Estos tres negocios de demostración están conectados de verdad y los atiende el mismo
-            agente que vas a tener tú. Escríbeles desde tu WhatsApp, a la hora que sea, y mira cómo
-            responde, agenda y reserva.
+            Tres negocios de demostración, conectados de verdad con el mismo agente que tendrás tú.
+            Escríbeles desde tu WhatsApp, a la hora que sea.
           </p>
         </header>
 
@@ -80,7 +78,6 @@ export default async function Demo() {
                     Escribirle <span aria-hidden="true">↗</span>
                   </a>
                   <p className="zv-demo-phone">{bot.phone}</p>
-                  <p className="zv-demo-hint">Desde el computador, escanea el código con tu celular.</p>
                 </div>
               </div>
             </li>
@@ -88,20 +85,9 @@ export default async function Demo() {
         </ul>
 
         <p className="zv-demo-measure" data-reveal>
-          <strong>{MEASURED.medianSeconds} segundos</strong> es lo que tarda en responder, en la
-          mitad de los casos: medido sobre {MEASURED.sample} respuestas reales de estos agentes (
-          {MEASURED.measuredOn}). Una persona ocupada tarda horas, o no contesta.
+          ¿Estás en el computador? Escanea el código con tu celular.
         </p>
 
-        {COMPANY_SALES_LIVE && (
-          <p className="zv-demo-sales" data-reveal>
-            ¿Quieres saber cuánto te costaría o si sirve para tu rubro? Nuestras ventas también las
-            atiende un agente de ZeroVisto:{' '}
-            <a href={COMPANY_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" data-cursor="WhatsApp">
-              escríbele al {COMPANY_SALES_WHATSAPP} ↗
-            </a>
-          </p>
-        )}
       </div>
     </section>
   )

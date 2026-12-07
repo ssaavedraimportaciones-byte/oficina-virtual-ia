@@ -38,22 +38,20 @@ const COMMON_TIER = 'ESTANDAR' as const
  * negocios reales para que cada uno se ubique sin saber de "canales".
  */
 export default function Precios() {
-  const example = { plan: 'BASICO' as const, tier: COMMON_TIER }
   return (
     <section id="precios" className="zv-sec zv-precios" data-section="precios" aria-labelledby="zv-precios-title">
       <div className="zv-col zv-col--wide">
         <header className="zv-head">
           <p className="zv-label">
-            <span>$</span> — Precios
+            Precios
           </p>
           <h2 id="zv-precios-title" className="zv-h2">
             Se paga solo con <em>tres clientes</em> al mes.
           </h2>
           <p className="zv-intro">
-            Pagas una mensualidad y, una sola vez al empezar, la implementación: te lo dejamos funcionando. Si cada
-            hora agendada o pedido te deja {clp(TICKET_EJEMPLO)}, el plan Básico se paga con{' '}
-            {Math.ceil(PLAN_MONTHLY_CLP.BASICO / TICKET_EJEMPLO)} clientes que antes se perdían.{' '}
-            <a href="#ahorro">Haz la cuenta con tus números</a>.
+            Si cada hora agendada o pedido te deja {clp(TICKET_EJEMPLO)}, el plan Básico se paga con{' '}
+            {Math.ceil(PLAN_MONTHLY_CLP.BASICO / TICKET_EJEMPLO)} clientes que antes se perdían. Todos los planes atienden
+            24/7 por WhatsApp e Instagram, con agenda, reservas de mesa, pedidos y notas de voz.
           </p>
         </header>
 
@@ -84,9 +82,6 @@ export default function Precios() {
                   <li>
                     {respuestas === null ? 'Respuestas sin límite' : `${respuestas.toLocaleString('es-CL')} respuestas del agente al mes`}
                   </li>
-                  <li>Atiende 24/7: noches, fines de semana y feriados</li>
-                  <li>Agenda, reservas de mesa, pedidos y notas de voz</li>
-                  <li>WhatsApp e Instagram en un solo panel</li>
                 </ul>
                 <a
                   href={COMPANY_WHATSAPP_URL}
@@ -108,14 +103,9 @@ export default function Precios() {
             <p className="zv-setup-k">Implementación · se paga una sola vez</p>
             <h3 className="zv-setup-title">¿Cuánto cuesta dejarlo funcionando?</h3>
             <p className="zv-setup-lead">
-              Depende de lo que tu agente tenga que hacer. Ubica tu negocio en una de estas tres opciones; si tienes
-              dudas, te decimos cuál te corresponde antes de contratar, sin sorpresas.
+              Conectamos tu WhatsApp, cargamos tu información y lo probamos contigo. El precio depende de lo que tu
+              agente tenga que hacer; si dudas, te decimos cuál te corresponde antes de contratar.
             </p>
-            <ul className="zv-setup-list">
-              <li>Conectamos tu WhatsApp y lo dejamos verificado ante Meta.</li>
-              <li>Cargamos tu carta o servicios, precios, horarios y preguntas frecuentes.</li>
-              <li>Lo probamos contigo antes de que hable con tus clientes.</li>
-            </ul>
           </div>
 
           <ol className="zv-setup-tiers" data-reveal-item>
@@ -135,19 +125,10 @@ export default function Precios() {
               <strong>¿Más de un local?</strong> Cada local adicional suma {clp(SETUP_FEE_EXTRA_CLP)}: reutilizamos tu
               configuración y solo cargamos lo propio de ese local.
             </p>
-            <p className="zv-setup-example">
-              <strong>Ejemplo:</strong> un food truck en plan {PLAN_LABEL[example.plan]} paga{' '}
-              {clp(SETUP_FEE_BY_TIER[example.tier])} una vez al empezar y después {clp(PLAN_MONTHLY_CLP[example.plan])} al
-              mes. Nada más.
-            </p>
           </div>
         </div>
 
         <div className="zv-price-notes zv-precios-notes" data-reveal>
-          <p data-reveal-item>
-            <strong>Antes de contratar, pruébalo:</strong> escríbele a nuestros{' '}
-            <a href="#demo">bots en vivo</a> y mira cómo atenderían a tus clientes.
-          </p>
           <p data-reveal-item>
             <strong>Sin permanencia:</strong> cancelas cuando quieras desde tu cuenta y sigues usándolo hasta el final del mes ya pagado.
           </p>

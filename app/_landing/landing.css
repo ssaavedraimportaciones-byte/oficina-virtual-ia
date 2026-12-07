@@ -1537,32 +1537,10 @@
   font-size: 0.98rem;
   color: var(--zv-bone);
 }
-.zv-integra-badge {
-  font-family: var(--zv-mono);
-  font-size: 0.52rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  padding: 0.16rem 0.42rem;
-  border-radius: 999px;
-  white-space: nowrap;
-}
-.zv-integra-badge--live {
-  color: #10140a;
-  background: var(--zv-amber);
-}
-.zv-integra-badge--soon {
-  color: var(--zv-dim);
-  border: 1px solid var(--zv-line);
-}
 .zv-integra-text {
   margin-top: 0.3rem;
   font-size: 0.82rem;
   line-height: 1.5;
-  color: var(--zv-soft);
-}
-.zv-integra-note {
-  margin-top: 1.6rem;
-  font-size: 0.86rem;
   color: var(--zv-soft);
 }
 @media (max-width: 899px) {
@@ -1597,60 +1575,7 @@
   );
   pointer-events: none;
 }
-.zv-benefit-grid {
-  list-style: none;
-  margin: 2.4rem 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.9rem;
-}
-.zv-benefit {
-  position: relative;
-  padding: 1.25rem 1.25rem 1.3rem;
-  border: 1px solid var(--zv-line);
-  border-radius: 14px;
-  background: rgba(5, 9, 19, 0.66);
-  overflow: hidden;
-  transition: border-color 0.3s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.zv-benefit::after {
-  content: '';
-  position: absolute;
-  left: 1.25rem;
-  right: 1.25rem;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 179, 71, 0.65), transparent);
-  opacity: 0.55;
-}
-.zv-benefit:hover {
-  border-color: rgba(255, 179, 71, 0.45);
-  transform: translateY(-3px);
-}
 /* El ahorro de personal va primero y destacado */
-.zv-benefit:first-child {
-  border-color: rgba(255, 179, 71, 0.45);
-  background: rgba(24, 16, 6, 0.62);
-}
-.zv-benefit-ico {
-  font-size: 1.6rem;
-  line-height: 1;
-}
-.zv-benefit-title {
-  margin: 0.8rem 0 0;
-  font-family: var(--zv-sans);
-  font-stretch: 108%;
-  font-size: 1.06rem;
-  font-weight: 600;
-  color: var(--zv-bone);
-}
-.zv-benefit-text {
-  margin-top: 0.4rem;
-  font-size: 0.86rem;
-  line-height: 1.55;
-  color: var(--zv-soft);
-}
 .zv-calc {
   margin-top: 2.4rem;
   display: grid;
@@ -1810,17 +1735,11 @@
   line-height: 1.5;
   color: var(--zv-dim);
 }
-@media (max-width: 1200px) and (min-width: 900px) {
-  .zv-benefit-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 899px) {
   .zv-ahorro {
     padding-top: 5rem;
     padding-bottom: 5rem;
   }
-  .zv-benefit-grid,
   .zv-calc {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2386,11 +2305,6 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--zv-amber);
-}
-.zv-tag-d {
-  font-size: 0.86rem;
-  line-height: 1.45;
-  color: var(--zv-bone);
 }
 @media (max-width: 899px) {
   .zv-tags {
@@ -3442,11 +3356,6 @@
   color: var(--zv-bone);
   font-size: 0.95rem;
 }
-.zv-demo-hint {
-  margin: 0;
-  color: var(--zv-dim);
-  font-size: 0.82rem;
-}
 .zv-demo-measure {
   margin: 1.8rem 0 0;
   max-width: 62ch;
@@ -3527,39 +3436,9 @@
 .zv-porque-card--fix h3 {
   color: var(--zv-amber);
 }
-.zv-247 {
-  margin-top: 1.8rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem 1.6rem;
-}
-.zv-247-v {
-  font-family: var(--zv-sans);
-  font-weight: 250;
-  font-stretch: 112%;
-  font-size: clamp(3.4rem, 7vw, 6rem);
-  line-height: 0.9;
-  letter-spacing: -0.02em;
-  color: var(--zv-amber);
-  text-shadow: 0 0 40px rgba(255, 179, 71, 0.35);
-}
-.zv-247-t {
-  max-width: 46ch;
-  font-size: 1.05rem;
-  line-height: 1.6;
-  color: var(--zv-soft);
-  text-shadow:
-    0 1px 2px rgba(3, 5, 12, 0.9),
-    0 0 16px rgba(3, 5, 12, 0.6);
-}
-.zv-247-t strong {
-  color: var(--zv-bone);
-}
 /* En el celular el QR no sirve (ya estás en el teléfono): queda el botón. */
 @media (max-width: 720px), (pointer: coarse) {
-  .zv-demo-qr,
-  .zv-demo-hint {
+  .zv-demo-qr {
     display: none;
   }
 }
@@ -3666,19 +3545,6 @@
     padding-block: 0.95rem;
     font-size: 0.85rem;
   }
-}
-.zv-demo-sales {
-  margin: 1rem 0 0;
-  max-width: 62ch;
-  color: var(--zv-soft);
-  font-size: 1.05rem;
-  line-height: 1.6;
-}
-.zv-demo-sales a {
-  color: var(--zv-amber);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 /* Las notas quedan sobre la calle iluminada: un panel leve para que no compitan con las ventanas */
 .zv-precios-notes {
@@ -3840,25 +3706,6 @@
   box-shadow: 0 10px 26px -14px var(--tone);
 }
 
-/* Beneficios: un color por tarjeta, con el ícono en una placa */
-.zv-benefit { --tone: #ffb347; border-top: 3px solid var(--tone); }
-.zv-benefit:nth-child(2) { --tone: #a78bfa; }
-.zv-benefit:nth-child(3) { --tone: #34e0a8; }
-.zv-benefit:nth-child(4) { --tone: #ff8a5c; }
-.zv-benefit:nth-child(5) { --tone: #53bdeb; }
-.zv-benefit:nth-child(6) { --tone: #ff6fa8; }
-.zv-benefit-ico {
-  display: inline-grid;
-  place-items: center;
-  width: 2.8rem;
-  height: 2.8rem;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--tone) 22%, transparent);
-}
-.zv-benefit-text {
-  font-size: 0.95rem;
-}
-
 /* Pasos: número en el color de cada etapa */
 .zv-step:nth-child(1) .zv-step-n { color: #ffb347; }
 .zv-step:nth-child(2) .zv-step-n { color: #ff8a5c; }
@@ -4009,26 +3856,6 @@
   line-height: 1.55;
   color: var(--zv-soft);
 }
-.zv-setup-list {
-  grid-column: 2;
-  grid-row: 2 / span 2;
-  margin: 0.3rem 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 0.45rem;
-  color: var(--zv-soft);
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-.zv-setup-list li {
-  display: flex;
-  gap: 0.55rem;
-}
-.zv-setup-list li::before {
-  content: '✓';
-  color: var(--zv-amber);
-}
 .zv-setup-tiers {
   margin: 0;
   padding: 0;
@@ -4104,12 +3931,6 @@
 .zv-setup-foot strong {
   color: var(--zv-bone);
 }
-.zv-setup-example {
-  padding: 0.7rem 0.9rem;
-  border-radius: 10px;
-  border: 1px dashed rgba(255, 179, 71, 0.45);
-  background: rgba(255, 179, 71, 0.06);
-}
 @media (max-width: 760px) {
   .zv-setup {
     padding: 1.2rem;
@@ -4118,8 +3939,7 @@
     grid-template-columns: 1fr;
   }
   .zv-setup-title,
-  .zv-setup-lead,
-  .zv-setup-list {
+.zv-setup-lead {
     grid-column: 1;
     grid-row: auto;
   }

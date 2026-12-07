@@ -9,26 +9,9 @@ import { SplitWords } from './Stage'
  */
 
 const POINTS = [
-  {
-    title: 'El croquis de cada piso',
-    text: 'Arrastras mesas redondas, cuadradas o largas, con su nombre y cuántas personas caben. También la barra, las puertas y la terraza.',
-  },
-  {
-    title: 'Ventana, sol o sombra',
-    text: 'Marcas qué ventanas dan al sol y cuáles a la sombra. Las mesas pegadas a una quedan como «de ventana» y toman su lado, sin marcarlas una por una.',
-  },
-  {
-    title: 'Reservas sin choques',
-    text: 'Antes de confirmar, el agente revisa el horario, cuántos caben y las otras reservas. Si no hay lo que pidieron, ofrece otra mesa u otra hora.',
-  },
-  {
-    title: 'Tolerancia de 15 minutos',
-    text: 'El agente avisa al confirmar hasta qué hora se guarda la mesa. Si el cliente no llega, la liberas con un toque y queda libre para otra reserva.',
-  },
-  {
-    title: 'Tu salón de un vistazo',
-    text: 'En el panel ves qué mesas están tomadas a cualquier hora y anotas las reservas que llegan por teléfono.',
-  },
+  { title: 'Dibujas tu salón', text: 'Mesas, barra, terraza y ventanas, piso por piso.' },
+  { title: 'Reservas sin choques', text: 'Revisa horario, capacidad y otras reservas antes de confirmar.' },
+  { title: 'Lo ves todo en el panel', text: 'Qué mesas están tomadas y las reservas que llegan por teléfono.' },
 ]
 
 export default function Mesas() {

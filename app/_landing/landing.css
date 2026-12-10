@@ -896,7 +896,7 @@
 }
 .zv-shade--stage {
   background:
-    linear-gradient(0deg, rgba(3, 5, 12, 0.86) 0%, rgba(3, 5, 12, 0.5) 18%, rgba(3, 5, 12, 0) 36%),
+    linear-gradient(0deg, rgba(3, 5, 12, 0.68) 0%, rgba(3, 5, 12, 0.34) 16%, rgba(3, 5, 12, 0) 32%),
     linear-gradient(180deg, rgba(3, 5, 12, 0.55) 0%, rgba(3, 5, 12, 0) 26%);
 }
 .zv-shade--left,
@@ -921,13 +921,15 @@
   left: 0;
   right: 0;
   height: var(--zv-bar);
-  background: #000;
+  /* Cintas de cine suaves: se funden con la escena en vez de tapar la ciudad con un bloque negro */
+  background: linear-gradient(0deg, rgba(3, 5, 12, 0.82) 0%, rgba(3, 5, 12, 0.5) 55%, rgba(3, 5, 12, 0) 100%);
   z-index: 8;
   transform: scaleY(0);
 }
 .zv-bar--top {
   top: 0;
   transform-origin: top;
+  background: linear-gradient(180deg, rgba(3, 5, 12, 0.82) 0%, rgba(3, 5, 12, 0.5) 55%, rgba(3, 5, 12, 0) 100%);
 }
 .zv-bar--bottom {
   bottom: 0;

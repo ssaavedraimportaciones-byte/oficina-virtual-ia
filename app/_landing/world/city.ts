@@ -6,6 +6,7 @@ import {
   barkTexture,
   curtainTexture,
   facadeTexture,
+  glassTexture,
   glowTexture,
   groundRoughness,
   leafClusterTexture,
@@ -225,8 +226,11 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
 
   // Un brillo de luna tenue en la fachada (con su propia textura): de noche se leen
   // ladrillos, pisos y balcones en vez de bloques negros; de día no se nota.
+  facade.anisotropy = 8
   const buildingMat = new THREE.MeshStandardMaterial({
     map: facade,
+    bumpMap: facade,
+    bumpScale: 2.2,
     vertexColors: true,
     roughness: 0.92,
     metalness: 0,
@@ -248,17 +252,24 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
     dummy.updateMatrix()
     return dummy.matrix
   }
-  const frames = new THREE.InstancedMesh(new THREE.BoxGeometry(1.12, 1.42, 0.1), new THREE.MeshStandardMaterial({ color: '#23252b', roughness: 0.6 }), windowSlots.length)
+  const frames = new THREE.InstancedMesh(new THREE.BoxGeometry(1.12, 1.42, 0.1), new THREE.MeshStandardMaterial({ color: '#3d424e', roughness: 0.5, metalness: 0.2 }), windowSlots.length)
   const sills = new THREE.InstancedMesh(new THREE.BoxGeometry(1.26, 0.08, 0.22), new THREE.MeshStandardMaterial({ color: '#a7a39a', roughness: 0.8 }), windowSlots.length)
   const litSlots = windowSlots.filter((s) => s.lit)
   const darkSlots = windowSlots.filter((s) => !s.lit)
   const litMat = new THREE.MeshBasicMaterial({ map: curtainTexture(), color: 0xffffff })
   const litPanes = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.94, 1.24), litMat, Math.max(1, litSlots.length))
-  const darkPanes = new THREE.InstancedMesh(
-    new THREE.PlaneGeometry(0.94, 1.24),
-    new THREE.MeshStandardMaterial({ color: '#141a26', roughness: 0.12, metalness: 0.85, envMapIntensity: 1.2 }),
-    Math.max(1, darkSlots.length),
-  )
+  // Vidrio apagado: refleja el cielo y deja entrever el cuarto; con emisión mínima para que nunca sea un hueco negro
+  const glass = glassTexture()
+  const darkMat = new THREE.MeshStandardMaterial({
+    map: glass,
+    emissive: '#2a4470',
+    emissiveMap: glass,
+    emissiveIntensity: 0.4,
+    roughness: 0.14,
+    metalness: 0.55,
+    envMapIntensity: 1.3,
+  })
+  const darkPanes = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.94, 1.24), darkMat, Math.max(1, darkSlots.length))
   windowSlots.forEach((s, i) => {
     frames.setMatrixAt(i, place(s.x, s.y, s.z + s.dir * 0.04, s.dir))
     sills.setMatrixAt(i, place(s.x, s.y - 0.74, s.z + s.dir * 0.1, s.dir))
@@ -270,7 +281,15 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
     if (rand() < 0.18) tint.setHSL(0.6, 0.15, 0.6) // alguna luz fría (tele encendida)
     litPanes.setColorAt(i, tint)
   })
-  darkSlots.forEach((s, i) => darkPanes.setMatrixAt(i, place(s.x, s.y, s.z + s.dir * 0.1, s.dir)))
+  darkSlots.forEach((s, i) => {
+    darkPanes.setMatrixAt(i, place(s.x, s.y, s.z + s.dir * 0.1, s.dir))
+    // Cada vidrio con su propio tono y brillo: azul, verdoso o violáceo
+    tint.setHSL(0.55 + rand() * 0.14, 0.2 + rand() * 0.25, 0.7 + rand() * 0.4)
+    darkPanes.setColorAt(i, tint)
+  })
+  // Algunas ventanas con la tele encendida: titilan en azul frío
+  const flicker = litSlots.map((_, i) => i).filter(() => rand() < 0.12).slice(0, 10)
+  const tv = new THREE.Color()
   for (const m of [frames, sills, litPanes, darkPanes]) {
     m.instanceMatrix.needsUpdate = true
     if (m.instanceColor) m.instanceColor.needsUpdate = true
@@ -662,6 +681,15 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
       poolMat.opacity = 0.5 * L.lamps
       lampLights.forEach((l) => (l.intensity = 14 * L.lamps))
       litMat.color.setScalar(0.25 + 1.0 * L.windows)
+      darkMat.emissiveIntensity = 0.12 + 0.32 * L.windows
+      if (L.windows > 0.2 && litPanes.instanceColor) {
+        flicker.forEach((idx, k) => {
+          const f = 0.5 + 0.5 * Math.sin(t * (2.3 + k * 0.7) + k * 1.9) * Math.sin(t * (9 + k) + k)
+          tv.setHSL(0.58, 0.45, 0.32 + 0.3 * Math.abs(f))
+          litPanes.setColorAt(idx, tv)
+        })
+        litPanes.instanceColor.needsUpdate = true
+      }
       mistUniforms.uTime.value = t
       mistUniforms.uLevel.value = L.mist
       mistUniforms.uColor.value.copy(L.fog).lerp(new THREE.Color('#c9d3ea'), 0.35)

@@ -78,45 +78,166 @@ export const discTexture = () =>
     }
   })
 
-/** Estuco con losas marcadas, manchas de lluvia y desgaste. Se tiñe con el color de cada edificio. */
+/**
+ * Muro de ladrillo con estuco desgastado: el yeso se cae por partes y deja ver el ladrillo, hay losas
+ * con sombra, chorreados de lluvia, manchas de humedad y grietas. En escala de grises (cada edificio la
+ * tiñe con su color) y a 1024 px para que no se pixele de cerca. También sirve de mapa de relieve.
+ */
 export const facadeTexture = () =>
   repeat(
-    canvasTexture(512, 512, (g, w, h) => {
+    canvasTexture(1024, 1024, (g, w, h) => {
       const rand = mulberry32(31)
-      g.fillStyle = '#c9c4bb'
+      // Ladrillo: la junta queda en el fondo oscuro, cada ladrillo con su propio tono
+      g.fillStyle = '#6f6a63'
       g.fillRect(0, 0, w, h)
-      speckle(g, w, h, rand, 9000, 0.09)
-      speckle(g, w, h, rand, 2500, 0.07, true)
-      // Losas cada piso (la textura se repite cada ~2.1 unidades)
-      for (const y of [0, 256]) {
-        g.fillStyle = 'rgba(0,0,0,0.2)'
-        g.fillRect(0, y, w, 3)
-        g.fillStyle = 'rgba(255,255,255,0.12)'
-        g.fillRect(0, y + 3, w, 2)
+      const bh = 34
+      const bw = 100
+      for (let row = 0; row * bh < h + bh; row += 1) {
+        const off = (row % 2) * (bw / 2)
+        for (let x = -bw; x < w + bw; x += bw) {
+          const l = 135 + Math.floor(rand() * 70)
+          g.fillStyle = `rgb(${l},${l - 8},${l - 18})`
+          g.fillRect(x + off + 3, row * bh + 3, bw - 6, bh - 6)
+        }
       }
-      // Chorreado de lluvia bajo las losas
-      for (let i = 0; i < 70; i += 1) {
+      // Estuco: manchones irregulares que cubren casi todo, con el borde roto
+      const plaster = (cx: number, cy: number, r: number, tone: number) => {
+        g.beginPath()
+        const n = 18
+        for (let i = 0; i <= n; i += 1) {
+          const a = (i / n) * Math.PI * 2
+          const rr = r * (0.7 + rand() * 0.5)
+          const x = cx + Math.cos(a) * rr * 1.5
+          const y = cy + Math.sin(a) * rr * 0.9
+          if (i === 0) g.moveTo(x, y)
+          else g.lineTo(x, y)
+        }
+        g.closePath()
+        g.fillStyle = `rgba(${tone},${tone - 4},${tone - 10},0.97)`
+        g.fill()
+        g.strokeStyle = 'rgba(0,0,0,0.28)'
+        g.lineWidth = 2
+        g.stroke()
+      }
+      for (let i = 0; i < 46; i += 1) plaster(rand() * w, rand() * h, 90 + rand() * 150, 206 + Math.floor(rand() * 22))
+      // Por arriba y por abajo de cada losa el estuco es continuo (el desgaste se concentra al medio del paño)
+      for (const y of [0, 512]) {
+        g.fillStyle = 'rgba(214,209,200,0.96)'
+        g.fillRect(0, y - 40, w, 80)
+      }
+      speckle(g, w, h, rand, 24000, 0.1)
+      speckle(g, w, h, rand, 7000, 0.08, true)
+      // Losas: el filo recibe luz y debajo cae la sombra
+      for (const y of [0, 512]) {
+        const sh = g.createLinearGradient(0, y + 6, 0, y + 60)
+        sh.addColorStop(0, 'rgba(0,0,0,0.5)')
+        sh.addColorStop(1, 'rgba(0,0,0,0)')
+        g.fillStyle = sh
+        g.fillRect(0, y + 6, w, 54)
+        g.fillStyle = 'rgba(0,0,0,0.55)'
+        g.fillRect(0, y, w, 6)
+        g.fillStyle = 'rgba(255,255,255,0.3)'
+        g.fillRect(0, y + 6, w, 3)
+      }
+      // Chorreado de lluvia bajo las losas y manchas de humedad
+      for (let i = 0; i < 130; i += 1) {
         const x = rand() * w
-        const y = rand() < 0.5 ? 5 : 261
-        const len = 30 + rand() * 120
+        const y = rand() < 0.5 ? 8 : 520
+        const len = 40 + rand() * 260
         const grad = g.createLinearGradient(0, y, 0, y + len)
-        grad.addColorStop(0, `rgba(30,25,20,${0.08 + rand() * 0.12})`)
-        grad.addColorStop(1, 'rgba(30,25,20,0)')
+        grad.addColorStop(0, `rgba(25,20,16,${0.14 + rand() * 0.2})`)
+        grad.addColorStop(1, 'rgba(25,20,16,0)')
         g.fillStyle = grad
-        g.fillRect(x, y, 2 + rand() * 7, len)
+        g.fillRect(x, y, 2 + rand() * 9, len)
+      }
+      for (let i = 0; i < 9; i += 1) {
+        const x = rand() * w
+        const y = rand() * h
+        const r = 40 + rand() * 90
+        const gr = g.createRadialGradient(x, y, 0, x, y, r)
+        gr.addColorStop(0, 'rgba(20,28,22,0.3)')
+        gr.addColorStop(1, 'rgba(20,28,22,0)')
+        g.fillStyle = gr
+        g.fillRect(x - r, y - r, r * 2, r * 2)
+      }
+      // Grietas finas
+      g.strokeStyle = 'rgba(10,8,6,0.5)'
+      g.lineWidth = 2
+      for (let i = 0; i < 12; i += 1) {
+        let x = rand() * w
+        let y = rand() * h
+        g.beginPath()
+        g.moveTo(x, y)
+        for (let k = 0; k < 9; k += 1) {
+          x += (rand() - 0.5) * 34
+          y += 10 + rand() * 24
+          g.lineTo(x, y)
+        }
+        g.stroke()
       }
     }),
   )
+
+/** Vidrio de una ventana apagada: reflejo del cielo, parteluces y un interior apenas insinuado (nunca negro puro). */
+export const glassTexture = () =>
+  canvasTexture(128, 160, (g, w, h) => {
+    const rand = mulberry32(9)
+    const sky = g.createLinearGradient(0, 0, 0, h)
+    sky.addColorStop(0, '#5b82b8')
+    sky.addColorStop(0.45, '#2c4872')
+    sky.addColorStop(1, '#16233e')
+    g.fillStyle = sky
+    g.fillRect(0, 0, w, h)
+    // Interior: un mueble o una planta contra el vidrio, bien tenue
+    g.fillStyle = 'rgba(8,12,24,0.45)'
+    g.fillRect(10 + rand() * 40, h * 0.62, 30 + rand() * 40, h * 0.38)
+    g.beginPath()
+    g.arc(w * (0.25 + rand() * 0.5), h * 0.5, 9 + rand() * 7, 0, Math.PI * 2)
+    g.fill()
+    // Reflejo en diagonal
+    const glare = g.createLinearGradient(0, 0, w, h)
+    glare.addColorStop(0.28, 'rgba(255,255,255,0)')
+    glare.addColorStop(0.4, 'rgba(210,225,255,0.26)')
+    glare.addColorStop(0.5, 'rgba(255,255,255,0)')
+    g.fillStyle = glare
+    g.fillRect(0, 0, w, h)
+    // Marco interior y parteluces
+    g.fillStyle = 'rgba(6,9,16,0.9)'
+    g.fillRect(0, 0, w, 5)
+    g.fillRect(0, h - 5, w, 5)
+    g.fillRect(0, 0, 5, h)
+    g.fillRect(w - 5, 0, 5, h)
+    g.fillRect(w / 2 - 2, 0, 4, h)
+    g.fillRect(0, h * 0.42, w, 4)
+    g.fillStyle = 'rgba(255,255,255,0.12)'
+    g.fillRect(w / 2 + 2, 0, 1.5, h)
+    speckle(g, w, h, rand, 600, 0.06, true)
+  })
 
 /** Asfalto: grano, parches y charcos (en el canal alfa va la rugosidad, ver groundRoughness). */
 export const asphaltTexture = () =>
   repeat(
     canvasTexture(512, 512, (g, w, h) => {
       const rand = mulberry32(77)
-      g.fillStyle = '#2a2c31'
+      g.fillStyle = '#3a3d44'
       g.fillRect(0, 0, w, h)
       speckle(g, w, h, rand, 26000, 0.25)
       speckle(g, w, h, rand, 9000, 0.06, true)
+      // Grietas y juntas de reparación
+      g.strokeStyle = 'rgba(8,8,10,0.55)'
+      g.lineWidth = 1.6
+      for (let i = 0; i < 16; i += 1) {
+        let x = rand() * w
+        let y = rand() * h
+        g.beginPath()
+        g.moveTo(x, y)
+        for (let k = 0; k < 8; k += 1) {
+          x += (rand() - 0.5) * 40
+          y += (rand() - 0.5) * 40
+          g.lineTo(x, y)
+        }
+        g.stroke()
+      }
       for (let i = 0; i < 14; i += 1) {
         g.fillStyle = `rgba(0,0,0,${0.08 + rand() * 0.12})`
         g.beginPath()

@@ -42,3 +42,16 @@ describe('toChatText: la respuesta queda lista para WhatsApp', () => {
     expect(toChatText(frase)).toBe(frase)
   })
 })
+
+describe('fixVoseo: formas que se colaron en respuestas reales', () => {
+  it('corrige verbos de negocio con -ís / -ás / -és', () => {
+    expect(fixVoseo('¿Qué servicios ofrecís y a qué hora abrís? Mirá, vení cuando quieras')).toBe(
+      '¿Qué servicios ofreces y a qué hora abres? Mira, ve cuando quieras',
+    )
+  })
+
+  it('no toca palabras reales que terminan parecido', () => {
+    const frase = 'Además, el país tiene interés en el francés. Jamás estás solo, ¿cómo estás?'
+    expect(fixVoseo(frase)).toBe(frase)
+  })
+})

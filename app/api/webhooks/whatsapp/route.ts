@@ -1,7 +1,7 @@
 import { after, NextRequest, NextResponse } from 'next/server'
 import { handleIncomingMessage } from '@/lib/agentPipeline'
 import { decryptCredentials, findBusinessByChannelId } from '@/lib/store'
-import { sendWhatsAppMessage } from '@/lib/whatsapp'
+import { sendWhatsAppMessage, sendWhatsAppTyping } from '@/lib/whatsapp'
 import type { Business } from '@/lib/types'
 import { verifyMetaSignature } from '@/lib/webhookSignature'
 import { recordWebhook, type WebhookChangeOutcome } from '@/lib/webhookLog'
@@ -130,6 +130,9 @@ async function processWebhook(body: WhatsAppWebhookBody): Promise<WebhookChangeO
       for (const message of messages) {
         const text = await resolveText(message, business)
         if (!text) continue
+
+        // «Escribiendo…» mientras el agente piensa: se siente como una persona.
+        if (message.id) void sendWhatsAppTyping(message.id, decryptCredentials(business.credentials))
 
         // Si falla la generación o el envío, el mensaje del cliente ya quedó
         // guardado en la conversación: se registra el error y se sigue.

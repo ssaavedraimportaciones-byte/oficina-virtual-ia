@@ -700,7 +700,8 @@ export function createAlturaScene(canvas: HTMLCanvasElement, opts: { motion: boo
   scene.add(sign)
 
   // --- Post-proceso -----------------------------------------------------------
-  const composer = new EffectComposer(renderer)
+  // Multimuestreo en el buffer del post-proceso (el antialias del canvas no se aplica ahí).
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: lite ? 0 : 4 }))
   composer.addPass(new RenderPass(scene, camera))
   const BLOOM_OUT = lite ? 0.55 : 0.75
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), BLOOM_OUT, 0.5, 0.95)

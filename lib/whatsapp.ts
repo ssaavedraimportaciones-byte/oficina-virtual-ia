@@ -59,3 +59,27 @@ export async function sendWhatsAppMessage(
     throw new Error(`WhatsApp API respondió ${res.status}: ${await res.text()}`)
   }
 }
+
+/**
+ * Marca el mensaje como leído y muestra «escribiendo…» al cliente mientras el
+ * agente prepara la respuesta (WhatsApp lo apaga solo a los 25 s o al responder).
+ * Es solo un detalle de naturalidad: si falla, la conversación sigue igual.
+ */
+export async function sendWhatsAppTyping(messageId: string, credentials?: ChannelCredentials): Promise<void> {
+  try {
+    const { token, phoneNumberId } = resolveCredentials(credentials)
+    if (!token || !phoneNumberId || !messageId) return
+    await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${phoneNumberId}/messages`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messaging_product: 'whatsapp',
+        status: 'read',
+        message_id: messageId,
+        typing_indicator: { type: 'text' },
+      }),
+    })
+  } catch {
+    // Mejor esfuerzo: no debe frenar la respuesta.
+  }
+}

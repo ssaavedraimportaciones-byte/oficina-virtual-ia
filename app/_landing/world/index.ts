@@ -44,7 +44,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.shadowMap.enabled = !lite
-  renderer.shadowMap.type = THREE.PCFShadowMap
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap
 
   const scene = new THREE.Scene()
   scene.fog = new THREE.FogExp2('#0a1122', 0.005)
@@ -66,7 +66,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   const hemi = new THREE.HemisphereLight('#4d6aa8', '#1a1410', 0.55)
   scene.add(hemi)
   const key = new THREE.DirectionalLight('#8fa6e8', 0.5)
-  key.shadow.mapSize.set(2048, 2048)
+  key.shadow.mapSize.set(lite ? 2048 : 4096, lite ? 2048 : 4096)
   key.shadow.camera.left = -38
   key.shadow.camera.right = 38
   key.shadow.camera.top = 38
@@ -298,9 +298,13 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   // Siempre hay post-proceso, también en celulares: el grado de lente es una sola pasada
   // barata y es lo que le da el carácter de cine. El brillo (bloom) sí depende del equipo.
   {
-    composer = new EffectComposer(renderer)
+    // Con post-proceso el antialias del canvas no cuenta: la imagen se dibuja en un buffer
+    // propio. Por eso el buffer lleva multimuestreo (MSAA): bordes limpios en techos, cables
+    // y letreros, que es lo que más delata un render "de computador".
+    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: lite ? 0 : 4 })
+    composer = new EffectComposer(renderer, target)
     composer.addPass(new RenderPass(scene, camera))
-    bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.42, 0.7, 0.86)
+    bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.8, 0.84)
     composer.addPass(bloom)
     // Grado final "de lente", en espacio lineal (antes del tonemap): la imagen
     // no sale de un render 3D plano, sino con el carácter de una toma de cámara:
@@ -310,12 +314,13 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
         tDiffuse: { value: null },
         uTime: { value: 0 },
         uAmount: { value: 1 }, // 0 = sin grado (lo baja el gobernador si hace falta)
+        uTexel: { value: new THREE.Vector2(1 / 1920, 1 / 1080) },
       },
       vertexShader: /* glsl */ `
         varying vec2 vUv;
         void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
       fragmentShader: /* glsl */ `
-        uniform sampler2D tDiffuse; uniform float uTime; uniform float uAmount;
+        uniform sampler2D tDiffuse; uniform float uTime; uniform float uAmount; uniform vec2 uTexel;
         varying vec2 vUv;
         float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         void main() {
@@ -327,6 +332,11 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
           col.r = texture2D(tDiffuse, vUv - c * a).r;
           col.g = texture2D(tDiffuse, vUv).g;
           col.b = texture2D(tDiffuse, vUv + c * a).b;
+          // Nitidez: máscara de enfoque suave y acotada (no hace halos en las luces).
+          vec3 blur = (texture2D(tDiffuse, vUv + vec2(uTexel.x, 0.0)).rgb + texture2D(tDiffuse, vUv - vec2(uTexel.x, 0.0)).rgb
+                     + texture2D(tDiffuse, vUv + vec2(0.0, uTexel.y)).rgb + texture2D(tDiffuse, vUv - vec2(0.0, uTexel.y)).rgb) * 0.25;
+          col += clamp(col - blur, vec3(-0.07), vec3(0.07)) * 0.4 * uAmount;
+          col = max(col, vec3(0.0));
           // Color: un poco más de saturación (el render sale apagado bajo la
           // niebla) y tono partido de cine: sombras hacia el azul de la noche,
           // luces hacia el ámbar de los faroles.
@@ -359,6 +369,12 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   let quality = dev.__zvQuality ?? 3
   const applyQuality = () => {
     if (quality < 3) renderer.shadowMap.enabled = false
+    if (quality < 3 && composer && composer.renderTarget1.samples > 0) {
+      composer.renderTarget1.samples = 0
+      composer.renderTarget2.samples = 0
+      composer.renderTarget1.dispose()
+      composer.renderTarget2.dispose()
+    }
     if (bloom) bloom.enabled = quality >= 2 && !lite
   }
   if (dev.__zvShadows === false) renderer.shadowMap.enabled = false
@@ -368,12 +384,13 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     width = canvas.clientWidth || window.innerWidth
     height = canvas.clientHeight || window.innerHeight
     // Tope de resolución: en pantallas Retina 1,5x se ve nítido (con el grano) y pesa bastante menos que 2x
-    const cap = quality >= 3 ? (lite ? 1.25 : 1.5) : quality === 2 ? (lite ? 1.1 : 1.25) : quality === 1 ? 1 : 0.75
+    const cap = quality >= 3 ? (lite ? 1.25 : 2) : quality === 2 ? (lite ? 1.1 : 1.25) : quality === 1 ? 1 : 0.75
     const dpr = Math.min(window.devicePixelRatio || 1, cap)
     renderer.setPixelRatio(dpr)
     renderer.setSize(width, height, false)
     composer?.setPixelRatio(dpr)
     composer?.setSize(width, height)
+    grade?.uniforms.uTexel.value.set(1 / (width * dpr), 1 / (height * dpr))
     camera.aspect = width / height
     tall = camera.aspect < 0.9
     camera.updateProjectionMatrix()

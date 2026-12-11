@@ -2,7 +2,15 @@
 
 import { useState } from 'react'
 
-type Source = 'woocommerce' | 'jumpseller'
+type Source = 'shopify' | 'bsale' | 'jumpseller' | 'woocommerce' | 'tiendanube'
+
+const LABEL: Record<Source, string> = {
+  shopify: 'Shopify',
+  bsale: 'Bsale',
+  jumpseller: 'Jumpseller',
+  woocommerce: 'WooCommerce',
+  tiendanube: 'Tiendanube',
+}
 
 const FIELDS: Record<Source, { key: string; label: string; placeholder: string; password?: boolean }[]> = {
   woocommerce: [
@@ -14,16 +22,30 @@ const FIELDS: Record<Source, { key: string; label: string; placeholder: string; 
     { key: 'login', label: 'Email de la cuenta', placeholder: 'tu@correo.cl' },
     { key: 'authToken', label: 'API token', placeholder: 'tu token', password: true },
   ],
+  shopify: [
+    { key: 'shopDomain', label: 'Dirección .myshopify.com', placeholder: 'mitienda.myshopify.com' },
+    { key: 'accessToken', label: 'Token de la API de administración', placeholder: 'shpat_…', password: true },
+  ],
+  bsale: [{ key: 'accessToken', label: 'Access token de Bsale', placeholder: 'tu access token', password: true }],
+  tiendanube: [
+    { key: 'storeId', label: 'ID de la tienda', placeholder: '1234567' },
+    { key: 'accessToken', label: 'Token de acceso', placeholder: 'tu token', password: true },
+  ],
 }
 
 const HELP: Record<Source, string> = {
   woocommerce: 'En tu tienda: WooCommerce → Ajustes → Avanzado → API REST → «Añadir clave», con permiso de solo lectura.',
   jumpseller: 'En Jumpseller: Cuenta → API. Copia tu email y el authtoken.',
+  shopify:
+    'En Shopify: Configuración → Apps y canales de venta → Desarrollar apps → Crear app. En permisos de la API de administración marca solo lectura de productos e inventario, instala la app y copia el token (shpat_…).',
+  bsale: 'En Bsale: Configuración → Integraciones / API copia el access token (si no lo ves, pídelo al soporte de Bsale). Trae precios con IVA y el stock de todas tus sucursales.',
+  tiendanube: 'El ID de la tienda aparece en la dirección de tu administrador. El token lo entrega la app conectada a tu Tiendanube.',
 }
 
 export default function ImportCatalog({ businessId, onImported }: { businessId: string; onImported: () => void }) {
   const [open, setOpen] = useState(false)
-  const [source, setSource] = useState<Source>('woocommerce')
+  const [source, setSource] = useState<Source>('shopify')
+  const [keepSynced, setKeepSynced] = useState(true)
   const [creds, setCreds] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -45,14 +67,17 @@ export default function ImportCatalog({ businessId, onImported }: { businessId: 
       const res = await fetch(`/api/businesses/${businessId}/import`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source, credentials: creds }),
+        body: JSON.stringify({ source, credentials: creds, keepSynced }),
       })
       const data = await res.json()
       if (!res.ok) {
         setError(data.error ?? 'No se pudo importar.')
       } else {
         const s = data.summary
-        setDone(`Listo: ${s.created} nuevo${s.created === 1 ? '' : 's'} y ${s.updated} actualizado${s.updated === 1 ? '' : 's'}.`)
+        setDone(
+          `Listo: ${s.created} nuevo${s.created === 1 ? '' : 's'} y ${s.updated} actualizado${s.updated === 1 ? '' : 's'}.` +
+            (keepSynced ? ' Queda enlazada: precios y stock se actualizan solos cada hora.' : ''),
+        )
         setCreds({})
         onImported()
       }
@@ -65,7 +90,7 @@ export default function ImportCatalog({ businessId, onImported }: { businessId: 
   if (!open) {
     return (
       <button onClick={() => setOpen(true)} className="mt-3 block text-xs text-gray-500 hover:text-amber-400">
-        ¿Vendes también en una tienda online (WooCommerce o Jumpseller)? Trae tu catálogo de ahí →
+        ¿Usas Shopify, Bsale, Jumpseller, WooCommerce o Tiendanube? Conéctalo y el stock se mantiene al día solo →
       </button>
     )
   }
@@ -79,12 +104,13 @@ export default function ImportCatalog({ businessId, onImported }: { businessId: 
         </button>
       </div>
       <p className="mt-1 text-xs text-gray-500">
-        Trae tus productos y precios. Actualiza los que ya tengas (por nombre) y agrega los nuevos, sin
-        borrar lo que cargaste a mano. Las credenciales se usan solo para esto; no se guardan.
+        Trae tus productos, precios y stock. Actualiza los que ya tengas (por nombre) y agrega los nuevos, sin
+        borrar lo que cargaste a mano. Si la dejas enlazada, las credenciales se guardan cifradas y se resincroniza
+        cada hora.
       </p>
 
-      <div className="mt-3 flex gap-2">
-        {(['woocommerce', 'jumpseller'] as Source[]).map((s) => (
+      <div className="mt-3 flex flex-wrap gap-2">
+        {(Object.keys(LABEL) as Source[]).map((s) => (
           <button
             key={s}
             type="button"
@@ -93,7 +119,7 @@ export default function ImportCatalog({ businessId, onImported }: { businessId: 
               source === s ? 'border-amber-500 text-amber-400' : 'border-gray-700 text-gray-400 hover:border-gray-600'
             }`}
           >
-            {s === 'woocommerce' ? 'WooCommerce' : 'Jumpseller'}
+            {LABEL[s]}
           </button>
         ))}
       </div>
@@ -113,6 +139,10 @@ export default function ImportCatalog({ businessId, onImported }: { businessId: 
           </label>
         ))}
         <p className="text-xs text-gray-600">{HELP[source]}</p>
+        <label className="flex items-center gap-2 text-xs text-gray-300">
+          <input type="checkbox" checked={keepSynced} onChange={(e) => setKeepSynced(e.target.checked)} />
+          Dejarla enlazada y actualizar precios y stock cada hora
+        </label>
         <div>
           <button
             type="submit"

@@ -1,5 +1,8 @@
 import { listProducts, addProduct, updateProduct } from '../store'
+import { bsale } from './bsale'
 import { jumpseller } from './jumpseller'
+import { shopify } from './shopify'
+import { tiendanube } from './tiendanube'
 import { type CatalogAdapter, type CatalogItem, type CatalogSourceId, IntegrationError } from './types'
 import { woocommerce } from './woocommerce'
 
@@ -9,6 +12,9 @@ export type { CatalogSourceId } from './types'
 const ADAPTERS: Record<CatalogSourceId, CatalogAdapter> = {
   woocommerce,
   jumpseller,
+  shopify,
+  tiendanube,
+  bsale,
 }
 
 export const CATALOG_SOURCES = Object.values(ADAPTERS).map((a) => ({ id: a.id, label: a.label }))

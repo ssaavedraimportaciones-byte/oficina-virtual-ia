@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto'
 import { NextRequest, NextResponse } from 'next/server'
 import { runFollowUps } from '@/lib/followUps'
 import { expireAllUnpaidOrders } from '@/lib/payments'
+import { syncDueConnections } from '@/lib/integrations/connections'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -26,7 +27,12 @@ async function handle(request: NextRequest) {
     return 0
   })
   const result = await runFollowUps()
-  return NextResponse.json({ ok: true, expired, ...result })
+  // Stock y precios de tiendas enlazadas (Shopify, Bsale...), una vez por hora cada una.
+  const synced = await syncDueConnections().catch((error) => {
+    console.error('[cron] sincronizar tiendas:', error)
+    return 0
+  })
+  return NextResponse.json({ ok: true, expired, synced, ...result })
 }
 
 export const GET = handle

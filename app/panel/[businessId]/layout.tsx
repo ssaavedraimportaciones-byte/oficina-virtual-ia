@@ -105,6 +105,12 @@ export default async function BusinessLayout({
       done: stepDone('canal'),
     },
     {
+      href: `${base}/integraciones`,
+      label: 'Integraciones',
+      hint: 'Tu tienda, stock, Google Calendar y Sheets',
+      icon: '🧩',
+    },
+    {
       href: `${base}/seguimiento`,
       label: 'Seguimiento',
       hint: 'Retomar interesados, pagos y recordatorios',

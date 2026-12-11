@@ -31,6 +31,8 @@ const PUBLIC_API = [
   '/api/imagenes/',
   // Tareas programadas: se autentican con CRON_SECRET en la propia ruta, no con cookie.
   '/api/cron/',
+  // Enlaces privados de agenda/pedidos: los pide Google Calendar/Sheets sin sesión; se autentican con la clave de la URL.
+  '/api/feeds/',
   '/api/auth/login',
   '/api/auth/register',
   '/api/auth/forgot-password',

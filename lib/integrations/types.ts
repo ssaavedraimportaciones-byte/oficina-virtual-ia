@@ -16,7 +16,7 @@ export interface CatalogItem {
   active: boolean
 }
 
-export type CatalogSourceId = 'woocommerce' | 'jumpseller'
+export type CatalogSourceId = 'woocommerce' | 'jumpseller' | 'shopify' | 'tiendanube' | 'bsale'
 
 /** Adaptador de una plataforma: recibe credenciales y devuelve el catálogo. */
 export interface CatalogAdapter {

@@ -229,6 +229,11 @@ model Business {
   /// Recordar horas agendadas el día antes / unas horas antes.
   appointmentRemindersEnabled Boolean @default(true)
 
+  /// Clave de los enlaces privados (agenda .ics para Google Calendar, pedidos
+  /// .csv para Google Sheets). null = todavía no se generó. Se puede rotar.
+  feedToken String? @unique
+  catalogConnections CatalogConnection[]
+
   @@map("businesses")
 }
 
@@ -793,4 +798,24 @@ model Incident {
   @@index([occurredAt])
   @@index([source, occurredAt])
   @@map("incidents")
+}
+
+/// Tienda o sistema de stock conectado (Shopify, Bsale, Tiendanube...): se
+/// sincroniza solo cada hora (precios y stock). Las credenciales van cifradas.
+model CatalogConnection {
+  id          String    @id @default(uuid())
+  businessId  String
+  source      String
+  /// JSON de credenciales cifrado con lib/secrets.ts. Nunca vuelve al panel.
+  credentials String
+  autoSync    Boolean   @default(true)
+  lastSyncAt  DateTime?
+  lastError   String?
+  lastSummary Json?
+  createdAt   DateTime  @default(now())
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@unique([businessId, source])
+  @@map("catalog_connections")
 }

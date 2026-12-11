@@ -926,7 +926,9 @@
 .zv-veil {
   position: absolute;
   inset: 0;
-  background: rgba(3, 5, 12, 0.66);
+  /* Antes un velo negro del 66% tapaba la ciudad cada vez que aparecía una captura del panel:
+     ahora solo oscurece un poco los bordes y la escena sigue viéndose detrás */
+  background: radial-gradient(90% 80% at 50% 48%, rgba(3, 5, 12, 0.12), rgba(3, 5, 12, 0.4));
   opacity: 0;
   visibility: hidden;
   z-index: 4;
@@ -1316,15 +1318,18 @@
 .zv-shot-img {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(239, 231, 216, 0.22);
+  border: 1px solid rgba(255, 196, 120, 0.45);
   border-radius: 12px;
-  background: #050913;
-  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6);
+  background: #0f1830;
+  /* Marco con brillo cálido: la captura se lee como una ventana encendida, no como un bloque negro */
+  box-shadow: 0 0 0 1px rgba(255, 179, 71, 0.18), 0 30px 80px rgba(0, 0, 0, 0.42), 0 0 90px rgba(255, 179, 71, 0.16);
 }
 .zv-shot img {
   display: block;
   width: 100%;
   height: auto;
+  /* Las capturas del panel son de interfaz oscura: se aclaran un poco para que se lean sobre la noche */
+  filter: brightness(1.22) contrast(1.04) saturate(1.05);
 }
 .zv-shot figcaption {
   display: flex;

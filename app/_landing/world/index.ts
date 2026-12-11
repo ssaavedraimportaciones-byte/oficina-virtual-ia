@@ -3,6 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import type { bus as Bus } from '../bus'
 import { ANA, OWNER, ROJAS, createCity, type Emitter } from './city'
@@ -45,6 +46,18 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.shadowMap.enabled = !lite
   renderer.shadowMap.type = THREE.PCFShadowMap
+
+  // Si la tarjeta de video pierde el contexto (poca memoria), no se queda negro: se recupera y baja un escalón.
+  let contextLost = false
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault()
+    contextLost = true
+  })
+  canvas.addEventListener('webglcontextrestored', () => {
+    contextLost = false
+    onRestored()
+  })
+  let onRestored = () => {}
 
   const scene = new THREE.Scene()
   scene.fog = new THREE.FogExp2('#0a1122', 0.005)
@@ -295,14 +308,14 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   let composer: EffectComposer | null = null
   let bloom: UnrealBloomPass | null = null
   let grade: ShaderPass | null = null
+  let smaa: SMAAPass | null = null
   // Siempre hay post-proceso, también en celulares: el grado de lente es una sola pasada
   // barata y es lo que le da el carácter de cine. El brillo (bloom) sí depende del equipo.
   {
-    // Con post-proceso el antialias del canvas no cuenta: la imagen se dibuja en un buffer
-    // propio. Por eso el buffer lleva multimuestreo (MSAA): bordes limpios en techos, cables
-    // y letreros, que es lo que más delata un render "de computador".
-    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: lite ? 0 : 4 })
-    composer = new EffectComposer(renderer, target)
+    // Con post-proceso el antialias del canvas no cuenta (la imagen se dibuja en un buffer propio):
+    // los bordes se suavizan al final con SMAA, que casi no usa memoria de video. El multimuestreo
+    // (MSAA) en un buffer de 16 bits a 2x agotaba la tarjeta gráfica y dejaba la pantalla en negro.
+    composer = new EffectComposer(renderer)
     composer.addPass(new RenderPass(scene, camera))
     bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.8, 0.84)
     composer.addPass(bloom)
@@ -357,6 +370,10 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     })
     composer.addPass(grade)
     composer.addPass(new OutputPass())
+    if (!lite) {
+      smaa = new SMAAPass()
+      composer.addPass(smaa)
+    }
   }
 
   let width = 1
@@ -372,23 +389,26 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   let quality = pinned ?? dev.__zvQuality ?? 3
   const applyQuality = () => {
     if (quality < 3) renderer.shadowMap.enabled = false
-    if (quality < 3 && composer && composer.renderTarget1.samples > 0) {
-      composer.renderTarget1.samples = 0
-      composer.renderTarget2.samples = 0
-      composer.renderTarget1.dispose()
-      composer.renderTarget2.dispose()
-    }
+    if (smaa) smaa.enabled = quality >= 2
     if (bloom) bloom.enabled = quality >= 2 && !lite
   }
   if (dev.__zvShadows === false) renderer.shadowMap.enabled = false
   applyQuality()
+  onRestored = () => {
+    quality = Math.max(1, Math.min(quality, 2))
+    applyQuality()
+    resize()
+  }
   let tall = false
   const resize = () => {
     width = canvas.clientWidth || window.innerWidth
     height = canvas.clientHeight || window.innerHeight
     // Tope de resolución: en pantallas Retina 1,5x se ve nítido (con el grano) y pesa bastante menos que 2x
     const cap = quality >= 3 ? (lite ? 1.25 : 2) : quality === 2 ? (lite ? 1.1 : 1.25) : quality === 1 ? 1 : 0.75
-    const dpr = Math.min(window.devicePixelRatio || 1, cap)
+    // Presupuesto de píxeles: en pantallas muy grandes la resolución baja sola (nunca por debajo de lo nítido)
+    // para no pasarse de la memoria de video, que es lo que deja la pantalla en negro.
+    const budget = quality >= 3 ? 4.6e6 : 2.6e6
+    const dpr = Math.min(window.devicePixelRatio || 1, cap, Math.max(1, Math.sqrt(budget / (width * height))))
     renderer.setPixelRatio(dpr)
     renderer.setSize(width, height, false)
     composer?.setPixelRatio(dpr)
@@ -536,6 +556,10 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
       slow = 16
       applyQuality()
       resize()
+    }
+    if (contextLost) {
+      raf = requestAnimationFrame(frame)
+      return
     }
     if (composer) composer.render()
     else renderer.render(scene, camera)

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js'
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
@@ -700,8 +701,8 @@ export function createAlturaScene(canvas: HTMLCanvasElement, opts: { motion: boo
   scene.add(sign)
 
   // --- Post-proceso -----------------------------------------------------------
-  // Multimuestreo en el buffer del post-proceso (el antialias del canvas no se aplica ahí).
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: lite ? 0 : 4 }))
+  // El antialias del canvas no se aplica en el post-proceso: SMAA al final (liviano en memoria de video).
+  const composer = new EffectComposer(renderer)
   composer.addPass(new RenderPass(scene, camera))
   const BLOOM_OUT = lite ? 0.55 : 0.75
   const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), BLOOM_OUT, 0.5, 0.95)
@@ -709,6 +710,7 @@ export function createAlturaScene(canvas: HTMLCanvasElement, opts: { motion: boo
   const grade = gradePass()
   composer.addPass(grade)
   composer.addPass(new OutputPass())
+  if (!lite) composer.addPass(new SMAAPass())
 
   // --- Cámara -----------------------------------------------------------------
   const ORBIT_TARGET = new THREE.Vector3(0, 36, 0)

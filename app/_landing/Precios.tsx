@@ -38,23 +38,35 @@ const COMMON_TIER = 'ESTANDAR' as const
  * negocios reales para que cada uno se ubique sin saber de "canales".
  */
 export default function Precios() {
+  const basico = PLAN_MONTHLY_CLP.BASICO
   return (
     <section id="precios" className="zv-sec zv-precios" data-section="precios" aria-labelledby="zv-precios-title">
       <div className="zv-col zv-col--wide">
         <header className="zv-head">
-          <p className="zv-label">
-            Precios
-          </p>
+          <p className="zv-label">Precios</p>
           <h2 id="zv-precios-title" className="zv-h2">
-            Se paga solo con <em>tres clientes</em> al mes.
+            Dos pagos, <em>nada más.</em>
           </h2>
           <p className="zv-intro">
-            Si cada hora agendada o pedido te deja {clp(TICKET_EJEMPLO)}, el plan Básico se paga con{' '}
-            {Math.ceil(PLAN_MONTHLY_CLP.BASICO / TICKET_EJEMPLO)} clientes que antes se perdían. Todos los planes atienden
-            24/7 por WhatsApp e Instagram, con agenda, reservas de mesa, pedidos y notas de voz.
+            Una mensualidad, según el tamaño de tu negocio. Y un pago único al empezar, según lo que tenga que hacer
+            tu agente. Si cada hora o pedido te deja {clp(TICKET_EJEMPLO)}, el plan Básico se paga con{' '}
+            {Math.ceil(basico / TICKET_EJEMPLO)} clientes que antes se perdían.
           </p>
         </header>
 
+        {/* Paso 1: la mensualidad. Las tarjetas ya no repiten la implementación: va sola en el paso 2. */}
+        <div className="zv-paso-head" data-reveal>
+          <p className="zv-setup-k" data-reveal-item>
+            Paso 1 · Cada mes
+          </p>
+          <h3 className="zv-setup-title" data-reveal-item>
+            ¿Cuántos negocios vas a atender?
+          </h3>
+          <p className="zv-setup-lead" data-reveal-item>
+            Todos los planes atienden 24/7 por WhatsApp e Instagram, con agenda, reservas de mesa, pedidos y notas de
+            voz. Cambia solo cuántos negocios y cuántas respuestas al mes.
+          </p>
+        </div>
         <ul className="zv-price-grid" data-reveal>
           {PAID_PLANS.map((plan) => {
             const negocios = BUSINESS_LIMIT[plan]
@@ -62,7 +74,7 @@ export default function Precios() {
             const featured = plan === 'BASICO'
             return (
               <li key={plan} className={`zv-price${featured ? ' zv-price--featured' : ''}`} data-reveal-item>
-                {featured && <span className="zv-price-badge">Recomendado para empezar</span>}
+                {featured && <span className="zv-price-badge">El de casi todos</span>}
                 <h3 className="zv-price-name">{PLAN_LABEL[plan]}</h3>
                 <p className="zv-price-pitch">{PITCH[plan]}</p>
                 <p className="zv-price-amount">
@@ -70,13 +82,6 @@ export default function Precios() {
                   <span>/mes</span>
                 </p>
                 <p className="zv-price-iva">IVA incluido · sin permanencia</p>
-                <p className="zv-price-setup">
-                  + implementación desde {clp(SETUP_FEE_BY_TIER.SIMPLE)}
-                  <span>
-                    pago único al empezar
-                    {negocios !== 1 && ` · cada local extra ${clp(SETUP_FEE_EXTRA_CLP)}`}
-                  </span>
-                </p>
                 <ul className="zv-price-list">
                   <li>{negocios === null ? 'Negocios sin límite' : negocios === 1 ? '1 negocio' : `Hasta ${negocios} negocios`}</li>
                   <li>
@@ -98,13 +103,14 @@ export default function Precios() {
           })}
         </ul>
 
+        {/* Paso 2: la implementación, una sola vez, según lo que hace el agente (no según el plan). */}
         <div className="zv-setup" data-reveal>
           <div className="zv-setup-intro" data-reveal-item>
-            <p className="zv-setup-k">Implementación · se paga una sola vez</p>
-            <h3 className="zv-setup-title">¿Cuánto cuesta dejarlo funcionando?</h3>
+            <p className="zv-setup-k">Paso 2 · Una sola vez, al empezar</p>
+            <h3 className="zv-setup-title">¿Qué tiene que hacer tu agente?</h3>
             <p className="zv-setup-lead">
-              Conectamos tu WhatsApp, cargamos tu información y lo probamos contigo. El precio depende de lo que tu
-              agente tenga que hacer; si dudas, te decimos cuál te corresponde antes de contratar.
+              Es lo que cuesta dejarlo funcionando: conectamos tu WhatsApp, cargamos tu información y lo probamos
+              contigo. No depende del plan, sino de tu tipo de negocio.
             </p>
           </div>
 
@@ -120,12 +126,28 @@ export default function Precios() {
             ))}
           </ol>
 
-          <div className="zv-setup-foot" data-reveal-item>
-            <p>
-              <strong>¿Más de un local?</strong> Cada local adicional suma {clp(SETUP_FEE_EXTRA_CLP)}: reutilizamos tu
-              configuración y solo cargamos lo propio de ese local.
-            </p>
-          </div>
+          <p className="zv-setup-foot" data-reveal-item>
+            <span>
+              <strong>¿Más de un local?</strong> Cada local adicional suma {clp(SETUP_FEE_EXTRA_CLP)} de implementación.
+            </span>
+          </p>
+        </div>
+
+        {/* La suma, dicha en simple: lo que de verdad paga un negocio de un local */}
+        <div className="zv-totales" data-reveal>
+          <p className="zv-setup-k" data-reveal-item>
+            En total, con un local y plan Básico
+          </p>
+          <ul className="zv-totales-list" data-reveal-item>
+            {SETUP_TIER_ORDER.map((tier) => (
+              <li key={tier}>
+                <span className="zv-totales-who">{SETUP_TIER_EXAMPLE[tier].split(',')[0]}</span>
+                <span className="zv-totales-sum">
+                  <strong>{clp(SETUP_FEE_BY_TIER[tier])}</strong> una vez + <strong>{clp(basico)}</strong> al mes
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="zv-price-notes zv-precios-notes" data-reveal>

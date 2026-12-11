@@ -3965,3 +3965,50 @@
     gap: 1.1rem;
   }
 }
+
+/* ── Precios en dos pasos ─────────────────────────────────────── */
+.zv-paso-head {
+  display: grid;
+  gap: 0.4rem;
+  max-width: 46rem;
+  margin: 1.8rem 0 1.1rem;
+}
+.zv-paso-head .zv-setup-title,
+.zv-paso-head .zv-setup-lead {
+  grid-column: auto;
+}
+.zv-totales {
+  margin-top: 1.4rem;
+  padding: 1.2rem 1.5rem;
+  border-radius: 16px;
+  border: 1px solid var(--zv-line);
+  background: rgba(5, 9, 19, 0.7);
+}
+.zv-totales-list {
+  margin: 0.7rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.55rem;
+}
+.zv-totales-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--zv-line);
+  font-size: 0.98rem;
+  color: var(--zv-soft);
+}
+.zv-totales-list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.zv-totales-who {
+  color: var(--zv-bone);
+}
+.zv-totales-sum strong {
+  color: var(--zv-amber);
+  font-weight: 600;
+}

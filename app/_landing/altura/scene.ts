@@ -229,7 +229,7 @@ export function createAlturaScene(canvas: HTMLCanvasElement, opts: { motion: boo
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.0
   renderer.shadowMap.enabled = !lite
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.PCFShadowMap
 
   const scene = new THREE.Scene()
   scene.fog = new THREE.FogExp2('#5a3a5c', 0.0006)

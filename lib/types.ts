@@ -94,6 +94,8 @@ export interface Product {
   stock: number | null
   /** Permite dar de baja un producto sin borrarlo ni tocar el stock. */
   active: boolean
+  /** «Oferta del día»: el agente la nombra primero al mostrar la carta. */
+  featured?: boolean
   /**
    * Cuándo se subió la foto (ms desde epoch), o `null` si no tiene. Sirve para
    * saber si hay foto y como `?v=` de la dirección, así el navegador no usa una

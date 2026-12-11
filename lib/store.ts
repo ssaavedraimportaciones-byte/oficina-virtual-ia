@@ -200,6 +200,7 @@ function mapProduct(row: {
   price: number
   stock: number | null
   active: boolean
+  featured: boolean
   image?: { updatedAt: Date } | null
 }): Product {
   const { image, ...rest } = row
@@ -685,7 +686,7 @@ export async function addProduct(
 
 export async function updateProduct(
   id: string,
-  update: Partial<Pick<Product, 'name' | 'price' | 'stock' | 'active'>>,
+  update: Partial<Pick<Product, 'name' | 'price' | 'stock' | 'active' | 'featured'>>,
 ): Promise<Product> {
   const row = await prisma.product.update({ where: { id }, data: update, include: WITH_IMAGE_VERSION })
   return mapProduct(row)

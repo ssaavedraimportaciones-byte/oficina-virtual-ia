@@ -296,6 +296,11 @@ export default function PedidosPage() {
                           Pausado
                         </span>
                       )}
+                      {product.featured && product.active && (
+                        <span className="rounded-full border border-amber-500/60 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium uppercase text-amber-400">
+                          ⭐ Oferta del día
+                        </span>
+                      )}
                       {product.active && portions[product.id] > 0 && (
                         <span
                           title="Lo que alcanza tu materia prima (Inventario y costos)"
@@ -331,6 +336,13 @@ export default function PedidosPage() {
                       Quitar foto
                     </button>
                   )}
+                  <button
+                    onClick={() => patchProduct(product.id, { featured: !product.featured })}
+                    title="El agente la nombra primero cuando el cliente pide la carta o pregunta qué hay hoy"
+                    className={`text-xs ${product.featured ? 'text-amber-400' : 'text-gray-400 hover:text-amber-400'}`}
+                  >
+                    {product.featured ? '⭐ Quitar oferta' : '☆ Oferta del día'}
+                  </button>
                   <button
                     onClick={() => patchProduct(product.id, { active: !product.active })}
                     className="text-xs text-gray-400 hover:text-amber-400"

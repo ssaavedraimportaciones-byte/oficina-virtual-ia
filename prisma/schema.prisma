@@ -428,6 +428,8 @@ model Product {
   /// null = sin control de stock (siempre disponible).
   stock      Int?
   active     Boolean @default(true)
+  /// «Oferta del día»: el agente la nombra primero al mostrar la carta.
+  featured   Boolean @default(false)
 
   business Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
   image    ProductImage?

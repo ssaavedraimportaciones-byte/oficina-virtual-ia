@@ -229,8 +229,6 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
   facade.anisotropy = 8
   const buildingMat = new THREE.MeshStandardMaterial({
     map: facade,
-    bumpMap: facade,
-    bumpScale: 2.2,
     vertexColors: true,
     roughness: 0.92,
     metalness: 0,

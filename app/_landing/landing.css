@@ -720,7 +720,7 @@
   position: relative;
   z-index: 5;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--zv-line);
   margin: 0;
 }
@@ -840,15 +840,19 @@
   .zv-giant-in {
     font-size: 12.6vw;
   }
-  .zv-facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Tres datos en una sola fila, también en celular (antes quedaba uno solo abajo) */
+  .zv-fact {
+    padding: 0.8rem 0.5rem 0.3rem 0;
   }
-  .zv-fact:nth-child(3) {
-    padding-left: 0;
-    border-left: 0;
+  .zv-fact + .zv-fact {
+    padding-left: 0.7rem;
   }
-  .zv-fact:nth-child(n + 3) {
-    border-top: 1px solid var(--zv-line);
+  .zv-fact dt {
+    font-size: 1.35rem;
+  }
+  .zv-fact dd {
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
   }
   .js-motion .zv-cue {
     display: none;
@@ -901,12 +905,23 @@
 }
 .zv-shade--left,
 .zv-shade--right {
-  width: min(64vw, 1020px);
-  background: linear-gradient(90deg, rgba(3, 5, 12, 0.88) 0%, rgba(3, 5, 12, 0.76) 60%, rgba(3, 5, 12, 0) 100%);
+  width: min(58vw, 920px);
+  /* Solo lo justo para leer: antes casi media pantalla quedaba negra */
+  background: linear-gradient(90deg, rgba(3, 5, 12, 0.6) 0%, rgba(3, 5, 12, 0.4) 55%, rgba(3, 5, 12, 0) 100%);
 }
 .zv-shade--right {
   left: auto;
-  background: linear-gradient(270deg, rgba(3, 5, 12, 0.88) 0%, rgba(3, 5, 12, 0.76) 60%, rgba(3, 5, 12, 0) 100%);
+  background: linear-gradient(270deg, rgba(3, 5, 12, 0.6) 0%, rgba(3, 5, 12, 0.4) 55%, rgba(3, 5, 12, 0) 100%);
+}
+/* Con menos sombra de fondo, el texto lleva la suya para seguir leyéndose sobre la ciudad */
+.zv-rubros .zv-h2,
+.zv-rubros .zv-intro,
+.zv-rubros .zv-index-l,
+.zv-rubros .zv-index-d,
+.zv-negocios .zv-h2,
+.zv-negocios .zv-card h3,
+.zv-negocios .zv-card p {
+  text-shadow: 0 1px 2px rgba(3, 5, 12, 0.9), 0 2px 18px rgba(3, 5, 12, 0.85);
 }
 .zv-veil {
   position: absolute;
@@ -2456,7 +2471,7 @@
     right: calc(-1 * var(--zv-gut));
     width: auto;
     bottom: 30%;
-    background: linear-gradient(180deg, rgba(3, 5, 12, 0.88) 0%, rgba(3, 5, 12, 0.66) 58%, rgba(3, 5, 12, 0) 100%);
+    background: linear-gradient(180deg, rgba(3, 5, 12, 0.7) 0%, rgba(3, 5, 12, 0.5) 58%, rgba(3, 5, 12, 0) 100%);
   }
   .zv-shade--left,
   .zv-shade--right {

@@ -8,6 +8,7 @@ const updateSchema = z.object({
   price: z.number().nonnegative().optional(),
   stock: z.number().int().min(0).nullable().optional(),
   active: z.boolean().optional(),
+  featured: z.boolean().optional(),
 })
 
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {

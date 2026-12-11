@@ -44,7 +44,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.shadowMap.enabled = !lite
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.PCFShadowMap
 
   const scene = new THREE.Scene()
   scene.fog = new THREE.FogExp2('#0a1122', 0.005)
@@ -66,7 +66,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   const hemi = new THREE.HemisphereLight('#4d6aa8', '#1a1410', 0.55)
   scene.add(hemi)
   const key = new THREE.DirectionalLight('#8fa6e8', 0.5)
-  key.shadow.mapSize.set(lite ? 2048 : 4096, lite ? 2048 : 4096)
+  key.shadow.mapSize.set(2048, 2048)
   key.shadow.camera.left = -38
   key.shadow.camera.right = 38
   key.shadow.camera.top = 38
@@ -384,7 +384,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     width = canvas.clientWidth || window.innerWidth
     height = canvas.clientHeight || window.innerHeight
     // Tope de resolución: en pantallas Retina 1,5x se ve nítido (con el grano) y pesa bastante menos que 2x
-    const cap = quality >= 3 ? (lite ? 1.25 : 2) : quality === 2 ? (lite ? 1.1 : 1.25) : quality === 1 ? 1 : 0.75
+    const cap = quality >= 3 ? (lite ? 1.25 : 1.5) : quality === 2 ? (lite ? 1.1 : 1.25) : quality === 1 ? 1 : 0.75
     const dpr = Math.min(window.devicePixelRatio || 1, cap)
     renderer.setPixelRatio(dpr)
     renderer.setSize(width, height, false)

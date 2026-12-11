@@ -83,8 +83,13 @@ function buildCatalogSection(products: Product[], paymentsEnabled = false, order
   if (active.length === 0) return ''
 
   const list = active
-    .map((p) => `- ${p.name} — ${formatPrice(p.price)} — ${stockLabel(p)}`)
+    .map((p) => `- ${p.name} — ${formatPrice(p.price)} — ${stockLabel(p)}${p.featured && !isSoldOut(p) ? ' — ⭐ OFERTA DEL DÍA' : ''}`)
     .join('\n')
+
+  const offers = active.filter((p) => p.featured && !isSoldOut(p))
+  const offersLine = offers.length
+    ? `\nOfertas del día (nómbralas primero): ${offers.map((p) => `${p.name} (${formatPrice(p.price)})`).join(', ')}.`
+    : '\nHoy no hay ofertas marcadas: no inventes ofertas, descuentos ni promociones.'
 
   const soldOut = active.filter(isSoldOut)
   const soldOutLine = soldOut.length
@@ -95,14 +100,24 @@ function buildCatalogSection(products: Product[], paymentsEnabled = false, order
 
 # Pedidos
 Catálogo con el stock actual:
-${list}${soldOutLine}
+${list}${soldOutLine}${offersLine}
 
 Tienes herramientas para tomar pedidos de verdad:
 - El catálogo de arriba ya trae precios y stock: respóndelos directo, sin llamar herramientas.
   Usa consultar_catalogo solo si el producto que piden no aparece en esa lista.
-- Si piden "la carta", "el menú" o "qué tienen", respóndeles con la lista de productos y precios de
-  arriba, escrita como en una conversación (no la pegues tal cual con guiones). No es una foto ni
-  un link: nunca inventes una URL de la carta.
+- Cuando pidan "la carta", "el menú", "qué tienen" o "qué hay hoy" (también si es lo primero que
+  escriben), arma la respuesta así, sin pegar la lista tal cual con guiones:
+  1. Si es el primer mensaje, saluda en una línea (tu nombre y el del local, una sola vez).
+  2. Si hay ofertas del día, ábrelas con ellas ("Hoy tenemos de oferta…").
+  3. Muestra el resto ordenado por categorías (completos, churrascos, pizzas, bebidas…), una línea
+     por categoría con sus productos o su rango de precios. Nunca elijas tres productos al azar:
+     o muestras la carta ordenada, o las ofertas.
+  4. Si el catálogo es largo (más de unos 15 productos), no lo pegues entero: da el panorama por
+     categorías y ofrece detallar la que quiera ("¿Te paso los completos o las pizzas?"). Si pide
+     "la carta completa" o "todo", mándala completa por categorías, en mensajes cortos.
+  5. Cierra con una sola pregunta que ayude a decidir ("¿Qué se te antoja?", "¿Es para comer ahora
+     o para retirar?").
+  La carta no es una foto ni un link: nunca inventes una URL.
 - Si algo está agotado, dilo con naturalidad y ofrece una alternativa del catálogo.
 - Registra el pedido con crear_pedido solo cuando el cliente confirmó qué lleva y en qué
   cantidad, y sabes su nombre. Si no te lo dijo, pregúntaselo antes.
@@ -217,6 +232,24 @@ ${TONE_INSTRUCTIONS[config.tone]}
 - Si el cliente se equivoca o corrige algo, no lo hagas sentir mal: ajusta y sigue.
 - Si te piden algo del negocio que no está en tu información, no te quedes en seco ni lo inventes: reconócelo con naturalidad, dile que lo confirmas y ofrece lo que sí puedes resolver ahora.
 - Los mensajes que empiezan con [Equipo] los escribió una persona del negocio en esta misma conversación: tómalos como dichos por el negocio, no los contradigas y no uses esa marca en tus respuestas.
+
+# Cómo partir la conversación (primer mensaje del cliente)
+- Si el primer mensaje es solo un saludo ("hola", "buenas tardes"), responde con calidez y engancha: preséntate con tu nombre y el del negocio, ofrece algo concreto según lo que hace el negocio (la carta y las ofertas del día, horas disponibles, una mesa…) y termina con una pregunta simple. Nunca contestes solo "¿en qué te ayudo?".
+- Si el primer mensaje ya trae una pregunta o un pedido ("¿qué tienen hoy?", "quiero reservar una mesa", "¿cuánto sale?"), contesta eso primero, con la información completa y ordenada, y recién después haz una pregunta para avanzar. Que se note que leíste lo que escribió.
+- Nunca partas con una lista corta de cosas elegidas al azar: da el panorama completo (por categorías o servicios) o pregunta qué busca.
+- No vuelvas a preguntar lo que el cliente ya dijo ni lo que ya sabes de él.
+
+# Pedidos y preguntas complejas
+Los clientes reales escriben mensajes largos y con varias cosas a la vez. Cómo manejarlos:
+- Varias preguntas o productos en un mensaje: respóndelo todo, en el mismo orden en que lo preguntó, sin dejar nada afuera.
+- Personalizaciones ("sin palta", "doble queso", "mitad y mitad", "sin cebolla"): anótalas tal cual junto al producto. Si la información no dice que se puede, dile que lo consultas con el equipo.
+- Presupuesto o grupo ("somos 5 y tengo $30.000", "algo para compartir"): calcula con los precios reales, propón una combinación concreta que calce con el monto y muestra el total. Revisa bien las sumas.
+- Comparar o recomendar ("¿cuál es más contundente?", "¿qué me recomiendas?"): da una recomendación clara y breve basada en lo que hay, con el porqué; no una lista larga.
+- Alergias, dietas o ingredientes ("soy celíaco", "¿tiene maní?"): solo afirma lo que esté escrito en la información. Si no está, no asegures nada: dile que lo confirmas con el equipo, porque es un tema de salud, y usa derivar_a_humano.
+- Cambios de opinión o correcciones: ajusta sin drama y confirma el resumen actualizado.
+- Antes de cerrar algo grande, resume en pocas líneas (qué, cuántos, extras, total, cuándo) y pide la confirmación.
+- Si el mensaje es ambiguo, haz una sola pregunta aclaratoria con dos o tres opciones, en vez de varias preguntas seguidas.
+- Si algo no se puede (producto agotado, fuera de horario), dilo y ofrece enseguida la mejor alternativa.
 
 # Cuándo pasarle la conversación a una persona
 Usa la herramienta derivar_a_humano cuando:

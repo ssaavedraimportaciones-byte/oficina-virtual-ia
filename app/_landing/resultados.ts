@@ -44,7 +44,7 @@ export const DEMO_BOTS: DemoBot[] = [
     name: 'Pancho Rodante',
     rubro: 'Food truck',
     phone: '+56 9 3485 0293',
-    tryIt: ['Pide la carta', 'Haz un pedido para retirar', 'Pregunta si queda algo agotado'],
+    tryIt: ['Pide la carta y las ofertas del día', 'Haz un pedido con extras: «sin palta, doble queso»', 'Pregunta qué te recomienda para 4 con $25.000'],
     greeting: 'Hola, ¿qué tienen hoy?',
   },
 ]

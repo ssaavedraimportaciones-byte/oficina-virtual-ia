@@ -26,7 +26,7 @@ p,li{font-size:27px;line-height:1.38;color:var(--ink)}
 .card h3{font-size:28px;font-weight:700;margin-bottom:8px}
 .card p,.card li{font-size:23px;line-height:1.35;color:#dfe5f2}
 .tag{display:inline-block;background:var(--amb);color:#1a1205;font-weight:700;font-size:18px;border-radius:99px;padding:4px 14px;margin-bottom:10px}
-.big{font-size:64px;font-weight:800;color:var(--amb);letter-spacing:-.02em}
+.big,.card p.big{font-size:52px;font-weight:800;color:var(--amb);letter-spacing:-.02em;line-height:1.1}
 ul{list-style:none}
 ul.d li{padding-left:34px;position:relative;margin-bottom:12px}
 ul.d li::before{content:'';position:absolute;left:4px;top:.55em;width:13px;height:13px;border-radius:50%;background:var(--amb)}
@@ -87,7 +87,7 @@ td{color:#dfe5f2}
   <div class="grid g3">
     <div class="card"><h3>📅 Agenda</h3><p>Ofrece horas reales de la agenda y las deja reservadas.</p></div>
     <div class="card"><h3>🍽️ Reserva mesas</h3><p>Elige la mesa en el plano del local y avisa la tolerancia.</p></div>
-    <div class="card"><h3>🛍️ Toma pedidos</h3><p>Muestra la carta, anota el pedido y respeta el stock.</p></div>
+    <div class="card"><h3>🛍️ Toma pedidos</h3><p>Muestra la carta con las ofertas del día, anota extras y respeta el stock.</p></div>
     <div class="card"><h3>💳 Cobra</h3><p>Transferencia o Mercado Pago, y lee el comprobante.</p></div>
     <div class="card"><h3>🎤 Entiende audios</h3><p>Escucha las notas de voz del cliente y responde.</p></div>
     <div class="card"><h3>🙋 Pasa a una persona</h3><p>Reclamo o caso delicado: se detiene y avisa al dueño.</p></div>
@@ -169,7 +169,7 @@ td{color:#dfe5f2}
   <h2>«No me creas. <em>Escríbele.</em>»</h2>
   <div class="step"><b>1</b><p>Entra a <b>zerovistochile.com</b> y baja a «En vivo»: hay 3 negocios de demostración conectados de verdad.</p></div>
   <div class="step"><b>2</b><p>Que el prospecto le escriba desde su celular (en computador, con el QR) algo de su rubro: «¿tienes hora mañana en la tarde?».</p></div>
-  <div class="step"><b>3</b><p>Pídele que pruebe lo difícil: un audio, una pregunta fuera de tema, un reclamo. Verá cómo conversa y cuándo pasa a una persona.</p></div>
+  <div class="step"><b>3</b><p>Pídele que pruebe lo difícil: un audio, «somos 4 y tengo $25.000», «sin palta y doble queso», un reclamo. Verá cómo conversa y cuándo pasa a una persona.</p></div>
   <div class="step"><b>4</b><p>Pregunta: «Si esto le contestara a tus clientes a las 11 de la noche, ¿cuántos más te llegarían?»</p></div>
   <p class="num">10 / 15</p>
 </section>
@@ -177,13 +177,13 @@ td{color:#dfe5f2}
 <!-- 11 PRECIOS -->
 <section class="s">
   <p class="k">10 · Precios (IVA incluido, sin permanencia)</p>
-  <h2>Mensualidad + <em>implementación una sola vez.</em></h2>
+  <h2>Dos pagos: <em>cada mes y una sola vez.</em></h2>
   <div class="grid g3">
     <div class="card"><span class="tag">Recomendado para empezar</span><h3>Básico</h3><p class="big">$45.000<span style="font-size:24px;color:var(--mut)"> /mes</span></p><p>1 negocio · 1.500 respuestas del agente al mes</p></div>
     <div class="card"><h3 style="margin-top:36px">Negocios</h3><p class="big">$95.000<span style="font-size:24px;color:var(--mut)"> /mes</span></p><p>Hasta 3 negocios · 4.000 respuestas al mes</p></div>
     <div class="card"><h3 style="margin-top:36px">Ilimitado</h3><p class="big">$160.000<span style="font-size:24px;color:var(--mut)"> /mes</span></p><p>Negocios sin límite · 10.000 respuestas al mes</p></div>
   </div>
-  <p style="margin-top:20px;font-size:23px"><b>Implementación (pago único):</b> Simple <b>$150.000</b> (peluquería, uñas, taller) · Estándar <b>$190.000</b> (food truck, tienda; cobra por el chat) · Avanzado <b>$250.000</b> (restaurante con mesas). Cada local extra: <b>$90.000</b>.</p>
+  <p style="margin-top:18px;font-size:22px"><b>Paso 1, cada mes:</b> el plan según <i>cuántos negocios</i>. <b>Paso 2, una sola vez:</b> la implementación según <i>qué hace el agente</i> (no según el plan): Simple <b>$150.000</b> (peluquería, uñas, taller) · Estándar <b>$190.000</b> (food truck, tienda; cobra por el chat) · Avanzado <b>$250.000</b> (restaurante con mesas). Local extra: <b>$90.000</b>. Ejemplo: food truck con plan Básico = <b>$190.000 una vez + $45.000 al mes</b>.</p>
   <p class="num">11 / 15</p>
 </section>
 

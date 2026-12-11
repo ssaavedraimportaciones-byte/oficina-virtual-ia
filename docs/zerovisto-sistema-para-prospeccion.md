@@ -4,7 +4,7 @@
 > Explica qué es ZeroVisto, qué hace, cuánto cuesta, a quién le sirve, cómo detectar a un buen prospecto,
 > cómo puntuarlo y cómo abordarlo. Al final hay un bloque JSON con los mismos datos en formato estructurado.
 >
-> Fuente: el código y la landing en producción (zerovistochile.com), noviembre de 2026.
+> Fuente: el código y la landing en producción (zerovistochile.com). Actualizado el 11 de diciembre de 2026.
 > Precios en pesos chilenos (CLP), IVA incluido.
 
 ---
@@ -59,6 +59,10 @@ Beneficios que se comunican:
 - Entiende lenguaje natural (no es un bot de botones ni un menú de opciones).
 - Usa la información del negocio: carta o servicios, precios, horarios, dirección, preguntas frecuentes.
 - Recuerda lo que va aprendiendo de cada cliente (ficha del contacto).
+- **Conversa como una persona**: responde a todo (saludos, bromas, preguntas fuera de tema) y vuelve con suavidad al negocio; copia el ritmo del cliente; reacciona a lo que siente; no repite muletillas. Habla español de Chile, de tú, sin voseo.
+- **Cómo parte la conversación**: si el cliente solo saluda, se presenta y ofrece algo concreto (la carta y las ofertas del día, horas libres o una mesa). Si ya pregunta algo ("¿qué tienen hoy?"), responde eso primero, completo y ordenado, y cierra con una sola pregunta para avanzar.
+- **Mensajes complejos**: atiende varias preguntas a la vez, personalizaciones ("sin palta, doble queso"), presupuestos ("somos 4 con $25.000", propone una combinación y calcula el total) y recomendaciones. Con alergias o ingredientes no afirma nada que no esté cargado: lo confirma con el equipo.
+- En WhatsApp marca el mensaje como leído y muestra «escribiendo…» mientras prepara la respuesta.
 - Se pausa sola si el cliente reclama o pide una persona. El dueño responde desde el panel y luego le devuelve la conversación al agente.
 - Si la IA falla o la plataforma está en mantención, el cliente recibe un mensaje claro y nada se pierde.
 
@@ -75,7 +79,8 @@ Beneficios que se comunican:
 ### 4.5 Pedidos y catálogo (comida, tiendas)
 - Catálogo con precios, fotos y stock.
 - **Carga de la carta en un paso**: se sube una foto, un PDF o un Excel de la carta y el sistema reconoce productos y precios. También se puede cargar a mano o importar desde WooCommerce o Jumpseller.
-- El agente muestra la carta, toma el pedido, calcula el total y descuenta el stock.
+- **Oferta del día**: el dueño marca con un botón qué productos van de oferta hoy; el agente las nombra primero al mostrar la carta. Si no hay ofertas marcadas, no inventa descuentos.
+- El agente muestra la carta ordenada por categorías (no tres productos al azar; si es larga, da el panorama y ofrece detallar), toma el pedido, calcula el total y descuenta el stock.
 - No vende lo agotado: lo dice y ofrece otra opción.
 
 ### 4.6 Cobros
@@ -101,6 +106,8 @@ Beneficios que se comunican:
 - Términos de servicio y política de privacidad conforme a la Ley 19.628 (Chile).
 
 ## 5. Precios
+
+> **Cómo se presenta en la landing (dos pasos):** son dos pagos independientes. **Paso 1, cada mes**: la mensualidad depende de *cuántos negocios* atiende el cliente (Básico, Negocios, Ilimitado). **Paso 2, una sola vez**: la implementación depende de *qué tiene que hacer el agente* (Simple, Estándar, Avanzado), **no del plan**. Las tres implementaciones se pueden combinar con cualquiera de los tres planes. Para un local con plan Básico: Simple $150.000 + $45.000/mes; Estándar $190.000 + $45.000/mes; Avanzado $250.000 + $45.000/mes.
 
 ### 5.1 Mensualidad (IVA incluido, sin permanencia)
 | Plan | Precio mensual | Negocios incluidos | Respuestas del agente al mes | Para quién |
@@ -267,7 +274,10 @@ Ganchos por rubro:
     "Reservas de mesa sobre el plano del local (ventana, sol/sombra, pisos)",
     "Catálogo con stock; no vende lo agotado",
     "Carga de la carta desde foto, PDF o Excel; importación WooCommerce/Jumpseller",
-    "Pedidos con total y descuento de stock",
+    "Pedidos con total, personalizaciones y descuento de stock",
+    "Oferta del día por producto: el agente la nombra primero; no inventa ofertas",
+    "Apertura de conversación con gancho y respuestas a mensajes complejos (presupuesto, extras, alergias)",
+    "Marca leído y muestra «escribiendo…» en WhatsApp",
     "Cobro antes de preparar: transferencia o Mercado Pago",
     "Lectura y verificación de comprobantes de transferencia",
     "Ticket de cocina con impresión",
@@ -288,6 +298,7 @@ Ganchos por rubro:
     { "nivel": "Avanzado", "precio_clp": 250000, "incluye": "Restaurante completo: reservas en el plano, pedidos, cobros, WhatsApp e Instagram", "ejemplos": ["restaurante con salón y terraza"] }
   ],
   "local_adicional_clp": 90000,
+  "como_se_cobra": "Dos pagos independientes: mensualidad según cuántos negocios (plan) + implementación única según qué hace el agente (nivel). Cualquier nivel se combina con cualquier plan.",
   "plan_gratis": false,
   "permanencia_minima": false,
   "roi": "Con un ticket de $20.000, el plan Básico se paga con 3 clientes recuperados al mes",

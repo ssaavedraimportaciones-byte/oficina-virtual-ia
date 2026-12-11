@@ -4018,3 +4018,66 @@
     top: 13%;
   }
 }
+
+/* ---------- Letra de títulos con diseño: Bricolage Grotesque ----------
+   Títulos, cifras y la marca en Bricolage (tamaño óptico, peso firme); el texto corrido,
+   botones y etiquetas en Geist. Cada rol con su letra, sin mezclar dentro de un mismo título. */
+.zv {
+  --zv-display: 'Bricolage Grotesque Variable', 'Geist Variable', 'Helvetica Neue', Arial, sans-serif;
+}
+.zv-h1,
+.zv-h2,
+.zv-h2--xl,
+.zv-h2--case,
+.zv-sub-h,
+.zv h3,
+.zv-fact dt,
+.zv-price-amount,
+.zv-setup-tier-price,
+.zv-calc-num,
+.zv-giant-in,
+.zv-foot-word,
+.zv-scene-time,
+.zv-brand-n {
+  font-family: var(--zv-display);
+  font-optical-sizing: auto;
+}
+.zv-h1 {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+}
+.zv-h2 {
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.zv h3 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.zv-fact dt,
+.zv-price-amount,
+.zv-setup-tier-price {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.zv-giant-in,
+.zv-foot-word {
+  font-weight: 800;
+  letter-spacing: -0.05em;
+}
+
+/* Ajuste fino de Bricolage: aire entre letras y la marca ocupando el ancho útil */
+.zv-h1 {
+  letter-spacing: -0.03em;
+}
+.zv-h2 {
+  letter-spacing: -0.028em;
+}
+.zv-giant-in,
+.zv-foot-word {
+  letter-spacing: -0.035em;
+  font-size: calc((100vw - 2 * var(--zv-gut)) / 4.75);
+}

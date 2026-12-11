@@ -19,6 +19,7 @@ import Precios from './_landing/Precios'
 import { CasoPhone, CasoSteps } from './_landing/CasoParts'
 import { CASES, FACTS, GUARDRAILS, INTEGRATIONS, LOSS_CAUSES, LOSS_FIX, MULTI, STEPS, STREET } from './_landing/data'
 import '@fontsource-variable/geist/index.css'
+import '@fontsource-variable/bricolage-grotesque/opsz.css'
 // Solo para los letreros pintados del mundo 3D (el texto de la página usa Geist)
 import '@fontsource-variable/archivo/wdth.css'
 import '@fontsource-variable/fraunces/index.css'

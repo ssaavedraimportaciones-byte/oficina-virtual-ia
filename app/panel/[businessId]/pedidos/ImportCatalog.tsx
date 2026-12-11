@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 type Source = 'shopify' | 'bsale' | 'jumpseller' | 'woocommerce' | 'tiendanube'
 
@@ -50,6 +50,15 @@ export default function ImportCatalog({ businessId, onImported }: { businessId: 
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
+  const box = useRef<HTMLDivElement>(null)
+
+  // Desde Integraciones → «Conectar una tienda» llega con ?conectar=1: se abre solo.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('conectar') === '1') {
+      setOpen(true)
+      setTimeout(() => box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300)
+    }
+  }, [])
 
   function pick(next: Source) {
     setSource(next)
@@ -96,7 +105,7 @@ export default function ImportCatalog({ businessId, onImported }: { businessId: 
   }
 
   return (
-    <div className="mt-4 rounded-md border border-gray-800 bg-gray-900/40 p-4">
+    <div ref={box} className="mt-4 scroll-mt-20 rounded-md border border-gray-800 bg-gray-900/40 p-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-medium text-gray-200">Importar desde tu tienda</h3>
         <button onClick={() => setOpen(false)} className="text-xs text-gray-500 hover:text-gray-300">

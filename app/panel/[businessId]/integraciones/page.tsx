@@ -122,7 +122,7 @@ export default function IntegracionesPage() {
           connections && <p className="mt-3 text-sm text-gray-500">Ninguna tienda enlazada todavía.</p>
         )}
         <Link
-          href={`/panel/${businessId}/pedidos`}
+          href={`/panel/${businessId}/pedidos?conectar=1`}
           className="mt-3 inline-block rounded-md bg-amber-500 px-4 py-2 text-sm font-medium text-gray-950 hover:bg-amber-400"
         >
           Conectar una tienda

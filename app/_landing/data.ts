@@ -323,18 +323,18 @@ export const FACTS = [
  */
 export const LOSS_CAUSES = [
   {
-    icon: '⏳',
+    icon: 'tarde',
     title: 'Contestas tarde',
     text: 'Estás atendiendo y el WhatsApp se acumula. Cuando respondes, ese cliente ya compró en otra parte.',
   },
   {
-    icon: '🌙',
+    icon: 'cerrado',
     title: 'Tu local está cerrado',
     text: 'Tus clientes escriben de noche, el domingo y el feriado. Mañana ya eligieron a otro.',
   },
 ]
 export const LOSS_FIX = {
-  icon: '⚡',
+  icon: 'agente',
   title: 'Tu agente atiende 24/7',
   text: 'Contesta en segundos, a cualquier hora. Agenda, vende y reserva por ti: ningún cliente queda en visto.',
 }

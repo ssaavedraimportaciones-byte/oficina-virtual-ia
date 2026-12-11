@@ -14,9 +14,11 @@
   --zv-line: rgba(239, 231, 216, 0.16);
   --zv-gut: clamp(18px, 4.2vw, 72px);
   --zv-nav-h: 74px;
-  --zv-sans: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
-  --zv-serif: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
-  --zv-mono: 'JetBrains Mono Variable', ui-monospace, Menlo, Consolas, monospace;
+  /* Una sola familia en todo el texto (Geist): sin cambiar de letra a mitad de un título.
+     Archivo, Fraunces y JetBrains siguen cargadas solo para los letreros pintados del 3D. */
+  --zv-sans: 'Geist Variable', 'Helvetica Neue', Arial, sans-serif;
+  --zv-serif: var(--zv-sans);
+  --zv-mono: var(--zv-sans);
   --zv-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
   color: var(--zv-bone);
   font-family: var(--zv-sans);
@@ -33,10 +35,8 @@
 /* ---------- Tipografía ---------- */
 .zv-label {
   font-family: var(--zv-mono);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
   color: var(--zv-amber);
 }
 .zv-label span {
@@ -46,10 +46,9 @@
 .zv-h2,
 .zv-sub-h {
   font-family: var(--zv-sans);
-  font-weight: 320;
-  font-stretch: 112%;
-  text-transform: uppercase;
-  letter-spacing: -0.012em;
+  font-weight: 600;
+  font-stretch: 100%;
+  letter-spacing: -0.035em;
   color: var(--zv-bone);
 }
 .zv-h1 {
@@ -66,12 +65,7 @@
 }
 /* Palabra de acento: itálica serif, en minúscula y ámbar */
 .zv-acc {
-  font-family: var(--zv-serif);
-  font-style: italic;
-  font-weight: 380;
-  font-stretch: 100%;
-  text-transform: lowercase;
-  letter-spacing: -0.01em;
+  /* El acento es solo de color: la misma letra y el mismo peso que el resto del título */
   color: var(--zv-amber);
 }
 .zv-wm {
@@ -276,9 +270,8 @@
 }
 .zv-pre-word {
   font-family: var(--zv-sans);
-  font-stretch: 125%;
+  font-stretch: 100%;
   font-weight: 600;
-  letter-spacing: 0.32em;
   font-size: 0.8rem;
   color: var(--zv-bone);
 }
@@ -300,9 +293,7 @@
   display: flex;
   justify-content: space-between;
   font-family: var(--zv-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-dim);
 }
 
@@ -374,17 +365,13 @@
 .zv-brand-n {
   font-family: var(--zv-sans);
   font-weight: 600;
-  font-stretch: 118%;
+  font-stretch: 100%;
   font-size: 0.86rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
   color: var(--zv-bone);
 }
 .zv-brand-s {
   font-family: var(--zv-mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-dim);
 }
 .zv-navlinks {
@@ -396,9 +383,7 @@
 .zv-navlogin {
   position: relative;
   font-family: var(--zv-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-dim);
   padding: 0.4rem 0;
   transition: color 0.3s;
@@ -479,16 +464,14 @@
   border-bottom: 1px solid var(--zv-line);
   font-family: var(--zv-sans);
   font-weight: 300;
-  font-stretch: 112%;
+  font-stretch: 100%;
   font-size: clamp(1.8rem, 8vw, 2.6rem);
-  text-transform: uppercase;
   color: var(--zv-bone);
 }
 .zv-menu a span {
   font-family: var(--zv-mono);
-  font-size: 0.7rem;
+  font-size: 0.86rem;
   color: var(--zv-amber);
-  letter-spacing: 0.2em;
 }
 .zv-menu-open,
 .zv-menu-open body {
@@ -526,10 +509,8 @@
   color: #1a1206;
   font-family: var(--zv-sans);
   font-weight: 620;
-  font-stretch: 110%;
-  font-size: 0.76rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-stretch: 100%;
+  font-size: 0.86rem;
   padding: 1rem 1.5rem;
   border-radius: 999px;
   transition:
@@ -543,17 +524,15 @@
 }
 .zv-btn--sm {
   padding: 0.7rem 1.05rem;
-  font-size: 0.66rem;
+  font-size: 0.8rem;
   white-space: nowrap;
 }
 @media (max-width: 420px) {
   .zv-btn--sm {
     padding: 0.62rem 0.8rem;
-    font-size: 0.58rem;
-    letter-spacing: 0.1em;
+    font-size: 0.8rem;
   }
   .zv-brand-n {
-    letter-spacing: 0.14em;
   }
 }
 .zv-btn--ghost {
@@ -600,9 +579,7 @@
   height: 26px;
   padding-left: 1rem;
   font-family: var(--zv-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: rgba(239, 231, 216, 0.5);
   text-shadow: 0 1px 6px rgba(3, 5, 12, 0.9);
 }
@@ -691,7 +668,7 @@
   display: block;
   font-family: var(--zv-sans);
   font-weight: 760;
-  font-stretch: 125%;
+  font-stretch: 100%;
   font-size: 15.4vw;
   line-height: 0.8;
   letter-spacing: -0.02em;
@@ -743,7 +720,7 @@
 .zv-fact dt {
   font-family: var(--zv-sans);
   font-weight: 280;
-  font-stretch: 112%;
+  font-stretch: 100%;
   font-size: clamp(1.6rem, 2.6vw, 2.5rem);
   line-height: 1;
   color: var(--zv-bone);
@@ -751,9 +728,7 @@
 .zv-fact dd {
   margin: 0.5rem 0 0;
   font-family: var(--zv-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-dim);
 }
 .zv-cue {
@@ -764,9 +739,7 @@
   gap: 0.8rem;
   margin-top: 1rem;
   font-family: var(--zv-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-dim);
 }
 .zv-cue i {
@@ -851,8 +824,7 @@
     font-size: 1.35rem;
   }
   .zv-fact dd {
-    font-size: 0.5rem;
-    letter-spacing: 0.1em;
+    font-size: 0.8rem;
   }
   .js-motion .zv-cue {
     display: none;
@@ -957,9 +929,7 @@
 }
 .zv-demo {
   font-family: var(--zv-mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: rgba(143, 153, 178, 0.85);
   text-align: center;
   padding: 0 1rem;
@@ -980,7 +950,7 @@
 .zv-clock {
   font-family: var(--zv-sans);
   font-weight: 220;
-  font-stretch: 108%;
+  font-stretch: 100%;
   font-size: clamp(1.7rem, 2.6vw, 2.6rem);
   line-height: 0.95;
   letter-spacing: -0.02em;
@@ -990,9 +960,7 @@
 .zv-place {
   margin-top: 0.3rem;
   font-family: var(--zv-mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-dim);
 }
 .zv-subs {
@@ -1036,10 +1004,8 @@
   margin: 0 auto 0.75rem;
   padding: 0.32rem 0.75rem 0.28rem;
   font-family: var(--zv-mono);
-  font-size: 0.66rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--zv-amber);
   background: rgba(5, 9, 19, 0.62);
   border: 1px solid rgba(255, 179, 71, 0.35);
@@ -1172,10 +1138,8 @@
 }
 .zv-anchor-n {
   font-family: var(--zv-mono);
-  font-size: 0.64rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
   color: var(--zv-bone);
   padding: 0.3rem 0.62rem 0.24rem;
   background: rgba(5, 9, 19, 0.8);
@@ -1185,7 +1149,7 @@
 .zv-anchor-s {
   display: grid;
   margin-top: 0.3rem;
-  font-size: 0.74rem;
+  font-size: 0.86rem;
   color: var(--zv-amber);
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9);
 }
@@ -1203,7 +1167,6 @@
 .zv-anchor-s--stock {
   font-family: var(--zv-mono);
   font-size: 0.8rem;
-  letter-spacing: 0.08em;
   color: var(--zv-bone);
 }
 .zv-anchor-s--stock b {
@@ -1234,10 +1197,8 @@
 }
 .zv-fb-from {
   font-family: var(--zv-mono);
-  font-size: 0.56rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   margin-bottom: 0.3rem;
   opacity: 0.8;
 }
@@ -1255,7 +1216,7 @@
 .zv-fb-meta {
   margin-top: 0.2rem;
   text-align: right;
-  font-size: 0.66rem;
+  font-size: 0.8rem;
 }
 .zv-flight[data-kind='contact'] .zv-fb {
   background: #1b2338;
@@ -1285,7 +1246,7 @@
 }
 .zv-flight[data-kind='mail'] .zv-fb-body {
   color: var(--zv-dim);
-  font-size: 0.76rem;
+  font-size: 0.86rem;
 }
 
 /* Insertos: capturas reales del panel */
@@ -1338,9 +1299,7 @@
   gap: 0.3rem 1rem;
   padding: 0 0.2rem 0.7rem;
   font-family: var(--zv-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-dim);
 }
 .zv-shot figcaption span:first-child {
@@ -1372,13 +1331,12 @@
     display: none;
   }
   .zv-sub-k {
-    font-size: 0.58rem;
-    letter-spacing: 0.12em;
+    font-size: 0.8rem;
     gap: 0.3rem 0.5rem;
     margin-bottom: 0.5rem;
   }
   .zv-sub-legend {
-    font-size: 0.72rem;
+    font-size: 0.86rem;
     gap: 0.3rem 0.8rem;
     margin-top: 0.5rem;
   }
@@ -1394,7 +1352,7 @@
     margin-top: 0.5rem;
   }
   .zv-fb-body {
-    font-size: 0.78rem;
+    font-size: 0.86rem;
   }
   .zv-flight {
     transform: translate(
@@ -1555,7 +1513,7 @@
   align-items: center;
   gap: 0.45rem;
   font-family: var(--zv-sans);
-  font-stretch: 108%;
+  font-stretch: 100%;
   font-size: 0.98rem;
   color: var(--zv-bone);
 }
@@ -1619,9 +1577,7 @@
 }
 .zv-calc-kick {
   font-family: var(--zv-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-amber);
 }
 .zv-calc-row {
@@ -1640,7 +1596,7 @@
 }
 .zv-calc-hint {
   margin-top: 0.4rem;
-  font-size: 0.72rem;
+  font-size: 0.86rem;
   color: var(--zv-dim);
 }
 .zv-calc input[type='range'] {
@@ -1707,9 +1663,7 @@
 }
 .zv-calc-unit {
   font-family: var(--zv-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-dim);
   white-space: nowrap;
 }
@@ -1725,7 +1679,7 @@
 .zv-calc-num {
   display: block;
   font-family: var(--zv-sans);
-  font-stretch: 112%;
+  font-stretch: 100%;
   font-weight: 700;
   font-size: clamp(3rem, 6vw, 5.4rem);
   line-height: 0.95;
@@ -1753,7 +1707,7 @@
   border-top: 1px solid rgba(239, 231, 216, 0.1);
 }
 .zv-calc-note {
-  font-size: 0.72rem;
+  font-size: 0.86rem;
   line-height: 1.5;
   color: var(--zv-dim);
 }
@@ -1823,15 +1777,13 @@
 }
 .zv-ft-name {
   font-family: var(--zv-sans);
-  font-stretch: 108%;
+  font-stretch: 100%;
   font-size: 0.95rem;
   color: var(--zv-bone);
 }
 .zv-ft-place {
   font-family: var(--zv-mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-dim);
 }
 /* Los pasos caen encima del carro o la clínica iluminados: panel propio para que siempre se lean */
@@ -1846,9 +1798,7 @@
 }
 .zv-ft-kick {
   font-family: var(--zv-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-amber);
 }
 .zv-ft-steps {
@@ -1871,7 +1821,7 @@
 }
 .zv-ft-note {
   margin-top: 1.4rem;
-  font-size: 0.76rem;
+  font-size: 0.86rem;
   color: var(--zv-dim);
 }
 
@@ -1902,7 +1852,6 @@
 }
 .zv-head--big .zv-label {
   color: var(--zv-amber);
-  letter-spacing: 0.26em;
 }
 .zv-head--big .zv-label span {
   color: var(--zv-amber);
@@ -1919,9 +1868,7 @@
   padding: 0.5rem 1rem;
   border-bottom: 1px solid rgba(239, 231, 216, 0.08);
   font-family: var(--zv-mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-dim);
   transition: color 0.3s;
 }
@@ -2042,7 +1989,7 @@
   border-radius: 50%;
   border: 1px solid rgba(255, 179, 71, 0.45);
   background: #0a0e1a;
-  font-size: 0.58rem;
+  font-size: 0.8rem;
   transition: background 0.4s, color 0.4s, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s;
 }
 .zv-caso[data-play] .zv-ft-steps li[data-state='on'] .zv-list-n {
@@ -2263,13 +2210,12 @@
 }
 .zv-index-n {
   font-family: var(--zv-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
+  font-size: 0.8rem;
   color: var(--zv-dim);
 }
 .zv-index-l {
   font-family: var(--zv-sans);
-  font-stretch: 108%;
+  font-stretch: 100%;
   font-size: 0.95rem;
   color: var(--zv-bone);
 }
@@ -2323,9 +2269,7 @@
 }
 .zv-tag-l {
   font-family: var(--zv-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-amber);
 }
 @media (max-width: 899px) {
@@ -2350,8 +2294,7 @@
 .zv-step-n,
 .zv-list-n {
   font-family: var(--zv-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.18em;
+  font-size: 0.8rem;
   color: var(--zv-amber);
 }
 .zv-card h3,
@@ -2360,10 +2303,8 @@
   margin-top: 0.5rem;
   font-family: var(--zv-sans);
   font-weight: 420;
-  font-stretch: 108%;
+  font-stretch: 100%;
   font-size: clamp(1.05rem, 1.4vw, 1.3rem);
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
   color: var(--zv-bone);
 }
 .zv-card p:not(.zv-card-n),
@@ -2383,9 +2324,7 @@
   gap: 0.45rem;
   padding: 0.3rem 0.6rem;
   font-family: var(--zv-mono);
-  font-size: 0.58rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-bone);
   background: rgba(5, 9, 19, 0.78);
   border: 1px solid var(--zv-line);
@@ -2540,7 +2479,7 @@
 .zv-foot-word {
   font-family: var(--zv-sans);
   font-weight: 760;
-  font-stretch: 125%;
+  font-stretch: 100%;
   /* «ZEROVISTO» mide ~7.4 em con este ancho de fuente: ocupa justo el ancho útil, sin cortarse */
   font-size: calc((100vw - 2 * var(--zv-gut)) / 7.5);
   line-height: 0.82;
@@ -2570,9 +2509,7 @@
   gap: 0.9rem 1.6rem;
   line-height: 1.5;
   font-family: var(--zv-mono);
-  font-size: 0.64rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-dim);
 }
 .zv-foot-nav a {
@@ -2582,7 +2519,7 @@
   color: var(--zv-bone);
 }
 .zv-foot-c {
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   color: var(--zv-dim);
 }
 
@@ -2606,9 +2543,7 @@
 }
 .zv-k {
   font-family: var(--zv-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-amber);
   padding-bottom: 0.9rem;
   margin-bottom: 1.3rem;
@@ -2621,8 +2556,7 @@
 .zv-h {
   font-family: var(--zv-sans);
   font-weight: 320;
-  font-stretch: 112%;
-  text-transform: uppercase;
+  font-stretch: 100%;
   font-size: clamp(1.7rem, 3vw, 3rem);
   line-height: 1;
   color: var(--zv-bone);
@@ -2685,7 +2619,7 @@
 .zv-meta {
   text-align: right;
   margin-top: 0.15rem;
-  font-size: 0.64rem;
+  font-size: 0.8rem;
   color: #7d879f;
 }
 .zv-toast {
@@ -2698,9 +2632,7 @@
 }
 .zv-toast-k {
   font-family: var(--zv-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-blue);
 }
 .zv-toast-s {
@@ -2711,7 +2643,7 @@
 }
 .zv-toast-b {
   margin-top: 0.35rem;
-  font-size: 0.76rem;
+  font-size: 0.86rem;
   line-height: 1.45;
   color: var(--zv-dim);
 }
@@ -2790,10 +2722,8 @@
   padding: 0.3rem 0.55rem;
   border-radius: 999px;
   font-family: var(--zv-mono);
-  font-size: 0.58rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   white-space: nowrap;
   color: #1a1206;
   background: var(--zv-amber);
@@ -2862,13 +2792,13 @@
 }
 .zv-mesas-n {
   font-family: var(--zv-mono);
-  font-size: 0.7rem;
+  font-size: 0.86rem;
   color: var(--zv-amber);
   padding-top: 0.2rem;
 }
 .zv-mesas-points h3 {
   font-family: var(--zv-sans);
-  font-stretch: 108%;
+  font-stretch: 100%;
   font-size: 1.05rem;
   color: var(--zv-bone);
 }
@@ -2918,8 +2848,6 @@
 .zv-mesas-tag {
   font-family: var(--zv-mono);
   font-size: 9px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   fill: var(--zv-dim);
   text-anchor: middle;
 }
@@ -2971,9 +2899,7 @@
   gap: 0.4rem 1.1rem;
   margin-top: 0.8rem;
   font-family: var(--zv-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   color: var(--zv-dim);
 }
 .zv-mesas-legend span::before {
@@ -3039,9 +2965,7 @@
 .zv-mesas-place span {
   margin-left: auto;
   font-family: var(--zv-mono);
-  font-size: 0.56rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 0.8rem;
   padding: 0.16rem 0.45rem;
   border: 1px solid var(--zv-line);
   border-radius: 999px;
@@ -3128,7 +3052,7 @@
   color: var(--zv-bone);
 }
 .zv-altura-cap span {
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   color: var(--zv-soft);
 }
 .zv-altura-hold {
@@ -3140,7 +3064,7 @@
   border-radius: 10px;
   border: 1px solid rgba(255, 179, 71, 0.45);
   background: rgba(40, 26, 8, 0.78);
-  font-size: 0.74rem;
+  font-size: 0.86rem;
   line-height: 1.4;
   color: #ffe2b0;
   pointer-events: none;
@@ -3161,7 +3085,7 @@
   background: rgba(5, 9, 19, 0.66);
   color: var(--zv-bone);
   font-family: var(--zv-sans);
-  font-size: 0.74rem;
+  font-size: 0.86rem;
   cursor: pointer;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
@@ -3315,7 +3239,7 @@
   align-items: center;
   gap: 0.4rem;
   font-family: var(--zv-mono);
-  font-size: 0.75rem;
+  font-size: 0.86rem;
   color: #7ee2a8;
   white-space: nowrap;
 }
@@ -3334,9 +3258,7 @@
 .zv-demo-try-k {
   margin: 1.2rem 0 0.4rem;
   font-family: var(--zv-mono);
-  font-size: 0.78rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-size: 0.86rem;
   color: var(--zv-amber);
 }
 .zv-demo-try {
@@ -3438,10 +3360,8 @@
   margin-top: 0.6rem;
   font-family: var(--zv-sans);
   font-weight: 420;
-  font-stretch: 108%;
+  font-stretch: 100%;
   font-size: clamp(1.05rem, 1.4vw, 1.3rem);
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
   color: var(--zv-bone);
 }
 .zv-porque-card p {
@@ -3484,9 +3404,8 @@
   background: var(--zv-amber);
   color: #1a1206;
   font-family: var(--zv-mono);
-  font-size: 0.72rem;
+  font-size: 0.86rem;
   font-weight: 600;
-  letter-spacing: 0.04em;
 }
 .zv-price-name {
   margin: 0;
@@ -3589,31 +3508,18 @@
  * Todo lo animado se apaga con "reducir movimiento".
  * ═══════════════════════════════════════════════════════════════════ */
 .zv {
-  --zv-coral: #ff8a5c;
-  --zv-pink: #ff6fa8;
+  /* Un solo acento en la interfaz: el ámbar. El verde queda solo para «en línea». */
+  --zv-coral: #ffb347;
+  --zv-pink: #ffb347;
   --zv-mint: #34e0a8;
-  --zv-violet: #a78bfa;
-  --zv-joy: linear-gradient(100deg, #ffb347 0%, #ff8a5c 35%, #ff6fa8 68%, #a78bfa 100%);
+  --zv-violet: #ffb347;
+  --zv-joy: #ffb347;
 }
 
 /* Palabras de acento: degradado cálido que se desplaza lento */
-.zv-acc {
-  background: linear-gradient(100deg, #ffc56b 0%, #ff8a5c 30%, #ff6fa8 60%, #ffc56b 100%);
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: zv-joy-shift 9s ease-in-out infinite;
-}
 .zv-h2 em {
-  font-family: var(--zv-serif);
-  font-style: italic;
-  font-weight: 380;
-  text-transform: none;
-  background: var(--zv-joy);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-style: normal;
+  color: var(--zv-amber);
 }
 @keyframes zv-joy-shift {
   0%, 100% { background-position: 0% 50%; }
@@ -3622,15 +3528,11 @@
 
 /* Botón principal: del ámbar al coral */
 .zv-btn:not(.zv-btn--ghost) {
-  background-image: linear-gradient(100deg, #ffb347 0%, #ff9a52 55%, #ff7f6a 100%);
-  box-shadow: 0 10px 30px -12px rgba(255, 127, 106, 0.65);
+  box-shadow: 0 8px 24px -14px rgba(255, 179, 71, 0.55);
 }
 
-/* Cifras del inicio, cada una con su color */
-.zv-fact:nth-child(1) dt { color: var(--zv-mint); }
-.zv-fact:nth-child(2) dt { color: #ffc56b; }
-.zv-fact:nth-child(3) dt { color: var(--zv-pink); }
-.zv-fact:nth-child(4) dt { color: var(--zv-violet); }
+/* Cifras del inicio: un solo color, el dato manda */
+.zv-fact dt { color: var(--zv-bone); }
 
 /* Franja de rubros */
 .zv-ticker {
@@ -3692,9 +3594,7 @@
   transform: translateY(-4px);
   box-shadow: 0 22px 50px -26px color-mix(in srgb, var(--tone) 70%, transparent);
 }
-.zv-demo-card[data-bot='glam'] { --tone: #ff6fa8; }
-.zv-demo-card[data-bot='altura'] { --tone: #ffb347; }
-.zv-demo-card[data-bot='pancho'] { --tone: #ff8a5c; }
+.zv-demo-card[data-bot] { --tone: #ffb347; }
 .zv-demo-emoji {
   display: grid;
   place-items: center;
@@ -3743,8 +3643,8 @@
   box-shadow: 0 26px 70px -32px rgba(255, 111, 168, 0.6);
 }
 .zv-price-badge {
-  background: var(--zv-joy);
-  color: #1a0e12;
+  background: var(--zv-amber);
+  color: #1a1206;
 }
 .zv-price-list li::before {
   color: var(--zv-mint);
@@ -3834,7 +3734,7 @@
 .zv-price-setup span {
   display: block;
   font-weight: 400;
-  font-size: 0.78rem;
+  font-size: 0.86rem;
   color: var(--zv-dim);
 }
 .zv-setup {
@@ -3856,9 +3756,7 @@
   grid-column: 1 / -1;
   margin: 0;
   font-family: var(--zv-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  font-size: 0.86rem;
   color: var(--zv-amber);
 }
 .zv-setup-title {
@@ -3866,7 +3764,7 @@
   margin: 0.2rem 0 0;
   font-family: var(--zv-sans);
   font-weight: 420;
-  font-stretch: 108%;
+  font-stretch: 100%;
   font-size: clamp(1.35rem, 2.2vw, 1.9rem);
   line-height: 1.1;
   color: var(--zv-bone);
@@ -3906,20 +3804,16 @@
   padding: 0.12rem 0.55rem;
   border-radius: 999px;
   font-family: var(--zv-mono);
-  font-size: 0.6rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: #1a1206;
   background: var(--zv-amber);
 }
 .zv-setup-tier-name {
   margin: 0;
   font-family: var(--zv-mono);
-  font-size: 0.72rem;
+  font-size: 0.86rem;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--zv-amber);
 }
 .zv-setup-tier-price {
@@ -4016,4 +3910,111 @@
 .zv-totales-sum strong {
   color: var(--zv-amber);
   font-weight: 600;
+}
+
+
+/* ---------- Pulido tipográfico (una sola familia) ---------- */
+.zv-btn {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.zv-btn--sm {
+  font-size: 0.86rem;
+}
+.zv-label {
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+.zv-h1,
+.zv-h2 {
+  text-wrap: balance;
+}
+.zv-h1 {
+  line-height: 0.98;
+}
+.zv-h2 {
+  line-height: 1.02;
+}
+.zv-fact dt {
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+/* ---------- «ZEROVISTO» del inicio: entero, nítido y dentro de la pantalla ---------- */
+.zv-giant {
+  top: 33%;
+}
+.zv-giant-in {
+  font-weight: 700;
+  font-stretch: 100%;
+  /* «ZEROVISTO» en Geist 700 mide ~5,9 em: así ocupa justo el ancho útil, sin cortarse */
+  font-size: calc((100vw - 2 * var(--zv-gut)) / 6.1);
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: rgba(239, 231, 216, 0.09);
+}
+@media (max-width: 899px) {
+  .zv-giant {
+    top: 15%;
+  }
+  .zv-giant-in {
+    font-size: calc((100vw - 2 * var(--zv-gut)) / 6.1);
+  }
+}
+.zv-foot-word {
+  font-weight: 700;
+  font-size: calc((100vw - 2 * var(--zv-gut)) / 6.1);
+  letter-spacing: -0.04em;
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: rgba(255, 179, 71, 0.16);
+}
+
+/* ---------- Franja de rubros: chips sobrios, sin un color por chip ---------- */
+.zv-ticker-chip,
+.zv-ticker-chip[data-tone] {
+  --tone: rgba(239, 231, 216, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.zv-ticker-chip svg,
+.zv-tag-l svg {
+  display: inline-block;
+  vertical-align: -0.15em;
+  color: var(--zv-amber);
+}
+.zv-index-e,
+.zv-integra-ico,
+.zv-porque-icon,
+.zv-demo-emoji {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--zv-amber);
+}
+.zv-contact a svg {
+  display: inline-block;
+  vertical-align: -0.2em;
+  color: var(--zv-amber);
+}
+
+/* El «ZEROVISTO» del inicio va delante de las hojas del primer plano (y detrás del texto): se lee entero */
+.zv-giant {
+  z-index: 4;
+  top: 27%;
+}
+.zv-giant-in {
+  /* Relleno tenue más un contorno fino: se lee entero aunque pase sobre las hojas o la luna */
+  color: rgba(239, 231, 216, 0.1);
+  -webkit-text-fill-color: rgba(239, 231, 216, 0.1);
+  -webkit-text-stroke: 1.5px rgba(239, 231, 216, 0.32);
+}
+@media (max-width: 899px) {
+  /* En celular va arriba, sobre el cielo, sin cruzarse con el titular */
+  .zv-giant {
+    top: 13%;
+  }
 }

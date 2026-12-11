@@ -1,4 +1,5 @@
 import QRCode from 'qrcode'
+import Icon from './Icon'
 import { DEMO_BOTS, waLink } from './resultados'
 
 /**
@@ -41,7 +42,7 @@ export default async function Demo() {
             <li key={bot.id} className="zv-demo-card" data-reveal-item data-bot={bot.id}>
               <div className="zv-demo-top">
                 <span className="zv-demo-emoji" aria-hidden="true">
-                  {bot.emoji}
+                  <Icon name={bot.id} size={20} />
                 </span>
                 <div>
                   <h3 className="zv-demo-name">{bot.name}</h3>

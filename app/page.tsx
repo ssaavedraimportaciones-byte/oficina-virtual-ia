@@ -14,9 +14,12 @@ import Ahorro from './_landing/Ahorro'
 import Mesas from './_landing/Mesas'
 import Demo from './_landing/Demo'
 import Ticker from './_landing/Ticker'
+import Icon from './_landing/Icon'
 import Precios from './_landing/Precios'
 import { CasoPhone, CasoSteps } from './_landing/CasoParts'
 import { CASES, FACTS, GUARDRAILS, INTEGRATIONS, LOSS_CAUSES, LOSS_FIX, MULTI, STEPS, STREET } from './_landing/data'
+import '@fontsource-variable/geist/index.css'
+// Solo para los letreros pintados del mundo 3D (el texto de la página usa Geist)
 import '@fontsource-variable/archivo/wdth.css'
 import '@fontsource-variable/fraunces/index.css'
 import '@fontsource-variable/fraunces/wght-italic.css'
@@ -108,7 +111,7 @@ function Porque() {
           {LOSS_CAUSES.map((c) => (
             <li key={c.title} className="zv-porque-card" data-reveal-item>
               <span className="zv-porque-icon" aria-hidden="true">
-                {c.icon}
+                <Icon name={c.icon} size={22} />
               </span>
               <h3>{c.title}</h3>
               <p>{c.text}</p>
@@ -116,7 +119,7 @@ function Porque() {
           ))}
           <li className="zv-porque-card zv-porque-card--fix" data-reveal-item>
             <span className="zv-porque-icon" aria-hidden="true">
-              {LOSS_FIX.icon}
+              <Icon name={LOSS_FIX.icon} size={22} />
             </span>
             <h3>{LOSS_FIX.title}</h3>
             <p>{LOSS_FIX.text}</p>
@@ -143,7 +146,7 @@ function Rubros() {
             <li className="zv-index-row" data-reveal-item data-rubro={-1}>
               <span className="zv-index-n">00</span>
               <span className="zv-index-e" aria-hidden="true">
-                💅
+                <Icon name="unas" />
               </span>
               <span className="zv-index-l">Manicura y uñas</span>
               <span className="zv-index-d">Como Uñas Bella, la de esta noche: precio, hora y pedido de esmaltes.</span>
@@ -152,7 +155,7 @@ function Rubros() {
               <li key={s.id} className="zv-index-row" data-reveal-item data-rubro={i}>
                 <span className="zv-index-n">{pad(i + 1)}</span>
                 <span className="zv-index-e" aria-hidden="true">
-                  {s.emoji}
+                  <Icon name={s.id} />
                 </span>
                 <span className="zv-index-l">{s.label}</span>
                 <span className="zv-index-d">{s.does}</span>
@@ -165,7 +168,7 @@ function Rubros() {
           {STREET.map((s, i) => (
             <div key={s.id} className="zv-tag" data-anchor={`rubro-${s.id}`} data-tag={i} data-keepout="left">
               <span className="zv-tag-l">
-                {s.emoji} {s.label}
+                <Icon name={s.id} size={15} /> {s.label}
               </span>
             </div>
           ))}
@@ -269,7 +272,7 @@ function Integraciones() {
             <li key={it.name} className="zv-integra-card" data-reveal-item data-tilt data-status={it.status}>
               <div className="zv-tilt">
                 <span className="zv-integra-ico" aria-hidden="true">
-                  {it.emoji}
+                  <Icon name={it.name} size={20} />
                 </span>
                 <div className="zv-integra-body">
                   <p className="zv-integra-name">
@@ -352,14 +355,14 @@ function Final() {
           <p>¿Dudas sobre precios o si sirve para tu negocio?</p>
           {COMPANY_SALES_LIVE && (
             <a href={COMPANY_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" data-cursor="WhatsApp">
-              <span aria-hidden="true">💬</span> Pregúntale a nuestro agente: WhatsApp {COMPANY_SALES_WHATSAPP}
+              <Icon name="whatsapp" size={16} /> Pregúntale a nuestro agente: WhatsApp {COMPANY_SALES_WHATSAPP}
             </a>
           )}
           <a href={COMPANY_PHONE_URL} data-cursor="Llamar">
-            <span aria-hidden="true">📞</span> Llámanos al {COMPANY.phone}
+            <Icon name="telefono" size={16} /> Llámanos al {COMPANY.phone}
           </a>
           <a href={`mailto:${COMPANY.email}`} data-cursor="Correo">
-            <span aria-hidden="true">✉️</span> {COMPANY.email}
+            <Icon name="correo" size={16} /> {COMPANY.email}
           </a>
         </div>
       </div>

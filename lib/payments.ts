@@ -218,6 +218,18 @@ export async function expireUnpaidOrders(businessId: string): Promise<number> {
   return due.length
 }
 
+/** Vence los impagos de todos los negocios (lo corre el cron, para no depender de que alguien escriba). */
+export async function expireAllUnpaidOrders(): Promise<number> {
+  const rows = await prisma.order.findMany({
+    where: { status: 'pendiente', paymentStatus: 'esperando', paymentDeadline: { lt: new Date() } },
+    select: { businessId: true },
+    distinct: ['businessId'],
+  })
+  let total = 0
+  for (const { businessId } of rows) total += await expireUnpaidOrders(businessId)
+  return total
+}
+
 /** Pedidos para la pantalla de cocina: los listos para preparar (pagados, o sin cobro previo). */
 export async function listKitchenOrders(businessId: string): Promise<Order[]> {
   await expireUnpaidOrders(businessId)

@@ -218,6 +218,17 @@ model Business {
   /// reservada, la mesa se libera. El agente se lo avisa al confirmar.
   reservationGraceMinutes Int @default(15)
 
+  /// Seguimiento automático (ver lib/followUps.ts): el agente retoma a quien
+  /// preguntó y no cerró, recuerda pedidos sin pagar y horas agendadas.
+  followUpsEnabled     Boolean @default(false)
+  /// Cuánto esperar sin respuesta antes de retomar, en minutos.
+  followUpDelayMinutes Int     @default(180)
+  /// Incentivo que el agente PUEDE ofrecer al retomar ("10% pagando hoy").
+  /// Vacío = no ofrece ninguno: nunca inventa descuentos.
+  followUpOffer        String  @default("")
+  /// Recordar horas agendadas el día antes / unas horas antes.
+  appointmentRemindersEnabled Boolean @default(true)
+
   @@map("businesses")
 }
 
@@ -236,6 +247,9 @@ model Conversation {
   agentPaused   Boolean  @default(false)
   /// Por qué se derivó, para que quien la toma sepa qué pasó sin leer todo.
   handoffReason String   @default("")
+  /// Último mensaje de seguimiento automático: uno por cada vez que el
+  /// cliente escribe, nunca más (ver lib/followUps.ts).
+  lastFollowUpAt DateTime?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @default(now())
 
@@ -313,6 +327,8 @@ model Appointment {
   startsAt         String
   durationMinutes  Int
   status           String   @default("confirmado")
+  /// Cuándo se le recordó la hora al cliente (una sola vez).
+  reminderSentAt   DateTime?
   createdAt        DateTime @default(now())
 
   business     Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
@@ -551,6 +567,8 @@ model Order {
   paymentDeadline  DateTime?
   paymentLink      String?
   paidAt           DateTime?
+  /// Cuándo se le recordó al cliente que el pedido sigue esperando el pago.
+  paymentReminderAt DateTime?
   /// Cuándo salió el ticket en la pantalla de cocina. null = falta imprimir.
   kitchenPrintedAt DateTime?
   /// Lo que se leyó del comprobante y cómo se cruzó con el pedido (ver lib/receipts.ts).

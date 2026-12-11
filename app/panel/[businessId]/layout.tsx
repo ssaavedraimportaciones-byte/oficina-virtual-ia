@@ -104,6 +104,12 @@ export default async function BusinessLayout({
       icon: '🔌',
       done: stepDone('canal'),
     },
+    {
+      href: `${base}/seguimiento`,
+      label: 'Seguimiento',
+      hint: 'Retomar interesados, pagos y recordatorios',
+      icon: '🔁',
+    },
   ]
 
   const logo = business.logoVersion ? (

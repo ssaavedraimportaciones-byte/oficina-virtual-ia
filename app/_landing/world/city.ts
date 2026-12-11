@@ -5,8 +5,11 @@ import {
   asphaltTexture,
   barkTexture,
   curtainTexture,
+  brickFacadeTexture,
   facadeTexture,
   glassTexture,
+  panelFacadeTexture,
+  storefrontTexture,
   glowTexture,
   groundRoughness,
   leafClusterTexture,
@@ -56,19 +59,35 @@ export function worldBox(w: number, h: number, d: number, scale = 4.2) {
   for (let f = 0; f < 6; f += 1) {
     for (let k = 0; k < 4; k += 1) {
       const i = f * 4 + k
-      uv.setXY(i, (uv.getX(i) * dims[f][0]) / scale, (uv.getY(i) * dims[f][1]) / scale)
+      const side = f === 0 || f === 1 || f >= 4
+      // En las caras verticales la textura se corre para que las losas caigan entre ventanas
+      const v = (uv.getY(i) * dims[f][1]) / scale - (side ? 1.15 / scale : 0)
+      uv.setXY(i, (uv.getX(i) * dims[f][0]) / scale, v)
     }
   }
   return geo
 }
 
+/** Color por vértice con degradado vertical: base cálida (rebote de los faroles) y arriba más frío y oscuro. Da volumen y lectura de altura. */
 function colorize(geo: THREE.BufferGeometry, color: THREE.Color) {
-  const n = geo.getAttribute('position').count
+  const pos = geo.getAttribute('position')
+  const n = pos.count
   const arr = new Float32Array(n * 3)
-  for (let i = 0; i < n; i += 1) arr.set([color.r, color.g, color.b], i * 3)
+  for (let i = 0; i < n; i += 1) {
+    const k = THREE.MathUtils.clamp(1.2 - (pos.getY(i) / 26) * 0.44, 0.72, 1.2)
+    arr.set([color.r * k, color.g * k * (1 - 0.01 * (k - 1)), color.b * (2 - k) * 0.5 + color.b * k * 0.5], i * 3)
+  }
   geo.setAttribute('color', new THREE.BufferAttribute(arr, 3))
   return geo
 }
+
+/** Número entre 0 y 1 estable para una posición: variedad sin tocar el generador aleatorio de la ciudad. */
+const hash01 = (n: number) => {
+  const v = Math.sin(n * 12.9898) * 43758.5453
+  return v - Math.floor(v)
+}
+const BRICKS = ['#8c5b49', '#7e5040', '#96684f', '#6f493c', '#a0725a']
+const PANELS = ['#6b7480', '#7b858f', '#5f6a78']
 
 interface Block {
   x: number
@@ -98,7 +117,7 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
   asphalt.repeat.set(60, 14)
   const rough = groundRoughness()
   rough.repeat.set(40, 9)
-  const roadMat = new THREE.MeshStandardMaterial({ map: asphalt, roughnessMap: rough, roughness: 1, metalness: 0.05, envMapIntensity: 0.9 })
+  const roadMat = new THREE.MeshStandardMaterial({ map: asphalt, roughnessMap: rough, roughness: 1, metalness: 0.05, envMapIntensity: 0.9, emissive: '#1a1f2e', emissiveMap: asphalt, emissiveIntensity: 0.45 })
   const road = new THREE.Mesh(new THREE.PlaneGeometry(420, 120), roadMat)
   let wetRoad = true
   road.rotation.x = -Math.PI / 2
@@ -143,8 +162,10 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
   scene.add(new THREE.Mesh(mergeGeometries(dashes), paintMat))
 
   // --- Edificios ----------------------------------------------------------------
-  const facade = facadeTexture()
-  const buildingGeos: THREE.BufferGeometry[] = []
+  // Tres materiales de fachada: estuco pintado, ladrillo y paneles de hormigón
+  const facadeTextures = [facadeTexture(), brickFacadeTexture(), panelFacadeTexture()]
+  const groups: THREE.BufferGeometry[][] = [[], [], []]
+  const shopSlots: { x: number; y: number; z: number; dir: 1 | -1; w: number; lit: boolean }[] = []
   const windowSlots: { x: number; y: number; z: number; dir: 1 | -1; lit: boolean }[] = []
   const balconySlots: { x: number; y: number; z: number; dir: 1 | -1 }[] = []
   const acSlots: { x: number; y: number; z: number; dir: 1 | -1 }[] = []
@@ -152,21 +173,47 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
 
   const add = (b: Block) => {
     const facing = b.facing ?? 1
+    // Estilo por posición: los dos edificios de la historia, siempre estuco
+    const story = Math.abs(b.x) < 12 && b.z === FRONT_Z
+    const style = story ? 0 : Math.floor(hash01(b.x + b.h * 0.37) * 3)
+    const tone = style === 1 ? BRICKS[Math.floor(hash01(b.x * 1.7) * BRICKS.length)] : style === 2 ? PANELS[Math.floor(hash01(b.x * 2.3) * PANELS.length)] : b.color
+    const base = new THREE.Color(tone)
+    const group = groups[style]
+    const piece = (w: number, h: number, d: number, x: number, y: number, z: number, mul: number) => {
+      const g = worldBox(w, h, d)
+      g.translate(x, y, z)
+      group.push(colorize(g, base.clone().multiplyScalar(mul)))
+    }
     const geo = worldBox(b.w, b.h, b.d)
     geo.translate(b.x, b.h / 2, b.z)
-    buildingGeos.push(colorize(geo, new THREE.Color(b.color)))
-    // Parapeto del techo
-    const par = worldBox(b.w + 0.2, 0.5, b.d + 0.2)
-    par.translate(b.x, b.h + 0.25, b.z)
-    buildingGeos.push(colorize(par, new THREE.Color(b.color).multiplyScalar(0.8)))
-    if (b.roof) {
+    group.push(colorize(geo, base))
+    // Arquitectura: zócalo de piedra, cornisa que sobresale y parapeto, cinta a la altura del primer piso
+    piece(b.w + 0.16, 0.9, b.d + 0.16, b.x, 0.45, b.z, 0.62)
+    if (b.h > 8) piece(b.w + 0.12, 0.22, b.d + 0.12, b.x, 3.25, b.z, 0.92)
+    piece(b.w + 0.3, 0.22, b.d + 0.3, b.x, b.h - 0.11, b.z, 0.82)
+    piece(b.w + 0.5, 0.3, b.d + 0.5, b.x, b.h + 0.15, b.z, 1)
+    piece(b.w + 0.2, 0.5, b.d + 0.2, b.x, b.h + 0.55, b.z, 0.8)
+    // Pilastras en las esquinas de la fachada: marcan el borde y dan sombra
+    const fz = b.z + facing * (b.d / 2 + 0.07)
+    for (const sx of [-1, 1]) piece(0.46, b.h, 0.16, b.x + sx * (b.w / 2 - 0.2), b.h / 2, fz, 1.08)
+    // Los edificios altos de las filas de atrás se retranquean arriba: silueta con escalones
+    const setback = !story && !b.facing && b.h > 14 && hash01(b.x * 3.1) > 0.5
+    if (setback) {
+      piece(b.w * 0.76, 2.8, b.d * 0.78, b.x, b.h + 0.8 + 1.4, b.z, 0.92)
+      piece(b.w * 0.76 + 0.4, 0.25, b.d * 0.78 + 0.4, b.x, b.h + 0.8 + 2.9, b.z, 1)
+    }
+    if (b.roof && !setback) {
       const n = 1 + Math.floor(rand() * 2)
       for (let i = 0; i < n; i += 1) {
-        roofSlots.push({ x: b.x - b.w / 3 + rand() * (b.w * 0.66), y: b.h + 0.5, z: b.z - b.d / 4 + rand() * (b.d / 2), kind: rand() > 0.5 ? 'tank' : 'antenna' })
+        roofSlots.push({ x: b.x - b.w / 3 + rand() * (b.w * 0.66), y: b.h + 0.8, z: b.z - b.d / 4 + rand() * (b.d / 2), kind: rand() > 0.5 ? 'tank' : 'antenna' })
       }
     }
     if (b.windows === false) return
     const faceZ = b.z + (facing * b.d) / 2
+    // Vitrina del local de abajo (solo en las cuadras lejanas: las de la historia y los rubros llevan las suyas)
+    if (b.shopFloor && !b.facing && (b.x < -13 || b.x > 100)) {
+      shopSlots.push({ x: b.x, y: 1.3, z: faceZ, dir: facing, w: b.w * 0.74, lit: hash01(b.x * 1.9) < 0.5 })
+    }
     const cols = Math.max(1, Math.floor(b.w / 1.75))
     const rows = Math.max(1, Math.floor((b.h - 2.4) / 2.1))
     for (let r = b.shopFloor ? 1 : 0; r < rows; r += 1) {
@@ -226,20 +273,24 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
 
   // Un brillo de luna tenue en la fachada (con su propia textura): de noche se leen
   // ladrillos, pisos y balcones en vez de bloques negros; de día no se nota.
-  facade.anisotropy = 8
-  const buildingMat = new THREE.MeshStandardMaterial({
-    map: facade,
-    vertexColors: true,
-    roughness: 0.92,
-    metalness: 0,
-    emissive: '#56627e',
-    emissiveMap: facade,
-    emissiveIntensity: 0.32,
+  groups.forEach((geos, i) => {
+    if (!geos.length) return
+    const tex = facadeTextures[i]
+    tex.anisotropy = 8
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      vertexColors: true,
+      roughness: i === 1 ? 0.88 : i === 2 ? 0.7 : 0.92,
+      metalness: 0,
+      emissive: '#56627e',
+      emissiveMap: tex,
+      emissiveIntensity: 0.34,
+    })
+    const mesh = new THREE.Mesh(mergeGeometries(geos), mat)
+    mesh.castShadow = true
+    mesh.receiveShadow = true
+    scene.add(mesh)
   })
-  const buildings = new THREE.Mesh(mergeGeometries(buildingGeos), buildingMat)
-  buildings.castShadow = true
-  buildings.receiveShadow = true
-  scene.add(buildings)
 
   // Ventanas: marco + vidrio (encendido con cortinas, o vidrio oscuro que refleja el cielo) + alféizar
   const dummy = new THREE.Object3D()
@@ -288,6 +339,35 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
   // Algunas ventanas con la tele encendida: titilan en azul frío
   const flicker = litSlots.map((_, i) => i).filter(() => rand() < 0.12).slice(0, 10)
   const tv = new THREE.Color()
+  // Dinteles de piedra sobre cada ventana: definen el vano
+  const lintels = new THREE.InstancedMesh(new THREE.BoxGeometry(1.36, 0.14, 0.2), new THREE.MeshStandardMaterial({ color: '#b9b4aa', roughness: 0.8 }), Math.max(1, windowSlots.length))
+  windowSlots.forEach((s, i) => lintels.setMatrixAt(i, place(s.x, s.y + 0.82, s.z + s.dir * 0.09, s.dir)))
+  lintels.instanceMatrix.needsUpdate = true
+  lintels.castShadow = true
+  scene.add(lintels)
+  // Vitrinas de los locales de la calle: unas encendidas y otras con reflejo
+  const storeLitMat = new THREE.MeshBasicMaterial({ map: storefrontTexture(true) })
+  const storeDarkMat = new THREE.MeshStandardMaterial({
+    map: storefrontTexture(false),
+    emissive: '#2a4470',
+    emissiveMap: storefrontTexture(false),
+    emissiveIntensity: 0.4,
+    roughness: 0.15,
+    metalness: 0.5,
+    envMapIntensity: 1.3,
+  })
+  const storeLit = shopSlots.filter((s) => s.lit)
+  const storeDark = shopSlots.filter((s) => !s.lit)
+  const storeLitMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1.7), storeLitMat, Math.max(1, storeLit.length))
+  const storeDarkMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1.7), storeDarkMat, Math.max(1, storeDark.length))
+  storeLit.forEach((s, i) => storeLitMesh.setMatrixAt(i, place(s.x, s.y, s.z + s.dir * 0.08, s.dir, s.w, 1, 1)))
+  storeDark.forEach((s, i) => storeDarkMesh.setMatrixAt(i, place(s.x, s.y, s.z + s.dir * 0.08, s.dir, s.w, 1, 1)))
+  storeLitMesh.count = storeLit.length
+  storeDarkMesh.count = storeDark.length
+  for (const m of [storeLitMesh, storeDarkMesh]) {
+    m.instanceMatrix.needsUpdate = true
+    scene.add(m)
+  }
   for (const m of [frames, sills, litPanes, darkPanes]) {
     m.instanceMatrix.needsUpdate = true
     if (m.instanceColor) m.instanceColor.needsUpdate = true
@@ -680,6 +760,8 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
       lampLights.forEach((l) => (l.intensity = 14 * L.lamps))
       litMat.color.setScalar(0.25 + 1.0 * L.windows)
       darkMat.emissiveIntensity = 0.12 + 0.32 * L.windows
+      storeDarkMat.emissiveIntensity = 0.12 + 0.32 * L.windows
+      storeLitMat.color.setScalar(0.3 + 1.0 * L.windows)
       if (L.windows > 0.2 && litPanes.instanceColor) {
         flicker.forEach((idx, k) => {
           const f = 0.5 + 0.5 * Math.sin(t * (2.3 + k * 0.7) + k * 1.9) * Math.sin(t * (9 + k) + k)

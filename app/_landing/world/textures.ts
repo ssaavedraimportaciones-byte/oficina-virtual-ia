@@ -139,6 +139,117 @@ export const facadeTexture = () =>
     }),
   )
 
+/** Losas con filo y sombra, iguales en todas las fachadas (cada 512 px: un piso y medio de la textura). */
+function slabs(g: CanvasRenderingContext2D, w: number) {
+  for (const y of [0, 512]) {
+    const sh = g.createLinearGradient(0, y + 6, 0, y + 44)
+    sh.addColorStop(0, 'rgba(0,0,0,0.32)')
+    sh.addColorStop(1, 'rgba(0,0,0,0)')
+    g.fillStyle = sh
+    g.fillRect(0, y + 6, w, 38)
+    g.fillStyle = 'rgba(0,0,0,0.4)'
+    g.fillRect(0, y, w, 5)
+    g.fillStyle = 'rgba(255,255,255,0.28)'
+    g.fillRect(0, y + 5, w, 3)
+  }
+}
+
+/** Ladrillo a la vista, limpio y parejo (aparejo trabado). En grises: cada edificio la tiñe de rojo, ocre o café. */
+export const brickFacadeTexture = () =>
+  repeat(
+    canvasTexture(1024, 1024, (g, w, h) => {
+      const rand = mulberry32(41)
+      g.fillStyle = '#6b665f'
+      g.fillRect(0, 0, w, h)
+      const bh = 16
+      const bw = 44
+      for (let row = 0; row * bh < h + bh; row += 1) {
+        const off = (row % 2) * (bw / 2)
+        for (let x = -bw; x < w + bw; x += bw) {
+          const l = 168 + Math.floor(rand() * 50)
+          g.fillStyle = `rgb(${l},${l - 6},${l - 14})`
+          g.fillRect(x + off + 1, row * bh + 1, bw - 2, bh - 2)
+          // Filo superior más claro: da relieve a cada ladrillo
+          g.fillStyle = 'rgba(255,255,255,0.1)'
+          g.fillRect(x + off + 1, row * bh + 1, bw - 2, 2)
+        }
+      }
+      speckle(g, w, h, rand, 30000, 0.07)
+      speckle(g, w, h, rand, 9000, 0.06, true)
+      slabs(g, w)
+    }),
+  )
+
+/** Paneles de hormigón con juntas: el look de un edificio más moderno. */
+export const panelFacadeTexture = () =>
+  repeat(
+    canvasTexture(1024, 1024, (g, w, h) => {
+      const rand = mulberry32(53)
+      g.fillStyle = '#c9cdd1'
+      g.fillRect(0, 0, w, h)
+      const size = 256
+      for (let py = 0; py < h; py += size) {
+        for (let px = 0; px < w; px += size) {
+          const l = rand() * 22 - 11
+          g.fillStyle = `rgba(${l > 0 ? '255,255,255' : '0,0,0'},${Math.abs(l) / 220})`
+          g.fillRect(px, py, size, size)
+        }
+      }
+      speckle(g, w, h, rand, 36000, 0.06)
+      speckle(g, w, h, rand, 12000, 0.07, true)
+      // Juntas: línea oscura con filo claro, verticales y horizontales
+      for (let i = 0; i < 4; i += 1) {
+        const v = i * size
+        g.fillStyle = 'rgba(0,0,0,0.38)'
+        g.fillRect(v - 2, 0, 5, h)
+        g.fillRect(0, v - 2, w, 5)
+        g.fillStyle = 'rgba(255,255,255,0.22)'
+        g.fillRect(v + 3, 0, 2, h)
+        g.fillRect(0, v + 3, w, 2)
+      }
+      slabs(g, w)
+    }),
+  )
+
+/** Vitrina de un local a nivel de calle: encendida (interior cálido con estantes) o apagada (reflejo azul). */
+export const storefrontTexture = (lit: boolean) =>
+  canvasTexture(256, 128, (g, w, h) => {
+    const rand = mulberry32(lit ? 5 : 6)
+    const base = g.createLinearGradient(0, 0, 0, h)
+    if (lit) {
+      base.addColorStop(0, '#ffd9a0')
+      base.addColorStop(1, '#d9803a')
+    } else {
+      base.addColorStop(0, '#46689a')
+      base.addColorStop(0.5, '#233a60')
+      base.addColorStop(1, '#101a30')
+    }
+    g.fillStyle = base
+    g.fillRect(0, 0, w, h)
+    if (lit) {
+      g.fillStyle = 'rgba(90,40,10,0.35)'
+      for (const y of [h * 0.35, h * 0.62]) g.fillRect(8, y, w - 16, 4)
+      for (let i = 0; i < 26; i += 1) {
+        g.fillStyle = `rgba(${40 + rand() * 60},${20 + rand() * 30},10,0.45)`
+        g.fillRect(10 + rand() * (w - 30), h * (0.15 + rand() * 0.6), 6 + rand() * 12, 10 + rand() * 18)
+      }
+    } else {
+      const glare = g.createLinearGradient(0, 0, w, h)
+      glare.addColorStop(0.3, 'rgba(255,255,255,0)')
+      glare.addColorStop(0.42, 'rgba(210,225,255,0.22)')
+      glare.addColorStop(0.55, 'rgba(255,255,255,0)')
+      g.fillStyle = glare
+      g.fillRect(0, 0, w, h)
+    }
+    // Perfiles de aluminio
+    g.fillStyle = 'rgba(8,10,16,0.9)'
+    g.fillRect(0, 0, w, 6)
+    g.fillRect(0, h - 6, w, 6)
+    g.fillRect(0, 0, 6, h)
+    g.fillRect(w - 6, 0, 6, h)
+    for (const x of [w / 3, (2 * w) / 3]) g.fillRect(x - 2, 0, 4, h)
+  })
+
 /** Vidrio de una ventana apagada: reflejo del cielo, parteluces y un interior apenas insinuado (nunca negro puro). */
 export const glassTexture = () =>
   canvasTexture(128, 160, (g, w, h) => {
@@ -180,8 +291,21 @@ export const asphaltTexture = () =>
   repeat(
     canvasTexture(512, 512, (g, w, h) => {
       const rand = mulberry32(77)
-      g.fillStyle = '#3a3d44'
+      g.fillStyle = '#4b4f59'
       g.fillRect(0, 0, w, h)
+      // Juntas de dilatación y huellas de neumático: definen la superficie y evitan un plano liso
+      g.fillStyle = 'rgba(0,0,0,0.3)'
+      g.fillRect(0, 254, w, 4)
+      g.fillStyle = 'rgba(255,255,255,0.06)'
+      g.fillRect(0, 258, w, 2)
+      for (const x of [70, 190, 330, 450]) {
+        const tr = g.createLinearGradient(x - 30, 0, x + 30, 0)
+        tr.addColorStop(0, 'rgba(0,0,0,0)')
+        tr.addColorStop(0.5, 'rgba(0,0,0,0.16)')
+        tr.addColorStop(1, 'rgba(0,0,0,0)')
+        g.fillStyle = tr
+        g.fillRect(x - 30, 0, 60, h)
+      }
       speckle(g, w, h, rand, 26000, 0.25)
       speckle(g, w, h, rand, 9000, 0.06, true)
       // Grietas y juntas de reparación

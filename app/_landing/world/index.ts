@@ -66,7 +66,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   const hemi = new THREE.HemisphereLight('#4d6aa8', '#1a1410', 0.55)
   scene.add(hemi)
   const key = new THREE.DirectionalLight('#8fa6e8', 0.5)
-  key.shadow.mapSize.set(2048, 2048)
+  key.shadow.mapSize.set(lite ? 2048 : 4096, lite ? 2048 : 4096)
   key.shadow.camera.left = -38
   key.shadow.camera.right = 38
   key.shadow.camera.top = 38
@@ -366,7 +366,10 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   // Escalones de calidad (el gobernador baja de a uno si el equipo no da la talla):
   //   3 completo · 2 sin sombras y menos resolución · 1 sin brillo · 0 resolución mínima.
   // El grado de cine (grano, viñeta, aberración) se mantiene en todos.
-  let quality = dev.__zvQuality ?? 3
+  // ?q=3 fija la calidad máxima y apaga el gobernador (para comparar o probar en equipos lentos)
+  const forced = Number(new URLSearchParams(window.location.search).get('q'))
+  const pinned = Number.isFinite(forced) && forced >= 1 && forced <= 3 ? forced : undefined
+  let quality = pinned ?? dev.__zvQuality ?? 3
   const applyQuality = () => {
     if (quality < 3) renderer.shadowMap.enabled = false
     if (quality < 3 && composer && composer.renderTarget1.samples > 0) {
@@ -384,7 +387,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     width = canvas.clientWidth || window.innerWidth
     height = canvas.clientHeight || window.innerHeight
     // Tope de resolución: en pantallas Retina 1,5x se ve nítido (con el grano) y pesa bastante menos que 2x
-    const cap = quality >= 3 ? (lite ? 1.25 : 1.5) : quality === 2 ? (lite ? 1.1 : 1.25) : quality === 1 ? 1 : 0.75
+    const cap = quality >= 3 ? (lite ? 1.25 : 2) : quality === 2 ? (lite ? 1.1 : 1.25) : quality === 1 ? 1 : 0.75
     const dpr = Math.min(window.devicePixelRatio || 1, cap)
     renderer.setPixelRatio(dpr)
     renderer.setSize(width, height, false)
@@ -526,7 +529,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     }
     // Baja un escalón si el promedio pasa de ~33 ms por cuadro (bajo ~30 fps). Cada escalón
     // abarata el dibujo sin apagar el look de cine; ver `applyQuality`.
-    if (dev.__zvQuality === undefined && quality > 0 && ((frames > 90 && slow > 33) || heavy >= 4)) {
+    if (dev.__zvQuality === undefined && pinned === undefined && quality > 0 && ((frames > 90 && slow > 33) || heavy >= 4)) {
       quality -= 1
       frames = 0
       heavy = 0

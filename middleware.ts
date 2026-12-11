@@ -29,6 +29,8 @@ const PUBLIC_API = [
   '/api/v1/',
   // Fotos de productos: las piden los <img> y Meta (sin sesión) al mandarlas por WhatsApp.
   '/api/imagenes/',
+  // Tareas programadas: se autentican con CRON_SECRET en la propia ruta, no con cookie.
+  '/api/cron/',
   '/api/auth/login',
   '/api/auth/register',
   '/api/auth/forgot-password',

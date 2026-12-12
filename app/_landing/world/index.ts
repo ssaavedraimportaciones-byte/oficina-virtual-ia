@@ -7,6 +7,7 @@ import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js'
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import type { bus as Bus } from '../bus'
 import { ANA, OWNER, ROJAS, createCity, type Emitter } from './city'
+import { createParks } from './parks'
 import { createDental } from './dental'
 import { lightAt } from './palette'
 import { sampleRig, timeOfDay } from './rig'
@@ -61,12 +62,13 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
 
   const scene = new THREE.Scene()
   scene.fog = new THREE.FogExp2('#0a1122', 0.005)
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 2600)
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.3, 2600)
   scene.add(camera)
 
   // --- El mundo ----------------------------------------------------------------
   const sky = createSky(scene, { lite })
   const city = createCity(scene, { lite, reserved: [ANA, OWNER, ROJAS].map((p) => ({ x: p.x, y: p.y })) })
+  const parks = createParks(scene, { lite })
   const shop = createShop(scene)
   const story = createStory(scene, shop.door)
   const street = createStreet(scene)
@@ -505,6 +507,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     key.castShadow = renderer.shadowMap.enabled && quality >= 3 && sunUp && L.keyIntensity > 0.8
 
     city.update(L, t)
+    parks.update(L)
     shop.update(L, bus.shop, bus.sold, t)
     story.update(bus, t, bus.hover)
     street.update(L, bus.signs, bus.beams, t, bus.hover)

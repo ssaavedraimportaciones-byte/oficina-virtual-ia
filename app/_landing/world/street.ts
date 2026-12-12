@@ -291,7 +291,7 @@ export function createStreet(scene: THREE.Scene) {
     for (let f = 1; f < shop.floors; f += 1) {
       for (const dx of [-1.6, 1.6]) {
         const win = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.3), new THREE.MeshStandardMaterial({ color: '#1a2130', roughness: 0.1, metalness: 0.8, envMapIntensity: 1.2 }))
-        win.position.set(cx + dx, 4.6 + (f - 1) * 3.1 + 0.6, zf + 0.02)
+        win.position.set(cx + dx, 4.6 + (f - 1) * 3.1 + 0.6, zf + 0.07)
         scene.add(win)
         const fr = new THREE.Mesh(new THREE.BoxGeometry(1.24, 1.44, 0.08), frameMat)
         fr.position.set(cx + dx, 4.6 + (f - 1) * 3.1 + 0.6, zf + 0.0)

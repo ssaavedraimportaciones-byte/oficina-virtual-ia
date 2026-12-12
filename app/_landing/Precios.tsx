@@ -1,4 +1,4 @@
-import { COMPANY_WHATSAPP_URL } from '@/lib/legal'
+import { COMPANY_SALES_WHATSAPP } from '@/lib/legal'
 import {
   BUSINESS_LIMIT,
   PAID_PLANS,
@@ -6,149 +6,98 @@ import {
   PLAN_MONTHLY_CLP,
   SETUP_FEE_BY_TIER,
   SETUP_FEE_EXTRA_CLP,
-  SETUP_TIER_DESC,
   SETUP_TIER_EXAMPLE,
   SETUP_TIER_LABEL,
   SETUP_TIER_ORDER,
-  type PaidPlan,
 } from '@/lib/plans'
 import { monthlyLimit } from '@/lib/planLimits'
+import PreciosCalc, { type CalcPlan, type CalcTier } from './PreciosCalc'
 
 const clp = (n: number) => `$${n.toLocaleString('es-CL')}`
 
-/** Valor de ejemplo de una hora agendada o un pedido, para la cuenta de cuándo se paga solo. */
-const TICKET_EJEMPLO = 20_000
-
-const PITCH: Record<PaidPlan, string> = {
-  BASICO: 'Un local que no quiere perder más clientes en visto.',
-  NEGOCIOS: 'Dos o tres locales, o varias marcas, en una sola cuenta.',
-  ILIMITADO: 'Cadenas y agencias con muchos locales.',
+/** Lo que hace el agente en cada nivel de puesta en marcha, dicho como lo diría el dueño. */
+const TIER_COPY: Record<CalcTier['id'], { title: string; desc: string }> = {
+  SIMPLE: { title: 'Atender y agendar', desc: 'Responde, agenda horas o toma pedidos.' },
+  ESTANDAR: { title: 'Atender, vender y cobrar', desc: 'Además cobra por el chat y avisa cuando se acaba el stock.' },
+  AVANZADO: { title: 'Restaurante completo', desc: 'Reservas de mesa, pedidos, cobros, WhatsApp e Instagram juntos.' },
 }
 
-/** El nivel que más se contrata: se destaca para que el cliente tenga un punto de partida. */
-const COMMON_TIER = 'ESTANDAR' as const
-
 /**
- * Precios a la vista: esconderlos detrás de un registro frena la venta. Los
- * montos salen de lib/plans.ts y los cupos de lib/usage.ts, los mismos que
- * cobra y aplica el sistema, para que la landing nunca prometa otra cosa.
- *
- * Dos números y nada más por tarjeta: lo que se paga al mes y lo que se paga una
- * vez al empezar. El detalle de la implementación va aparte, con ejemplos de
- * negocios reales para que cada uno se ubique sin saber de "canales".
+ * Precios a la vista, como una sola cuenta: el visitante responde dos preguntas
+ * (qué hará el agente, cuántos locales) y ve lo que paga al empezar y cada mes.
+ * Antes eran dos filas de tres tarjetas con nombres distintos y se leían como
+ * dos productos. Montos y cupos salen de lib/plans.ts y lib/planLimits.ts, los
+ * mismos que cobra el sistema; los cupos se calculan aquí, en el servidor, para
+ * respetar las variables de entorno.
  */
 export default function Precios() {
-  const basico = PLAN_MONTHLY_CLP.BASICO
+  const tiers: CalcTier[] = SETUP_TIER_ORDER.map((id) => ({
+    id,
+    label: SETUP_TIER_LABEL[id],
+    title: TIER_COPY[id].title,
+    desc: TIER_COPY[id].desc,
+    example: SETUP_TIER_EXAMPLE[id],
+    fee: SETUP_FEE_BY_TIER[id],
+  }))
+  const plans: CalcPlan[] = PAID_PLANS.map((id) => ({
+    id,
+    label: PLAN_LABEL[id],
+    monthly: PLAN_MONTHLY_CLP[id],
+    locales: BUSINESS_LIMIT[id],
+    replies: monthlyLimit(id),
+  }))
+  const waBase = `https://wa.me/${COMPANY_SALES_WHATSAPP.replace(/\D/g, '')}`
+
   return (
     <section id="precios" className="zv-sec zv-precios" data-section="precios" aria-labelledby="zv-precios-title">
       <div className="zv-col zv-col--wide">
         <header className="zv-head">
           <p className="zv-label">Precios</p>
           <h2 id="zv-precios-title" className="zv-h2">
-            Dos pagos, <em>nada más.</em>
+            Tu precio, <em>en dos preguntas.</em>
           </h2>
           <p className="zv-intro">
-            Primero, la puesta en marcha: un pago único que depende de lo que hará tu agente. Después, una mensualidad
-            que depende de cuántos locales atiendes. Si cada hora o pedido te deja {clp(TICKET_EJEMPLO)}, la
-            mensualidad básica se paga con {Math.ceil(basico / TICKET_EJEMPLO)} clientes que antes se perdían.
+            Un pago al empezar, por dejarlo todo funcionando, y una mensualidad. Elige qué hará tu agente y cuántos
+            locales atiendes: abajo ves la cuenta completa, sin letra chica.
           </p>
         </header>
 
-        {/* Paso 1: al empezar. Depende de qué hace el agente (no de cuántos locales). */}
-        <div className="zv-setup" data-reveal>
-          <div className="zv-setup-intro" data-reveal-item>
-            <p className="zv-setup-k">Paso 1 · Al empezar, una sola vez</p>
-            <h3 className="zv-setup-title">Puesta en marcha: ¿qué hará tu agente?</h3>
-            <p className="zv-setup-lead">
-              Nos encargamos de dejarlo todo funcionando: conectamos tu WhatsApp, cargamos tu información y lo
-              probamos contigo antes de encenderlo.
-            </p>
-          </div>
+        <PreciosCalc tiers={tiers} plans={plans} extraFee={SETUP_FEE_EXTRA_CLP} waBase={waBase} />
 
-          <ol className="zv-setup-tiers" data-reveal-item>
-            {SETUP_TIER_ORDER.map((tier) => (
-              <li key={tier} className={`zv-setup-tier${tier === COMMON_TIER ? ' zv-setup-tier--common' : ''}`}>
-                {tier === COMMON_TIER && <span className="zv-setup-tier-badge">El más común</span>}
-                <p className="zv-setup-tier-name">{SETUP_TIER_LABEL[tier]}</p>
-                <p className="zv-setup-tier-price">{clp(SETUP_FEE_BY_TIER[tier])}</p>
-                <p className="zv-setup-tier-desc">{SETUP_TIER_DESC[tier]}</p>
-                <p className="zv-setup-tier-ex">Ej.: {SETUP_TIER_EXAMPLE[tier]}</p>
-              </li>
-            ))}
-          </ol>
-
-          <p className="zv-setup-foot" data-reveal-item>
-            <span>
-              <strong>¿Más de un local?</strong> Cada local adicional suma {clp(SETUP_FEE_EXTRA_CLP)} de puesta en marcha.
-            </span>
-          </p>
-        </div>
-
-        {/* Paso 2: cada mes. Depende de cuántos locales atiendes. Mismo marco que el paso 1. */}
-        <div className="zv-setup zv-setup--mes" data-reveal>
-          <div className="zv-setup-intro" data-reveal-item>
-            <p className="zv-setup-k">Paso 2 · Cada mes</p>
-            <h3 className="zv-setup-title">Mensualidad: ¿cuántos locales atiendes?</h3>
-            <p className="zv-setup-lead">
-              Todos los planes hacen lo mismo: atienden 24/7 por WhatsApp e Instagram, agendan, reservan y toman
-              pedidos. Solo cambia cuántos locales incluye y cuántas respuestas al mes.
-            </p>
-          </div>
-          <ul className="zv-price-grid" data-reveal-item>
-            {PAID_PLANS.map((plan) => {
-              const locales = BUSINESS_LIMIT[plan]
-              const respuestas = monthlyLimit(plan)
-              const featured = plan === 'BASICO'
-              return (
-                <li key={plan} className={`zv-price${featured ? ' zv-price--featured' : ''}`}>
-                  {featured && <span className="zv-price-badge">Para partir</span>}
-                  <h3 className="zv-price-name">{PLAN_LABEL[plan]}</h3>
-                  <p className="zv-price-pitch">{PITCH[plan]}</p>
-                  <p className="zv-price-amount">
-                    {clp(PLAN_MONTHLY_CLP[plan])}
-                    <span>/mes</span>
-                  </p>
-                  <p className="zv-price-iva">IVA incluido · sin permanencia</p>
-                  <ul className="zv-price-list">
-                    <li>{locales === null ? 'Locales sin límite' : locales === 1 ? '1 local' : `Hasta ${locales} locales`}</li>
-                    <li>
-                      {respuestas === null
-                        ? 'Respuestas sin límite'
-                        : `${respuestas.toLocaleString('es-CL')} respuestas al mes (unas ${Math.round(respuestas / 30).toLocaleString('es-CL')} al día)`}
-                    </li>
-                  </ul>
-                  <a
-                    href={COMPANY_WHATSAPP_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`zv-btn${featured ? '' : ' zv-btn--ghost'}`}
-                    data-magnetic
-                    data-cursor="Contratar"
-                  >
-                    Contratar <span aria-hidden="true">↗</span>
-                  </a>
+        {/* La tabla completa, para quien quiere ver todos los valores de una vez */}
+        <details className="zv-pc-all" data-reveal>
+          <summary>Ver todos los valores</summary>
+          <div className="zv-pc-all-grid">
+            <div>
+              <p className="zv-setup-k">Al empezar, una sola vez · puesta en marcha</p>
+              <ul>
+                {tiers.map((t) => (
+                  <li key={t.id}>
+                    <span>{t.title}</span>
+                    <strong>{clp(t.fee)}</strong>
+                  </li>
+                ))}
+                <li>
+                  <span>Cada local adicional</span>
+                  <strong>+ {clp(SETUP_FEE_EXTRA_CLP)}</strong>
                 </li>
-              )
-            })}
-          </ul>
-        </div>
-
-        {/* La suma, dicha en simple: puesta en marcha + mensualidad de un local */}
-        <div className="zv-totales" data-reveal>
-          <p className="zv-setup-k" data-reveal-item>
-            Así queda la cuenta, con un local y plan {PLAN_LABEL.BASICO}
-          </p>
-          <ul className="zv-totales-list" data-reveal-item>
-            {SETUP_TIER_ORDER.map((tier) => (
-              <li key={tier}>
-                <span className="zv-totales-who">{SETUP_TIER_EXAMPLE[tier].split(',')[0]}</span>
-                <span className="zv-totales-sum">
-                  <strong>{clp(SETUP_FEE_BY_TIER[tier])}</strong> al empezar + <strong>{clp(basico)}</strong> al mes
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
+              </ul>
+            </div>
+            <div>
+              <p className="zv-setup-k">Cada mes · según cuántos locales</p>
+              <ul>
+                {plans.map((p) => (
+                  <li key={p.id}>
+                    <span>
+                      {p.label} · {p.locales === null ? 'locales sin límite' : p.locales === 1 ? '1 local' : `hasta ${p.locales} locales`}
+                    </span>
+                    <strong>{clp(p.monthly)}/mes</strong>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </details>
 
         <div className="zv-price-notes zv-precios-notes" data-reveal>
           <p data-reveal-item>

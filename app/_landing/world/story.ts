@@ -28,7 +28,7 @@ export function createStory(scene: THREE.Scene, shopDoor: THREE.Vector3) {
     group.position.copy(at)
     const room = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.9), new THREE.MeshBasicMaterial({ map: roomTexture(warm, deep), color: new THREE.Color(1.15, 1.08, 1) }))
     const person = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.38), new THREE.MeshBasicMaterial({ map: silhouetteTexture(pose), transparent: true }))
-    person.position.set(pose === 'phone' ? -0.1 : 0.15, -0.26, 0.01)
+    person.position.set(pose === 'phone' ? -0.1 : 0.15, -0.26, 0.04)
     const bars: [number, number, number, number][] = [
       [1.74, 0.12, 0, 1.0],
       [1.9, 0.16, 0, -1.02],

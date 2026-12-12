@@ -325,13 +325,13 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
   })
   const tint = new THREE.Color()
   litSlots.forEach((s, i) => {
-    litPanes.setMatrixAt(i, place(s.x, s.y, s.z + s.dir * 0.1, s.dir))
+    litPanes.setMatrixAt(i, place(s.x, s.y, s.z + s.dir * 0.14, s.dir))
     tint.setHSL(0.07 + rand() * 0.05, 0.5 + rand() * 0.3, 0.45 + rand() * 0.25)
     if (rand() < 0.18) tint.setHSL(0.6, 0.15, 0.6) // alguna luz fría (tele encendida)
     litPanes.setColorAt(i, tint)
   })
   darkSlots.forEach((s, i) => {
-    darkPanes.setMatrixAt(i, place(s.x, s.y, s.z + s.dir * 0.1, s.dir))
+    darkPanes.setMatrixAt(i, place(s.x, s.y, s.z + s.dir * 0.14, s.dir))
     // Cada vidrio con su propio tono y brillo: azul, verdoso o violáceo
     tint.setHSL(0.55 + rand() * 0.14, 0.2 + rand() * 0.25, 0.7 + rand() * 0.4)
     darkPanes.setColorAt(i, tint)
@@ -360,8 +360,8 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
   const storeDark = shopSlots.filter((s) => !s.lit)
   const storeLitMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1.7), storeLitMat, Math.max(1, storeLit.length))
   const storeDarkMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1.7), storeDarkMat, Math.max(1, storeDark.length))
-  storeLit.forEach((s, i) => storeLitMesh.setMatrixAt(i, place(s.x, s.y, s.z + s.dir * 0.08, s.dir, s.w, 1, 1)))
-  storeDark.forEach((s, i) => storeDarkMesh.setMatrixAt(i, place(s.x, s.y, s.z + s.dir * 0.08, s.dir, s.w, 1, 1)))
+  storeLit.forEach((s, i) => storeLitMesh.setMatrixAt(i, place(s.x, s.y, s.z + s.dir * 0.14, s.dir, s.w, 1, 1)))
+  storeDark.forEach((s, i) => storeDarkMesh.setMatrixAt(i, place(s.x, s.y, s.z + s.dir * 0.14, s.dir, s.w, 1, 1)))
   storeLitMesh.count = storeLit.length
   storeDarkMesh.count = storeDark.length
   for (const m of [storeLitMesh, storeDarkMesh]) {

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import EditarIA from './EditarIA'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { getIndustryTemplate } from '@/lib/industries'
@@ -155,6 +156,8 @@ export default function ConocimientoPage() {
         Todo lo que cargues acá el agente lo va a usar para responder con datos reales en vez de
         inventar.
       </p>
+
+      <EditarIA businessId={businessId} onApplied={load} />
 
       {hints.length > 0 && (
         <div className="mt-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-5">

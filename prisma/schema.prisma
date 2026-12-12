@@ -233,6 +233,7 @@ model Business {
   /// .csv para Google Sheets). null = todavía no se generó. Se puede rotar.
   feedToken String? @unique
   catalogConnections CatalogConnection[]
+  sellers            Seller[]
 
   @@map("businesses")
 }
@@ -255,14 +256,28 @@ model Conversation {
   /// Último mensaje de seguimiento automático: uno por cada vez que el
   /// cliente escribe, nunca más (ver lib/followUps.ts).
   lastFollowUpAt DateTime?
+  /// Etapa de venta (ver lib/ventas.ts): nuevo | calificado | cotizado |
+  /// ganado | perdido. La mueve el agente cuando pasa algo concreto, y el
+  /// equipo a mano desde el tablero.
+  stage          String    @default("nuevo")
+  stageChangedAt DateTime?
+  /// Cómo llegó el contacto, en sus palabras normalizadas: instagram |
+  /// google | recomendacion | web | publicidad | cliente | otro. Vacío =
+  /// todavía no lo dijo. Nunca se adivina.
+  source         String    @default("")
+  /// Vendedor a cargo. null = sin asignar.
+  sellerId       String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @default(now())
 
   business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  seller   Seller?   @relation(fields: [sellerId], references: [id], onDelete: SetNull)
   messages Message[]
 
   @@unique([businessId, channel, contactHandle])
   @@index([businessId, updatedAt])
+  @@index([businessId, stage])
+  @@index([sellerId])
   @@map("conversations")
 }
 
@@ -818,4 +833,24 @@ model CatalogConnection {
 
   @@unique([businessId, source])
   @@map("catalog_connections")
+}
+
+/// Vendedor o persona de atención del negocio. No es un usuario del panel:
+/// es a quién se le asigna una conversación y a quién se le avisa. El
+/// teléfono es para avisarle por WhatsApp cuando le toca un cliente.
+model Seller {
+  id         String   @id @default(uuid())
+  businessId String
+  name       String
+  /// Número en formato internacional sin signos (569...). Vacío = solo correo.
+  phone      String   @default("")
+  email      String   @default("")
+  active     Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  business      Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  conversations Conversation[]
+
+  @@index([businessId])
+  @@map("sellers")
 }

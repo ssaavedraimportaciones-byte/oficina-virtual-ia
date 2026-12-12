@@ -25,6 +25,7 @@ import {
 } from './mesas'
 import { getReservationSettings, listFloors, listReservations, reserveTable } from './mesasStore'
 import { notifyHandoff } from './notifications'
+import { autoAssign, isStage, normalizeSource, notifyAssignment, setSource, setStage, type Stage } from './ventas'
 import {
   addAppointment,
   createOrder,
@@ -33,6 +34,7 @@ import {
   listProfessionals,
   listServices,
   setAgentPaused,
+  setConversationNotes,
 } from './store'
 import { businessNow } from './timezone'
 import type { Business, Conversation, Professional } from './types'
@@ -55,6 +57,38 @@ export const HANDOFF_TOOL: LlmTool = {
       },
     },
     required: ['motivo'],
+  },
+}
+
+/**
+ * Deja anotado en el tablero de ventas en qué va el contacto y cómo llegó.
+ * No le dice nada al cliente: es la libreta del negocio. Sin esto, el dueño
+ * ve conversaciones sueltas y no sabe a quién le falta una respuesta.
+ */
+export const VENTA_TOOL: LlmTool = {
+  name: 'anotar_en_tablero',
+  description:
+    'Anota en el tablero del negocio en qué va este contacto y, si lo dijo, cómo te conoció. Úsalo apenas quede claro qué necesita (etapa "calificado"), cuando ya le pasaste precio, hora o presupuesto y falta que decida ("cotizado"), o si dijo que no le interesa ("perdido"). No se lo menciones al cliente.',
+  parameters: {
+    type: 'object',
+    properties: {
+      etapa: {
+        type: 'string',
+        enum: ['calificado', 'cotizado', 'perdido'],
+        description:
+          'calificado = ya se sabe qué quiere. cotizado = le pasaste precio u hora y falta que decida. perdido = dijo que no.',
+      },
+      como_nos_conocio: {
+        type: 'string',
+        description:
+          'Solo si el contacto lo dijo, con sus palabras ("por Instagram", "me recomendó mi prima", "pasé por fuera"). Si no lo dijo, no lo mandes: nunca lo inventes.',
+      },
+      resumen: {
+        type: 'string',
+        description: 'En una frase, qué necesita. Lo lee el equipo en el tablero.',
+      },
+    },
+    required: ['etapa'],
   },
 }
 
@@ -373,6 +407,7 @@ async function runAgendarTurno(
       startsAt,
       durationMinutes: service.durationMinutes,
     })
+    await markStage(ctx, 'ganado')
     return `Hora agendada: ${service.name} con ${pick.professional.name} el ${formatDateLabel(input.fecha)} a las ${input.hora}, a nombre de ${input.nombre_cliente}. Confírmaselo al cliente, diciéndole quién lo atiende.`
   }
 
@@ -400,6 +435,7 @@ async function runAgendarTurno(
     durationMinutes: service.durationMinutes,
   })
 
+  await markStage(ctx, 'ganado')
   return `Hora agendada: ${service.name} el ${formatDateLabel(input.fecha)} a las ${input.hora}, a nombre de ${input.nombre_cliente}. Confírmaselo al cliente.`
 }
 
@@ -463,6 +499,7 @@ async function runCrearPedido(
   if (!result.ok) {
     return `No se pudo registrar el pedido: ${result.reason}`
   }
+  await markStage(ctx, 'ganado')
 
   const detail = result.order.items
     .map((i) => `${i.quantity}x ${i.name} (${formatPrice(i.unitPrice * i.quantity)})`)
@@ -496,9 +533,50 @@ async function runAvisarPago(ctx: ToolContext): Promise<string> {
   return 'Listo: el local va a revisar la transferencia. Dile al cliente, con buena onda, que apenas el local la vea su pedido entra a cocina y le avisas por acá. No digas que el pago ya está confirmado.'
 }
 
+/** Mueve la etapa sin ruido: que falle el tablero nunca puede cortarle la respuesta al cliente. */
+async function markStage(ctx: ToolContext, stage: Stage): Promise<void> {
+  await setStage(ctx.business.id, ctx.conversation.id, stage, true).catch((error) => {
+    console.error('[tablero] no se pudo mover la etapa:', error)
+  })
+}
+
+async function runAnotarEnTablero(
+  ctx: ToolContext,
+  input: { etapa?: string; como_nos_conocio?: string; resumen?: string },
+): Promise<string> {
+  const etapa = input.etapa
+  if (!isStage(etapa) || etapa === 'nuevo' || etapa === 'ganado') {
+    return 'La etapa tiene que ser "calificado", "cotizado" o "perdido".'
+  }
+  await markStage(ctx, etapa)
+
+  if (input.como_nos_conocio?.trim()) {
+    const source = normalizeSource(input.como_nos_conocio)
+    if (source) {
+      await setSource(ctx.business.id, ctx.conversation.id, source).catch((error) => {
+        console.error('[tablero] no se pudo guardar el canal:', error)
+      })
+    }
+  }
+  if (input.resumen?.trim()) {
+    await setConversationNotes(ctx.conversation.id, input.resumen.trim()).catch((error) => {
+      console.error('[tablero] no se pudo guardar el resumen:', error)
+    })
+  }
+  return 'Anotado en el tablero. Sigue la conversación con normalidad: no le menciones esto al cliente.'
+}
+
 async function runDerivarAHumano(ctx: ToolContext, input: { motivo?: string }): Promise<string> {
   const reason = input.motivo?.trim() || 'El contacto necesita hablar con una persona.'
   const conversation = await setAgentPaused(ctx.conversation.id, true, reason)
+  // Si el negocio cargó vendedores, la conversación queda con dueño y se le avisa:
+  // sin esto, "ya te responde alguien" depende de que alguien mire el panel.
+  const seller = await autoAssign(ctx.business.id, ctx.conversation.id).catch(() => null)
+  if (seller) {
+    await notifyAssignment(ctx.business, seller, conversation.contactName, conversation.id, reason).catch((error) => {
+      console.error('[derivar_a_humano] no se pudo avisar al vendedor:', error)
+    })
+  }
   // Best-effort: que falle el mail no puede dejar al cliente sin la respuesta
   // de "ya te atiende alguien".
   await notifyHandoff(ctx.business, conversation, reason).catch((error) => {
@@ -609,6 +687,7 @@ async function runReservarMesa(
     now: businessNow(),
   })
   if (!result.ok) return `No se pudo reservar: ${result.reason} Consulta de nuevo con consultar_mesas y ofrécele otra.`
+  await markStage(ctx, 'ganado')
 
   return `Mesa reservada: ${describeTable(option)}, el ${formatDateLabel(input.fecha)} a las ${input.hora}, para ${partySize}, a nombre de ${input.nombre_cliente}${attendant ? `, lo atiende ${attendant}` : ''}. Confírmaselo al cliente y avísale, con amabilidad, que la mesa se le guarda hasta ${settings.graceMinutes} minutos después de la hora (hasta las ${holdUntil(input.hora, settings.graceMinutes)}): si no llega, se libera para otros clientes.`
 }
@@ -642,6 +721,9 @@ export async function runAgentTool(
     }
     if (name === 'reservar_mesa') {
       return await runReservarMesa(ctx, input)
+    }
+    if (name === 'anotar_en_tablero') {
+      return await runAnotarEnTablero(ctx, input as { etapa?: string; como_nos_conocio?: string; resumen?: string })
     }
     if (name === 'derivar_a_humano') {
       return await runDerivarAHumano(ctx, input as { motivo?: string })

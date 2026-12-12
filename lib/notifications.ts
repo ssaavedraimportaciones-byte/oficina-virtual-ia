@@ -65,10 +65,13 @@ export async function notifyStockAlert(businessId: string, businessName: string,
   await emailOwners(businessId, stockAlertEmail(businessName, lines, `${appUrl()}/panel/${businessId}/${page}`))
 }
 
-async function emailOwners(
-  businessId: string,
-  { subject, html, text }: { subject: string; html: string; text: string },
-): Promise<void> {
+export interface OwnerEmail {
+  subject: string
+  html: string
+  text: string
+}
+
+export async function emailOwners(businessId: string, { subject, html, text }: OwnerEmail): Promise<void> {
   const owners = await prisma.businessMember.findMany({
     where: { businessId, role: 'OWNER' },
     include: { user: { select: { email: true } } },

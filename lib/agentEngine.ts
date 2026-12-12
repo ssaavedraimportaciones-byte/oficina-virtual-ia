@@ -1,6 +1,6 @@
 import type { AgentConfig, KnowledgeEntry, Message, Product, Professional, Service } from './types'
 import { buildConversationContext, buildSystemPrompt } from './agentPrompt'
-import { AGENDA_TOOLS, HANDOFF_TOOL, MESAS_TOOLS, PAGO_TOOL, PEDIDO_TOOLS, runAgentTool, type ToolContext } from './agentTools'
+import { AGENDA_TOOLS, HANDOFF_TOOL, MESAS_TOOLS, PAGO_TOOL, PEDIDO_TOOLS, VENTA_TOOL, runAgentTool, type ToolContext } from './agentTools'
 import { reservableTables, type Floor } from './mesas'
 import { getProvider, type LlmMessage } from './llm'
 import { businessNow } from './timezone'
@@ -98,6 +98,7 @@ export async function generateAgentReply(
         ...(products.length > 0 ? PEDIDO_TOOLS : []),
         ...(products.length > 0 && options?.paymentsEnabled ? [PAGO_TOOL] : []),
         ...(hasTables ? MESAS_TOOLS : []),
+        VENTA_TOOL,
         HANDOFF_TOOL,
       ]
     : []

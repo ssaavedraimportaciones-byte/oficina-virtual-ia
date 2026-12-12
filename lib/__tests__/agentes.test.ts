@@ -127,7 +127,7 @@ describe('motor del agente', () => {
     expect(second[2]).toMatchObject({ role: 'tool_results' })
   })
 
-  it('ofrece derivar a una persona aunque el negocio no tenga agenda ni catálogo', async () => {
+  it('anota en el tablero y ofrece derivar a una persona aunque el negocio no tenga agenda ni catálogo', async () => {
     const requests = fakeProvider([{ text: 'hola', toolCalls: [] }])
     const business = await newBusiness()
     const conversation = await store.createConversation({
@@ -138,7 +138,7 @@ describe('motor del agente', () => {
       toolContext: { business, conversation },
     })
 
-    expect(requests[0].tools?.map((t) => t.name)).toEqual(['derivar_a_humano'])
+    expect(requests[0].tools?.map((t) => t.name)).toEqual(['anotar_en_tablero', 'derivar_a_humano'])
   })
 })
 

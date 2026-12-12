@@ -48,6 +48,12 @@ export default async function BusinessLayout({
       icon: '📊',
     },
     {
+      href: `${base}/ventas`,
+      label: 'Tus ventas',
+      hint: 'En qué va cada cliente y quién lo atiende',
+      icon: '🎯',
+    },
+    {
       href: base,
       label: 'Conversaciones',
       hint: 'Lo que hablan tus clientes con el agente',

@@ -486,6 +486,7 @@ function Footer() {
           <a href="#integraciones">Integraciones</a>
           <a href="#precios">Precios</a>
           <a href="#preguntas">Preguntas</a>
+          <Link href="/blog">Blog</Link>
         </nav>
         <nav aria-label="Contacto">
           <p className="zv-foot-h">Contacto</p>

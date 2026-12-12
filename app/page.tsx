@@ -15,9 +15,10 @@ import Mesas from './_landing/Mesas'
 import Demo from './_landing/Demo'
 import Ticker from './_landing/Ticker'
 import Icon from './_landing/Icon'
+import Fab from './_landing/Fab'
 import Precios from './_landing/Precios'
 import { CasoPhone, CasoSteps } from './_landing/CasoParts'
-import { CASES, FACTS, GUARDRAILS, INTEGRATIONS, LOSS_CAUSES, LOSS_FIX, MULTI, STEPS, STREET } from './_landing/data'
+import { CASES, FACTS, FAQ, GUARDRAILS, INTEGRATIONS, LOSS_CAUSES, LOSS_FIX, MULTI, STEPS, STREET } from './_landing/data'
 import '@fontsource-variable/geist/index.css'
 import '@fontsource-variable/bricolage-grotesque/opsz.css'
 // Solo para los letreros pintados del mundo 3D (el texto de la página usa Geist)
@@ -269,7 +270,7 @@ function Integraciones() {
           intro="Agenda, cobra y reserva sin que tu cliente salga de la conversación."
         />
         <ul className="zv-integra-grid" data-reveal>
-          {INTEGRATIONS.map((it) => (
+          {INTEGRATIONS.filter((it) => it.status === 'live').map((it) => (
             <li key={it.name} className="zv-integra-card" data-reveal-item data-tilt data-status={it.status}>
               <div className="zv-tilt">
                 <span className="zv-integra-ico" aria-hidden="true">
@@ -285,6 +286,20 @@ function Integraciones() {
             </li>
           ))}
         </ul>
+        {/* Lo que viene, en una línea: se nombra sin disfrazarlo de disponible */}
+        <div className="zv-integra-soon" data-reveal>
+          <p className="zv-label" data-reveal-item>
+            En camino
+          </p>
+          <ul data-reveal-item>
+            {INTEGRATIONS.filter((it) => it.status === 'soon').map((it) => (
+              <li key={it.name} title={it.text}>
+                <Icon name={it.name} size={15} />
+                {it.name}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   )
@@ -371,28 +386,125 @@ function Final() {
   )
 }
 
+
+/**
+ * Cierre: después del recorrido por la ciudad, la página aterriza en una
+ * pantalla quieta y ordenada — preguntas frecuentes y contacto, sobre fondo
+ * sólido. El mundo 3D sigue detrás, pero acá ya no compite con el texto: quien
+ * llegó hasta aquí está decidiendo, y necesita leer tranquilo.
+ */
+function Cierre() {
+  return (
+    <section id="preguntas" className="zv-cierre" aria-labelledby="zv-faq-title">
+      <div className="zv-cierre-in">
+        <div className="zv-faq">
+          <div className="zv-faq-head">
+            <p className="zv-label">Antes de decidir</p>
+            <h2 id="zv-faq-title" className="zv-h2">
+              Lo que todos nos preguntan
+            </h2>
+            <p className="zv-intro">
+              Respuestas directas, sin letra chica. Si queda algo dando vueltas, escríbenos por WhatsApp y te
+              contestamos nosotros.
+            </p>
+          </div>
+          <ul className="zv-faq-list">
+            {FAQ.map((f) => (
+              <li key={f.q}>
+                <details className="zv-faq-item">
+                  <summary>
+                    <span>{f.q}</span>
+                    <span className="zv-faq-sign" aria-hidden="true" />
+                  </summary>
+                  <p>{f.a}</p>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <aside className="zv-contacto" aria-labelledby="zv-contacto-title">
+          <p className="zv-label">Hablemos</p>
+          <h2 id="zv-contacto-title" className="zv-contacto-t">
+            ¿Te queda una duda? Pregúntanos ahora.
+          </h2>
+          <p className="zv-contacto-p">
+            Te atiende nuestro propio agente y, cuando hace falta, seguimos nosotros. Te respondemos el mismo día.
+          </p>
+          <div className="zv-contacto-list">
+            {COMPANY_SALES_LIVE && (
+              <a href={COMPANY_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" data-cursor="WhatsApp">
+                <Icon name="whatsapp" size={18} />
+                <span>
+                  WhatsApp
+                  <small>{COMPANY_SALES_WHATSAPP}</small>
+                </span>
+              </a>
+            )}
+            <a href={COMPANY_PHONE_URL} data-cursor="Llamar">
+              <Icon name="telefono" size={18} />
+              <span>
+                Teléfono
+                <small>{COMPANY.phone}</small>
+              </span>
+            </a>
+            <a href={`mailto:${COMPANY.email}`} data-cursor="Correo">
+              <Icon name="correo" size={18} />
+              <span>
+                Correo
+                <small>{COMPANY.email}</small>
+              </span>
+            </a>
+          </div>
+          <a href="#demo" className="zv-btn zv-contacto-cta" data-magnetic data-cursor="Probar">
+            Probar un bot ahora <span aria-hidden="true">↑</span>
+          </a>
+          <p className="zv-contacto-note">Empresa chilena · Emitimos factura · Soporte en Chile</p>
+        </aside>
+      </div>
+    </section>
+  )
+}
+
 function Footer() {
   return (
     <footer className="zv-foot">
       <p className="zv-foot-word" aria-hidden="true">
         ZEROVISTO
       </p>
-      <div className="zv-foot-row">
-        <span className="zv-label">
-          {BRAND.name} · {BRAND.tagline}
-        </span>
-        <nav aria-label="Contacto y legal" className="zv-foot-nav">
+      <div className="zv-foot-cols">
+        <div className="zv-foot-brand">
+          <p className="zv-foot-name">{BRAND.name}</p>
+          <p className="zv-foot-claim">{BRAND.tagline}</p>
+          <p className="zv-foot-claim">Agentes de IA para negocios chilenos, en WhatsApp e Instagram.</p>
+          <p className="zv-foot-claim zv-foot-legal">{COMPANY.legalName}</p>
+        </div>
+        <nav aria-label="Secciones">
+          <p className="zv-foot-h">Recorrido</p>
+          <a href="#demo">Pruébalo</a>
+          <a href="#rubros">Rubros</a>
+          <a href="#integraciones">Integraciones</a>
+          <a href="#precios">Precios</a>
+          <a href="#preguntas">Preguntas</a>
+        </nav>
+        <nav aria-label="Contacto">
+          <p className="zv-foot-h">Contacto</p>
           {COMPANY_SALES_LIVE && (
             <a href={COMPANY_WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-              WhatsApp ventas {COMPANY_SALES_WHATSAPP}
+              WhatsApp {COMPANY_SALES_WHATSAPP}
             </a>
           )}
-          <a href={COMPANY_PHONE_URL}>Teléfono {COMPANY.phone}</a>
+          <a href={COMPANY_PHONE_URL}>{COMPANY.phone}</a>
           <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+        </nav>
+        <nav aria-label="Legal y acceso">
+          <p className="zv-foot-h">Legal y acceso</p>
           <Link href="/terminos">Términos</Link>
           <Link href="/privacidad">Privacidad</Link>
-          <Link href="/panel">Ingresar</Link>
+          <Link href="/panel">Ingresar al panel</Link>
         </nav>
+      </div>
+      <div className="zv-foot-row">
         <span className="zv-foot-c">
           &copy; {new Date().getFullYear()} {BRAND.name} · Hecho en Chile
         </span>
@@ -445,8 +557,10 @@ export default function Home() {
         <Precios />
         <Empieza />
         <Final />
+        <Cierre />
       </main>
       <Footer />
+      <Fab />
       <Pointer />
       <Motion />
     </div>

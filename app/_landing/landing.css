@@ -4081,3 +4081,329 @@
   letter-spacing: -0.035em;
   font-size: calc((100vw - 2 * var(--zv-gut)) / 4.75);
 }
+
+/* ---------- Cierre: preguntas frecuentes y contacto ----------------------------
+ * Pantalla quieta al final del recorrido. Fondo sólido propio: el mundo 3D
+ * queda detrás pero no se ve, para que se lea sin esfuerzo. No toca ninguna
+ * sección del recorrido ni sus cámaras.
+ */
+.zv-cierre {
+  position: relative;
+  z-index: 5;
+  padding: clamp(4rem, 8vw, 7rem) var(--zv-gut) clamp(3rem, 6vw, 5rem);
+  background:
+    radial-gradient(120% 80% at 80% 0%, rgba(255, 179, 71, 0.07), rgba(3, 5, 12, 0) 60%),
+    linear-gradient(180deg, rgba(3, 5, 12, 0.92) 0%, #04060e 12%, #04060e 100%);
+  border-top: 1px solid var(--zv-line);
+}
+.zv-cierre-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: clamp(2rem, 4vw, 3.5rem);
+  align-items: start;
+  width: min(76rem, 100%);
+  margin: 0 auto;
+}
+.zv-faq-head .zv-h2 {
+  margin-top: 0.5rem;
+}
+.zv-faq-head .zv-intro {
+  margin-top: 0.9rem;
+  max-width: 42rem;
+}
+.zv-faq-list {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--zv-line);
+}
+.zv-faq-item {
+  border-bottom: 1px solid var(--zv-line);
+}
+.zv-faq-item > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.05rem 0;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--zv-display, var(--zv-sans));
+  font-weight: 600;
+  font-size: clamp(1rem, 1.5vw, 1.12rem);
+  line-height: 1.35;
+  color: var(--zv-bone);
+  transition: color 0.2s ease;
+}
+.zv-faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+.zv-faq-item > summary:hover,
+.zv-faq-item[open] > summary {
+  color: var(--zv-joy, #ffb347);
+}
+/* Signo + que gira a × al abrir: dos barras, sin tipografía de por medio */
+.zv-faq-sign {
+  position: relative;
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+}
+.zv-faq-sign::before,
+.zv-faq-sign::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0 auto 0;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.25s ease;
+}
+.zv-faq-sign::after {
+  transform: rotate(90deg);
+}
+.zv-faq-item[open] .zv-faq-sign::before {
+  transform: rotate(45deg);
+}
+.zv-faq-item[open] .zv-faq-sign::after {
+  transform: rotate(135deg);
+}
+.zv-faq-item > p {
+  margin: 0;
+  padding: 0 2.5rem 1.2rem 0;
+  max-width: 46rem;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--zv-soft);
+}
+.zv-contacto {
+  position: sticky;
+  top: 6rem;
+  padding: clamp(1.4rem, 2.4vw, 2rem);
+  border: 1px solid rgba(255, 179, 71, 0.28);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(24, 16, 6, 0.75), rgba(8, 10, 18, 0.72));
+}
+.zv-contacto-t {
+  margin-top: 0.5rem;
+  font-family: var(--zv-display, var(--zv-sans));
+  font-weight: 650;
+  font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--zv-bone);
+}
+.zv-contacto-p {
+  margin-top: 0.7rem;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--zv-soft);
+}
+.zv-contacto-list {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1.3rem;
+}
+.zv-contacto-list a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--zv-line);
+  border-radius: 11px;
+  background: rgba(3, 5, 12, 0.5);
+  color: var(--zv-bone);
+  font-size: 0.92rem;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+.zv-contacto-list a:hover {
+  border-color: rgba(255, 179, 71, 0.5);
+  transform: translateY(-1px);
+}
+.zv-contacto-list span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.zv-contacto-list small {
+  font-family: var(--zv-mono);
+  font-size: 0.78rem;
+  color: var(--zv-dim);
+}
+.zv-contacto-cta {
+  margin-top: 1.2rem;
+  width: 100%;
+  justify-content: center;
+}
+.zv-contacto-note {
+  margin-top: 1rem;
+  font-family: var(--zv-mono);
+  font-size: 0.74rem;
+  line-height: 1.6;
+  color: var(--zv-dim);
+}
+@media (max-width: 899px) {
+  .zv-cierre-in {
+    grid-template-columns: 1fr;
+  }
+  .zv-contacto {
+    position: static;
+  }
+  .zv-faq-item > p {
+    padding-right: 0;
+  }
+}
+
+/* ---------- Pie en columnas ---------- */
+.zv-foot-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+  gap: 1.6rem 2rem;
+  padding-top: 1.6rem;
+  margin-top: 1rem;
+  border-top: 1px solid var(--zv-line);
+}
+.zv-foot-cols nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  color: var(--zv-dim);
+}
+.zv-foot-cols nav a:hover {
+  color: var(--zv-bone);
+}
+.zv-foot-h {
+  font-family: var(--zv-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--zv-soft);
+  margin-bottom: 0.25rem;
+}
+.zv-foot-name {
+  font-family: var(--zv-display, var(--zv-sans));
+  font-weight: 650;
+  font-size: 1.05rem;
+  color: var(--zv-bone);
+}
+.zv-foot-claim {
+  margin-top: 0.35rem;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--zv-dim);
+  max-width: 24rem;
+}
+@media (max-width: 899px) {
+  .zv-foot-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.4rem 1.2rem;
+  }
+  .zv-foot-brand {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- WhatsApp siempre a mano ---------- */
+.zv-fab {
+  position: fixed;
+  right: clamp(1rem, 2.5vw, 2rem);
+  bottom: clamp(1rem, 2.5vw, 2rem);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid rgba(37, 211, 102, 0.45);
+  background: linear-gradient(180deg, #25d366, #16a34a);
+  color: #04210f;
+  font-family: var(--zv-sans);
+  font-weight: 600;
+  font-size: 0.9rem;
+  box-shadow: 0 10px 30px rgba(3, 5, 12, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition:
+    opacity 0.3s ease,
+    transform 0.3s ease,
+    visibility 0.3s;
+}
+.zv-fab[data-show='1'] {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.zv-fab:hover {
+  filter: brightness(1.06);
+}
+/* Sin JS el botón igual se ve: no depende del scroll para existir */
+html:not(.js-motion) .zv-fab {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+@media (max-width: 599px) {
+  .zv-fab-t {
+    display: none;
+  }
+  .zv-fab {
+    padding: 0.85rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zv-fab {
+    transition: none;
+  }
+}
+
+/* El pie comparte el fondo sólido del cierre: una sola pantalla de aterrizaje,
+   sin que la ciudad vuelva a asomar detrás del texto legal. */
+.zv-foot {
+  background: #04060e;
+  border-top: 0;
+}
+.zv-foot-word {
+  background: linear-gradient(180deg, rgba(255, 179, 71, 0.5), rgba(255, 179, 71, 0.06) 85%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.zv-foot-legal {
+  font-family: var(--zv-mono);
+  font-size: 0.74rem;
+  color: var(--zv-soft);
+}
+/* Índice del recorrido: no tiene nada que marcar en la pantalla de cierre */
+.zv-is-end .zv-rail {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.35s ease,
+    visibility 0.35s;
+}
+
+/* Integraciones en camino: fichas chicas, sin competir con las que ya andan */
+.zv-integra-soon {
+  margin-top: 1.6rem;
+}
+.zv-integra-soon ul {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.zv-integra-soon li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px dashed var(--zv-line);
+  border-radius: 999px;
+  background: rgba(5, 9, 19, 0.55);
+  font-size: 0.8rem;
+  color: var(--zv-soft);
+}

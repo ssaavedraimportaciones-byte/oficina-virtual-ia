@@ -360,6 +360,7 @@ export const NAV = [
   { id: 'mesas', label: 'Reservas' },
   { id: 'precios', label: 'Precios' },
   { id: 'empieza', label: 'Cómo empieza' },
+  { id: 'preguntas', label: 'Preguntas' },
 ]
 
 /**
@@ -533,10 +534,60 @@ export const INTEGRATIONS: { name: string; emoji: string; text: string; group: s
   { name: 'WhatsApp Business', emoji: '💬', text: 'Atiende donde ya te escriben.', group: 'Canales', status: 'live' },
   { name: 'Instagram', emoji: '📸', text: 'Responde los mensajes directos.', group: 'Canales', status: 'live' },
   { name: 'Notas de voz', emoji: '🎤', text: 'Escucha los audios que manda el cliente y le responde.', group: 'Canales', status: 'live' },
-  { name: 'WooCommerce', emoji: '🧩', text: 'Importa tu catálogo y precios desde tu tienda WordPress.', group: 'Tienda', status: 'live' },
+  { name: 'Shopify', emoji: '🛍️', text: 'Productos, tallas y stock al día, cada hora.', group: 'Tienda', status: 'live' },
   { name: 'Jumpseller', emoji: '🛒', text: 'Importa productos, precios y stock desde tu tienda.', group: 'Tienda', status: 'live' },
+  { name: 'WooCommerce', emoji: '🧩', text: 'Importa tu catálogo y precios desde tu tienda WordPress.', group: 'Tienda', status: 'live' },
+  { name: 'Tiendanube', emoji: '☁️', text: 'Catálogo, variantes y precios de oferta sincronizados.', group: 'Tienda', status: 'live' },
+  { name: 'Bsale', emoji: '📦', text: 'Precios con IVA y stock de todas tus sucursales.', group: 'Stock y boletas', status: 'live' },
+  { name: 'Google Calendar', emoji: '📅', text: 'Las horas que toma el agente llegan a tu calendario.', group: 'Agenda', status: 'live' },
+  { name: 'Google Sheets', emoji: '📊', text: 'Pedidos y contactos en tu planilla, siempre al día.', group: 'Oficina', status: 'live' },
   { name: 'Reservas de mesa', emoji: '🍽️', text: 'Dibuja tu salón y el agente reserva la mesa por chat.', group: 'Agenda', status: 'live' },
+  { name: 'Seguimiento automático', emoji: '🔁', text: 'Retoma a quien no cerró y recuerda la hora agendada.', group: 'Ventas', status: 'live' },
   { name: 'Carta en foto, PDF o Excel', emoji: '📄', text: 'Sube tu carta como la tengas: productos y precios se cargan solos.', group: 'Catálogo', status: 'live' },
   { name: 'Mercado Pago', emoji: '💳', text: 'El agente manda el link de pago y marca el pedido como pagado.', group: 'Cobros', status: 'live' },
   { name: 'Comprobantes', emoji: '🧾', text: 'Lee la foto de la transferencia y revisa monto y cuenta por ti.', group: 'Cobros', status: 'live' },
+  { name: 'Khipu y Flow', emoji: '🏦', text: 'La transferencia se confirma sola, sin revisar comprobantes.', group: 'Cobros', status: 'soon' },
+  { name: 'Shipit y Envíame', emoji: '🚚', text: 'Blue Express, Chilexpress y Starken: el seguimiento le llega al cliente.', group: 'Despachos', status: 'soon' },
+  { name: 'AgendaPro y Medilink', emoji: '🗓️', text: 'Si ya agendas ahí, el agente toma la hora en esa misma agenda.', group: 'Agenda', status: 'soon' },
+  { name: 'Mercado Libre', emoji: '🏷️', text: 'Preguntas y stock de tus publicaciones, en el mismo lugar.', group: 'Tienda', status: 'soon' },
 ]
+
+/**
+ * Preguntas que frenan una venta. Son las que más nos hacen antes de contratar:
+ * cada respuesta dice lo que el sistema hace hoy, sin promesas.
+ */
+export const FAQ: { q: string; a: string }[] = [
+  {
+    q: '¿Tengo que cambiar mi número de WhatsApp?',
+    a: 'No. Trabajamos con el número que ya repartiste. Lo conectamos a la API oficial de WhatsApp Business de Meta, así que tus clientes te siguen escribiendo al mismo número de siempre.',
+  },
+  {
+    q: '¿Es legal y seguro usar un agente en WhatsApp?',
+    a: 'Sí. Usamos la conexión oficial de Meta, no un celular con un programa encima: no hay riesgo de que te bloqueen la cuenta. Los datos de cada negocio quedan separados y las claves se guardan cifradas.',
+  },
+  {
+    q: '¿Puedo tomar yo la conversación cuando quiera?',
+    a: 'Sí. Cuando una persona de tu equipo responde desde el panel, el agente se queda callado en ese chat hasta que ustedes lo vuelvan a activar. Además, si el cliente se enoja o pide hablar con alguien, el agente deriva solo y te avisa.',
+  },
+  {
+    q: '¿El agente puede inventar precios o prometer cosas que no son?',
+    a: 'No. Responde solo con lo que tú cargaste: tu carta o catálogo, tus precios, tus horarios y tus respuestas. Si algo no está, dice que lo confirma y te lo deja anotado, en vez de inventar.',
+  },
+  {
+    q: '¿Cuánto demora dejarlo andando?',
+    a: 'Lo normal es tenerlo atendiendo en tu número en pocos días: tú nos pasas tu información y nosotros hacemos la conexión, cargamos tu catálogo y lo probamos contigo antes de encenderlo.',
+  },
+  {
+    q: '¿Sirve si tengo más de un local o más de un negocio?',
+    a: 'Sí. Cada negocio tiene su agente, su catálogo y sus conversaciones por separado, y tú los manejas todos desde la misma cuenta. La implementación se paga una vez por cada local que conectes.',
+  },
+  {
+    q: '¿Qué pasa si quiero dejarlo?',
+    a: 'Avisas y lo damos de baja. No hay permanencia ni multa: el mes ya pagado sigue andando hasta que termine. Tu número y tus clientes son tuyos y se quedan contigo.',
+  },
+  {
+    q: '¿Emiten factura?',
+    a: 'Sí. Somos una empresa chilena con inicio de actividades en el SII y emitimos factura electrónica por la implementación y por la mensualidad.',
+  },
+]
+

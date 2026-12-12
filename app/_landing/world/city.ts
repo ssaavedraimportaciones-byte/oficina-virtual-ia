@@ -263,23 +263,29 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
     x += w + 0.2
   }
   // Segunda y tercera fila
+  const backRow: { x: number; w: number; h: number; z: number }[] = []
   for (let x = -160; x < 220; x += 7 + rand() * 6) {
     const h = 9 + rand() * 18
     const w = 6 + rand() * 6
     const z = -34 - rand() * 22
-    // Unos pocos edificios de la segunda fila son de muro ciego hacia la calle (bodegas,
-    // medianeras): sin ventanas en esa cara, y ahí va un mural que la cámara ve de frente
-    // por sobre la primera fila. Solo frente a la portada, donde se ven.
-    const blind = h > 15 && w > 7 && x > -36 && x < 62 && hash01(x * 9.1) < 0.45
-    add({ x, w, h, z, d: 10, color: palette[Math.floor(rand() * palette.length)], lit: 0.22, roof: true, windows: blind ? false : undefined })
-    if (blind) muralWalls.push({ x, y: 3.6 + (h - 4.6) / 2, z: z + 5 + 0.04, w: w - 1.2, h: h - 4.6, rotY: 0 })
-    // Mural en el costado ciego (los costados no tienen ventanas): el que mira hacia la
-    // portada (x ≈ 4), que es desde donde la cámara los ve de frente y no de canto.
-    // Hash de la posición: no altera el resto de la ciudad.
-    if (h > 11 && Math.abs(x - 4) > 12 && hash01(x * 5.3) < 0.7) {
-      const side = x < 4 ? 1 : -1
-      muralWalls.push({ x: x + side * (w / 2 + 0.04), y: 3.6 + (h - 4.6) / 2, z, w: 10 - 1.4, h: h - 4.6, rotY: (side * Math.PI) / 2 })
-    }
+    add({ x, w, h, z, d: 10, color: palette[Math.floor(rand() * palette.length)], lit: 0.22, roof: true })
+    backRow.push({ x, w, h, z })
+  }
+  // Murales en los costados ciegos de la segunda fila (los costados no tienen ventanas):
+  // el costado que mira hacia la portada (x ≈ 4), para que la cámara lo vea lo más de
+  // frente posible. Se descarta si otro edificio lo tapa: un mural tapado no suma.
+  for (const b of backRow) {
+    if (b.h < 11 || Math.abs(b.x - 4) < 10) continue
+    const side = b.x < 4 ? 1 : -1
+    const wallX = b.x + side * (b.w / 2)
+    const hidden = backRow.some((o) => {
+      if (o === b) return false
+      const near = side === 1 ? o.x - o.w / 2 - wallX : wallX - (o.x + o.w / 2)
+      const inFront = Math.abs(o.z - b.z) < 10 && near < 3.5 && (side === 1 ? o.x > b.x : o.x < b.x)
+      return inFront && o.h > b.h * 0.5
+    })
+    if (hidden) continue
+    muralWalls.push({ x: wallX + side * 0.04, y: 3.6 + (b.h - 4.6) / 2, z: b.z, w: 10 - 1.4, h: b.h - 4.6, rotY: (side * Math.PI) / 2 })
   }
   // Torres lejanas: dan el horizonte de ciudad grande, a los costados para no tapar la cordillera
   for (let i = 0; i < 18; i += 1) {

@@ -814,7 +814,6 @@
   }
   .zv-giant {
     top: 14%;
-    opacity: 0.7;
   }
   .zv-giant-in {
     font-size: 12.6vw;
@@ -4013,10 +4012,12 @@
   top: 27%;
 }
 .zv-giant-in {
-  /* Relleno tenue más un contorno fino: se lee entero aunque pase sobre las hojas o la luna */
-  color: rgba(239, 231, 216, 0.1);
-  -webkit-text-fill-color: rgba(239, 231, 216, 0.1);
-  -webkit-text-stroke: 1.5px rgba(239, 231, 216, 0.32);
+  /* Relleno tenue más un contorno dorado: la marca se nota y se lee entera aunque pase
+     sobre las hojas o la luna */
+  color: rgba(239, 231, 216, 0.16);
+  -webkit-text-fill-color: rgba(239, 231, 216, 0.16);
+  -webkit-text-stroke: 2px rgba(255, 214, 150, 0.7);
+  filter: drop-shadow(0 0 24px rgba(255, 179, 71, 0.22));
 }
 @media (max-width: 899px) {
   /* En celular va arriba, sobre el cielo, sin cruzarse con el titular */
@@ -4652,9 +4653,20 @@ html:not(.js-motion) .zv-fab {
 
 /* --- Celular angosto: menos capas encima de la escena --------------------------------- */
 @media (max-width: 599px) {
-  /* La palabra gigante chocaba con la bajada y el titular de la portada */
-  .js-motion .zv-giant {
-    display: none;
+  /* «ZEROVISTO» tiene su propio espacio entre la barra y la bajada: se lee entero y
+     bien marcado, sin cruzarse con el titular. */
+  .zv-giant {
+    top: 116px;
+  }
+  .zv-giant-in {
+    font-size: 15.2vw;
+    color: rgba(239, 231, 216, 0.2);
+    -webkit-text-fill-color: rgba(239, 231, 216, 0.2);
+    -webkit-text-stroke: 1.5px rgba(255, 214, 150, 0.75);
+    filter: drop-shadow(0 0 18px rgba(255, 179, 71, 0.25));
+  }
+  .zv-hero .zv-label {
+    margin-top: 4.4rem;
   }
   /* Las capturas del panel se veían diminutas y quedaban debajo de los mensajes de la
      noche (tres capas superpuestas). En celular la historia se cuenta con los mensajes. */

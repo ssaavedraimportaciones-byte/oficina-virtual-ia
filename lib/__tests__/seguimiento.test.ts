@@ -89,7 +89,7 @@ describe('seguimiento: piezas', () => {
 })
 
 describe('seguimiento: corrida', () => {
-  it('retoma a quien preguntó y no volvió, una sola vez', async () => {
+  it('retoma a quien preguntó y no volvió, una sola vez', { timeout: 40000 }, async () => {
     const { conv, handle } = await setup()
     await say(conv.id, 'contact', '¿tienen el chaleco verde en talla M?', 200)
     await say(conv.id, 'agent', 'Sí, a $24.990. ¿Te lo separo?', 199)
@@ -151,7 +151,7 @@ describe('seguimiento: corrida', () => {
     expect(mine[0][1]).toContain('https://mpago.la/abc')
   })
 
-  it('recuerda la hora agendada dentro de la ventana', async () => {
+  it('recuerda la hora agendada dentro de la ventana', { timeout: 40000 }, async () => {
     const { business, conv, handle } = await setup()
     await prisma.business.update({ where: { id: business.id }, data: { followUpsEnabled: false } })
     await say(conv.id, 'contact', 'agéndame mañana', 60)

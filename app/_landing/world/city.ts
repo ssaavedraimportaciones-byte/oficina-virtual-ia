@@ -17,6 +17,7 @@ import {
   railingTexture,
   sidewalkTexture,
 } from './textures'
+import { createMurals, type MuralWall } from './murals'
 
 /**
  * La ciudad: calle, veredas, edificios con ventanas y balcones, postes con
@@ -171,8 +172,11 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
   const acSlots: { x: number; y: number; z: number; dir: 1 | -1 }[] = []
   const roofSlots: { x: number; y: number; z: number; kind: 'tank' | 'antenna' }[] = []
 
+  const frontRow: Block[] = []
+  const muralWalls: MuralWall[] = []
   const add = (b: Block) => {
     const facing = b.facing ?? 1
+    if (b.z === FRONT_Z && !b.facing) frontRow.push(b)
     // Estilo por posición: los dos edificios de la historia, siempre estuco
     const story = Math.abs(b.x) < 12 && b.z === FRONT_Z
     const style = story ? 0 : Math.floor(hash01(b.x + b.h * 0.37) * 3)
@@ -261,7 +265,12 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
   // Segunda y tercera fila
   for (let x = -160; x < 220; x += 7 + rand() * 6) {
     const h = 9 + rand() * 18
-    add({ x, w: 6 + rand() * 6, h, z: -34 - rand() * 22, d: 10, color: palette[Math.floor(rand() * palette.length)], lit: 0.22, roof: true })
+    const w = 6 + rand() * 6
+    const z = -34 - rand() * 22
+    // Algunas fachadas ciegas con mural (hash de la posición: no altera el resto de la ciudad)
+    const mural = h > 12 && w > 7 && hash01(x * 5.3) < 0.32
+    add({ x, w, h, z, d: 10, color: palette[Math.floor(rand() * palette.length)], lit: 0.22, roof: true, windows: mural ? false : undefined })
+    if (mural) muralWalls.push({ x, y: 3.6 + (h - 4.6) / 2, z: z + 5 + 0.04, w: w - 1.2, h: h - 4.6, rotY: 0, seed: hash01(x * 7.7) })
   }
   // Torres lejanas: dan el horizonte de ciudad grande, a los costados para no tapar la cordillera
   for (let i = 0; i < 18; i += 1) {
@@ -271,12 +280,34 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
     add({ x, w: 10 + rand() * 10, h, z: -95 - rand() * 50, d: 12, color: rand() > 0.5 ? '#4f5866' : '#5d636b', lit: 0.3 })
   }
 
+  // Muros laterales que asoman sobre un vecino más bajo: ahí van los murales
+  frontRow.sort((a, b) => a.x - b.x)
+  for (let i = 0; i < frontRow.length - 1; i += 1) {
+    const a = frontRow[i]
+    const b = frontRow[i + 1]
+    if (b.x - b.w / 2 - (a.x + a.w / 2) > 0.6) continue
+    const tall = a.h > b.h ? a : b
+    const low = tall === a ? b : a
+    const exposed = tall.h - low.h - 1.9
+    if (exposed < 3.6) continue
+    const side = tall === a ? 1 : -1
+    muralWalls.push({
+      x: tall.x + side * (tall.w / 2 + 0.04),
+      y: low.h + 1.3 + exposed / 2,
+      z: tall.z,
+      w: tall.d - 0.9,
+      h: exposed,
+      rotY: (side * Math.PI) / 2,
+      seed: hash01(tall.x * 3.7),
+    })
+  }
+  const murals = createMurals(scene, muralWalls)
+
   // Un brillo de luna tenue en la fachada (con su propia textura): de noche se leen
   // ladrillos, pisos y balcones en vez de bloques negros; de día no se nota.
   groups.forEach((geos, i) => {
     if (!geos.length) return
     const tex = facadeTextures[i]
-    tex.anisotropy = 8
     const mat = new THREE.MeshStandardMaterial({
       map: tex,
       vertexColors: true,
@@ -740,6 +771,7 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
     emitters,
     halos,
     update(L: Light, t: number) {
+      murals.update(L)
       lightLevel.lamps = L.lamps
       lightLevel.windows = L.windows
       lightLevel.wet = L.wet

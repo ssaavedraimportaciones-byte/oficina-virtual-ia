@@ -16,14 +16,33 @@ export function mulberry32(seed: number) {
   }
 }
 
+/**
+ * Nitidez de las texturas pintadas. `scale` dibuja cada lienzo al doble (o más)
+ * de su tamaño lógico: el mismo dibujo, con el doble de detalle de cerca.
+ * `anisotropy` es el filtrado al ver superficies de reojo (la calle, las
+ * fachadas a lo largo de la cuadra): con 4 se veían borrosas; se usa el máximo
+ * que admite la tarjeta de video. Se fija una vez, antes de crear el mundo.
+ */
+const texConfig = { scale: 1, anisotropy: 4 }
+export function configureTextures(opts: { scale: number; anisotropy: number }) {
+  texConfig.scale = opts.scale
+  texConfig.anisotropy = Math.max(1, opts.anisotropy)
+}
+/** Anisotropía máxima configurada, para texturas que no salen de `canvasTexture`. */
+export const maxAnisotropy = () => texConfig.anisotropy
+
 export function canvasTexture(w: number, h: number, draw: (g: CanvasRenderingContext2D, w: number, h: number) => void, srgb = true) {
   const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  draw(c.getContext('2d')!, w, h)
+  // Nunca más de 4096 px por lado (límite seguro de casi todas las tarjetas)
+  const s = Math.min(texConfig.scale, 4096 / Math.max(w, h))
+  c.width = Math.round(w * s)
+  c.height = Math.round(h * s)
+  const g = c.getContext('2d')!
+  g.scale(c.width / w, c.height / h)
+  draw(g, w, h)
   const tex = new THREE.CanvasTexture(c)
   if (srgb) tex.colorSpace = THREE.SRGBColorSpace
-  tex.anisotropy = 4
+  tex.anisotropy = texConfig.anisotropy
   return tex
 }
 

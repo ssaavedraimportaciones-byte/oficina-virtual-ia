@@ -16,7 +16,7 @@ import { createShop } from './shop'
 import { createSky } from './sky'
 import { createStory } from './story'
 import { createStreet } from './street'
-import { glowTexture } from './textures'
+import { configureTextures, glowTexture } from './textures'
 import { createTrail } from './trail'
 
 /**
@@ -47,6 +47,9 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.shadowMap.enabled = !lite
   renderer.shadowMap.type = THREE.PCFShadowMap
+  // Texturas al doble de resolución y con el filtrado máximo de la tarjeta: fachadas,
+  // calle y letreros nítidos también de reojo. En celulares, resolución normal (memoria).
+  configureTextures({ scale: lite ? 1 : 2, anisotropy: renderer.capabilities.getMaxAnisotropy() })
 
   // Si la tarjeta de video pierde el contexto (poca memoria), no se queda negro: se recupera y baja un escalón.
   let contextLost = false
@@ -392,7 +395,8 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   const applyQuality = () => {
     // Al volver a subir también se reencienden las sombras (antes solo se apagaban).
     renderer.shadowMap.enabled = quality >= 3 && !lite && (dev as { __zvShadows?: boolean }).__zvShadows !== false
-    if (smaa) smaa.enabled = quality >= 2
+    // El suavizado de bordes se mantiene también en el escalón 1: sin él los bordes se ven dentados
+    if (smaa) smaa.enabled = quality >= 1
     if (bloom) bloom.enabled = quality >= 2 && !lite
   }
   if (dev.__zvShadows === false) renderer.shadowMap.enabled = false

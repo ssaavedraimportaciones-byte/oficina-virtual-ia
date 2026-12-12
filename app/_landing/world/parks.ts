@@ -196,7 +196,6 @@ export function createParks(scene: THREE.Scene, opts: { lite: boolean }) {
   // --- Materiales y mallas ---------------------------------------------------------
   const grassTex = grassTexture()
   grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping
-  grassTex.anisotropy = 8
   // Emisión tenue con su propia textura: de noche el pasto se lee oscuro pero verde, no un hueco negro
   const grassMat = new THREE.MeshStandardMaterial({
     map: grassTex,

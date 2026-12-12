@@ -13,9 +13,39 @@ function siteUrl(): URL {
 
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
-  title: `${BRAND.name} — ${BRAND.tagline}. Agentes de IA para WhatsApp e Instagram`,
+  title: {
+    default: `${BRAND.name} — Agente de IA para WhatsApp e Instagram en Chile`,
+    template: `%s`,
+  },
   description:
-    'Un agente de IA que atiende tu WhatsApp e Instagram al instante: responde, agenda horas, toma pedidos y te pasa el caso cuando hace falta una persona. Para cualquier rubro.',
+    'Agente de IA para WhatsApp e Instagram en Chile: responde al instante, agenda horas, toma pedidos y cobra, y te pasa el caso cuando hace falta una persona. Empresa chilena, con factura. Para cualquier rubro.',
+  keywords: [
+    'agente de IA WhatsApp',
+    'chatbot WhatsApp Chile',
+    'agente IA para WhatsApp Chile',
+    'inteligencia artificial WhatsApp negocio',
+    'bot WhatsApp pymes Chile',
+    'atención automática WhatsApp Instagram',
+    'agendar y vender por WhatsApp',
+    'WhatsApp Business API Chile',
+  ],
+  applicationName: BRAND.name,
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    locale: 'es_CL',
+    siteName: BRAND.name,
+    url: '/',
+    title: `${BRAND.name} — Agente de IA para WhatsApp e Instagram en Chile`,
+    description:
+      'Responde al instante en WhatsApp e Instagram, agenda, toma pedidos y cobra. Ningún cliente queda en visto. Empresa chilena, con factura.',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${BRAND.name} — Agente de IA para WhatsApp e Instagram en Chile`,
+    description: 'Responde al instante en WhatsApp e Instagram, agenda, toma pedidos y cobra. Ningún cliente queda en visto.',
+  },
+  robots: { index: true, follow: true },
   // Verificación del dominio zerovistochile.com en Meta Business (Configuración del negocio → Dominios).
   other: {
     'facebook-domain-verification': 'lkyhapp8ek24xh2qsluntbfx9r6zqr',

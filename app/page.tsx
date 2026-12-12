@@ -514,9 +514,41 @@ function Footer() {
   )
 }
 
+/** Datos estructurados para que Google entienda qué es ZeroVisto y lo muestre mejor. */
+function HomeJsonLd() {
+  const site = (process.env.NEXT_PUBLIC_URL || 'https://zerovistochile.com').replace(/\/$/, '')
+  const data = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        name: BRAND.name,
+        legalName: COMPANY.legalName,
+        url: site,
+        logo: `${site}/icon.svg`,
+        email: COMPANY.email,
+        telephone: COMPANY.phone,
+        areaServed: 'CL',
+        address: { '@type': 'PostalAddress', addressCountry: 'CL' },
+      },
+      {
+        '@type': 'Service',
+        name: 'Agente de IA para WhatsApp e Instagram',
+        serviceType: 'Atención y ventas automatizadas por WhatsApp e Instagram con inteligencia artificial',
+        provider: { '@type': 'Organization', name: BRAND.name, url: site },
+        areaServed: { '@type': 'Country', name: 'Chile' },
+        description:
+          'Agente de IA que atiende WhatsApp e Instagram: responde al instante, agenda horas, toma pedidos y cobra, y deriva a una persona cuando hace falta.',
+      },
+    ],
+  }
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
+}
+
 export default function Home() {
   return (
     <div className="zv">
+      <HomeJsonLd />
       <a href="#contenido" className="zv-skip">
         Saltar al contenido
       </a>

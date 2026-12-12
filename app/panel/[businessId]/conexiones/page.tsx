@@ -36,7 +36,7 @@ export default function ConexionesPage() {
       <StepIntro
         businessId={businessId}
         step="canal"
-        why="Último paso: conecta tu WhatsApp o Instagram y tu agente empieza a atender a tus clientes reales. ¿Prefieres no hacerlo tú? Con la implementación lo dejamos conectado y verificado ante Meta."
+        why="Último paso: conecta tu WhatsApp o Instagram y tu agente empieza a atender a tus clientes reales. ¿Prefieres no hacerlo tú? Con la puesta en marcha lo dejamos conectado y verificado ante Meta."
       />
       <h1 className="text-2xl font-bold text-white">Dónde atiende tu agente</h1>
       <p className="mt-2 text-sm text-gray-400">

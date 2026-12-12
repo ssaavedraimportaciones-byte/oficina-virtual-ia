@@ -106,11 +106,11 @@ export default function Precios() {
         {/* Paso 2: la implementación, una sola vez, según lo que hace el agente (no según el plan). */}
         <div className="zv-setup" data-reveal>
           <div className="zv-setup-intro" data-reveal-item>
-            <p className="zv-setup-k">Paso 2 · Una sola vez, al empezar</p>
-            <h3 className="zv-setup-title">¿Qué tiene que hacer tu agente?</h3>
+            <p className="zv-setup-k">Paso 2 · Puesta en marcha</p>
+            <h3 className="zv-setup-title">La puesta en marcha</h3>
             <p className="zv-setup-lead">
-              Es lo que cuesta dejarlo funcionando: conectamos tu WhatsApp, cargamos tu información y lo probamos
-              contigo. No depende del plan, sino de tu tipo de negocio.
+              Un pago único al empezar. Nos encargamos de dejarlo todo funcionando: conectamos tu WhatsApp,
+              cargamos tu información y lo probamos contigo. No depende del plan, sino de lo que tu agente tenga que hacer.
             </p>
           </div>
 
@@ -128,7 +128,7 @@ export default function Precios() {
 
           <p className="zv-setup-foot" data-reveal-item>
             <span>
-              <strong>¿Más de un local?</strong> Cada local adicional suma {clp(SETUP_FEE_EXTRA_CLP)} de implementación.
+              <strong>¿Más de un local?</strong> Cada local adicional suma {clp(SETUP_FEE_EXTRA_CLP)} de puesta en marcha.
             </span>
           </p>
         </div>

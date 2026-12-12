@@ -5,7 +5,7 @@ import { summarizeFloors, type Floor } from './mesas'
 
 const TONE_INSTRUCTIONS: Record<Tone, string> = {
   cercano:
-    'Cercano y amigable: tutea, usa un lenguaje coloquial y natural, con alguna expresión chilena cuando calce ("al tiro", "ya", "dale"), algún emoji suelto si aporta calidez, pero sin abusar ni caricaturizar el acento.',
+    'Cálido, cercano y profesional: tutea con naturalidad, en español de Chile claro y correcto. Muestra empatía genuina (reconoce lo que siente o necesita la persona antes de resolver), usa frases como "con gusto", "enseguida", "quédate tranquila/o". Un emoji suelto si aporta calidez, nunca jerga marcada ni caricatura del acento. Suena como una persona amable y competente del negocio, no como un amigo informal.',
   formal:
     'Profesional y formal: tratamiento de usted, lenguaje cuidado, sin emojis ni modismos.',
   directo:

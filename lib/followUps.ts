@@ -137,7 +137,7 @@ export function unpaidOrderText(order: { total: number; paymentLink: string | nu
   const until = order.paymentDeadline ? ` hasta las ${localTime(order.paymentDeadline)}` : ''
   const how = order.paymentLink
     ? `Puedes pagarlo aquí: ${order.paymentLink}`
-    : 'Cuando hagas la transferencia, mándame el comprobante por aquí y lo confirmo al tiro.'
+    : 'Cuando hagas la transferencia, mándame el comprobante por aquí y lo confirmo de inmediato.'
   return `¡Hola! Tu pedido de ${formatClp(order.total)} sigue guardado${until} 🙌 ${how}`
 }
 

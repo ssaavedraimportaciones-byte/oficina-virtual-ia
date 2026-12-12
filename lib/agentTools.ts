@@ -530,7 +530,7 @@ async function runAvisarPago(ctx: ToolContext): Promise<string> {
   if (result.order.paymentStatus === 'pagado') {
     return 'Ese pedido ya figura pagado y está en cocina. Confírmaselo al cliente.'
   }
-  return 'Listo: el local va a revisar la transferencia. Dile al cliente, con buena onda, que apenas el local la vea su pedido entra a cocina y le avisas por acá. No digas que el pago ya está confirmado.'
+  return 'Listo: el local va a revisar la transferencia. Dile al cliente, con amabilidad, que apenas el local la vea su pedido entra a cocina y le avisas por aquí. No digas que el pago ya está confirmado.'
 }
 
 /** Mueve la etapa sin ruido: que falle el tablero nunca puede cortarle la respuesta al cliente. */

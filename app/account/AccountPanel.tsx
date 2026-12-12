@@ -117,8 +117,7 @@ export default function AccountPanel({ profile }: { profile: UserProfile }) {
             {profile.unbilledBusinesses > 0 && (
               <p className="mt-2 text-xs text-gray-500">
                 Tienes {profile.unbilledBusinesses}{' '}
-                {profile.unbilledBusinesses === 1 ? 'negocio nuevo' : 'negocios nuevos'} sin el cobro de
-                implementación ({clp(SETUP_FEE_EXTRA_CLP)} cada local adicional). Escríbenos a{' '}
+                {profile.unbilledBusinesses === 1 ? 'negocio nuevo' : 'negocios nuevos'} sin la puesta en marcha ({clp(SETUP_FEE_EXTRA_CLP)} cada local adicional). Escríbenos a{' '}
                 <a href="mailto:contacto@zerovistochile.com" className="text-amber-400 hover:underline">
                   contacto@zerovistochile.com
                 </a>{' '}
@@ -130,7 +129,7 @@ export default function AccountPanel({ profile }: { profile: UserProfile }) {
           <>
             <p className="mt-1 text-xs text-gray-500">
               Más de un negocio, cupo mayor de respuestas del agente y soporte prioritario. La
-              implementación se paga una vez: {clp(SETUP_FEE_CLP)} el primer local y{' '}
+              puesta en marcha se paga una vez: {clp(SETUP_FEE_CLP)} el primer local y{' '}
               {clp(SETUP_FEE_EXTRA_CLP)} cada local adicional. Dejamos su WhatsApp conectado y su
               información cargada.
               {profile.unbilledBusinesses > 0 &&

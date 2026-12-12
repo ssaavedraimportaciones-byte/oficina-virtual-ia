@@ -73,7 +73,7 @@ export const MESSAGES: Message[] = [
     id: 'm12',
     who: 'agent',
     chapter: 3,
-    text: 'Lamento mucho lo que pasó, Ana. Le pasé tu caso al equipo y una persona te va a responder por acá al tiro.',
+    text: 'Lamento mucho lo que pasó, Ana. Le pasé tu caso al equipo y una persona te va a responder por aquí enseguida.',
   },
   { id: 'm13', who: 'human', chapter: 4, text: 'Hola Ana, soy Caro del local. Ya revisé el cobro y te lo devolvemos hoy.' },
 ]
@@ -87,7 +87,7 @@ export const CHAPTERS: Chapter[] = [
     time: '23:47',
     kicker: 'Tu local ya cerró',
     title: 'Cerraste hace rato. Ana quiere una hora.',
-    body: 'Sin agente, su mensaje espera hasta mañana… y Ana agenda con otro. Con ZeroVisto le contestan al tiro.',
+    body: 'Sin agente, su mensaje espera hasta mañana… y Ana agenda con otro. Con ZeroVisto le responden enseguida.',
     vertical: 'Llega',
   },
   {
@@ -442,7 +442,7 @@ export const CASES: Caso[] = [
       { who: 'contact', text: 'Fonasa' },
       { who: 'agent', text: 'Perfecto. Tengo mañana a las 9:30 o a las 11:00 con el Dr. Rojas. ¿Cuál te acomoda? Dime tu nombre y te la dejo agendada.' },
       { who: 'contact', text: '9:30, soy Camila' },
-      { who: 'agent', text: 'Listo Camila, quedaste mañana a las 9:30 con el Dr. Rojas (urgencia por dolor). Le avisé al equipo para que te reciban al tiro. Si el dolor empeora esta noche, escríbenos.' },
+      { who: 'agent', text: 'Listo Camila, quedaste mañana a las 9:30 con el Dr. Rojas (urgencia por dolor). Le avisé al equipo para que te reciban apenas llegues. Si el dolor empeora esta noche, escríbenos.' },
     ],
     steps: [
       'Entendió qué necesitaba y midió la urgencia.',

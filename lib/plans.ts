@@ -61,13 +61,13 @@ export const PLAN_LABEL: Record<PlanName, string> = {
  * cobrarse aparte. Cifras de comparadores, no de páginas oficiales.
  */
 export const PLAN_MONTHLY_CLP: Record<PaidPlan, number> = {
-  BASICO: 45_000,
-  NEGOCIOS: 95_000,
-  ILIMITADO: 160_000,
+  BASICO: 49_000,
+  NEGOCIOS: 89_000,
+  ILIMITADO: 179_000,
 }
 
 /**
- * Pago único de implementación del PRIMER local, informativo (los montos
+ * Pago único de puesta en marcha del PRIMER local, informativo (los montos
  * reales los traen `STRIPE_PRICE_ID_SETUP_*`). Varía según qué se activa: no
  * es lo mismo dejar un solo canal sin cobros que un local con mesas,
  * pedidos, cobros y varios canales. Lo fija el administrador por negocio

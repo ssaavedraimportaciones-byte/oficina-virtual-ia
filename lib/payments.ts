@@ -197,7 +197,7 @@ export async function requestPayment(order: Order, businessName: string): Promis
     `Este local cobra ANTES de preparar. El pedido queda reservado ${settings.holdMinutes} minutos esperando el pago de ${formatPrice(order.total)}; si no se paga en ese plazo se anula solo.`,
     'Dale estas formas de pago, tal cual (no inventes otras ni cambies los datos):',
     ...options.map((o, i) => `${i + 1}) ${o}`),
-    'Explícale con buena onda que el pedido entra a cocina apenas se confirme el pago. No digas que el pago está confirmado: eso lo confirma el local o el link, y tú le avisas.',
+    'Explícale con amabilidad que el pedido entra a cocina apenas se confirme el pago. No digas que el pago está confirmado: eso lo confirma el local o el link, y tú le avisas.',
   ].join('\n')
 }
 
@@ -264,7 +264,7 @@ export async function expireUnpaidOrders(businessId: string): Promise<number> {
     const order = await setOrderStatus(id, 'cancelado')
     await tellCustomer(
       order,
-      'Anulamos tu pedido porque no alcanzó a llegar el pago en el plazo 🙏 Si todavía lo quieres, escríbenos y lo armamos de nuevo al tiro.',
+      'Anulamos tu pedido porque no alcanzó a llegar el pago en el plazo 🙏 Si todavía lo quieres, escríbenos y con gusto lo preparamos de nuevo.',
     )
   }
   return due.length

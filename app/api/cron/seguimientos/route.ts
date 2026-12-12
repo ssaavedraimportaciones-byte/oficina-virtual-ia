@@ -27,7 +27,13 @@ async function handle(request: NextRequest) {
     console.error('[cron] vencer pedidos:', error)
     return 0
   })
-  const result = await runFollowUps()
+  // Cada tarea va aislada: si una falla, las demás igual corren (sin esto, un
+  // error en el seguimiento dejaba sin sincronizar las tiendas y sin enviar
+  // las campañas en esa corrida).
+  const result = await runFollowUps().catch((error) => {
+    console.error('[cron] seguimiento:', error)
+    return { payments: 0, appointments: 0, interested: 0, skipped: 0, errors: 1 }
+  })
   // Stock y precios de tiendas enlazadas (Shopify, Bsale...), una vez por hora cada una.
   const synced = await syncDueConnections().catch((error) => {
     console.error('[cron] sincronizar tiendas:', error)

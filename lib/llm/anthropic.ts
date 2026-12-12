@@ -59,7 +59,9 @@ function toSystem(request: LlmRequest): Anthropic.TextBlockParam[] {
 }
 
 export function createAnthropicProvider(apiKey: string): LlmProvider {
-  const client = new Anthropic({ apiKey })
+  // timeout y un reintento: bajo carga, un pedido colgado no puede quedar
+  // ocupando la función hasta el tope de 60 s (el de OpenAI ya lo tiene).
+  const client = new Anthropic({ apiKey, timeout: 30_000, maxRetries: 1 })
   const model = env('ANTHROPIC_MODEL') || DEFAULT_MODEL
 
   return {

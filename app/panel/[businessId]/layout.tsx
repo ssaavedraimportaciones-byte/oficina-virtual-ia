@@ -117,6 +117,12 @@ export default async function BusinessLayout({
       icon: '🧩',
     },
     {
+      href: `${base}/campanas`,
+      label: 'Campañas',
+      hint: 'Un mensaje a varios clientes de una vez',
+      icon: '📣',
+    },
+    {
       href: `${base}/seguimiento`,
       label: 'Seguimiento',
       hint: 'Retomar interesados, pagos y recordatorios',

@@ -238,6 +238,7 @@ model Business {
   templates Json?
   catalogConnections CatalogConnection[]
   sellers            Seller[]
+  campaigns          Campaign[]
 
   @@map("businesses")
 }
@@ -862,4 +863,57 @@ model Seller {
 
   @@index([businessId])
   @@map("sellers")
+}
+
+/// Un envío masivo con plantilla de WhatsApp (ver lib/campanas.ts). Se manda
+/// de a poco desde el cron, no todo de golpe: así un error no quema la lista
+/// entera y Meta no corta el número por ráfaga.
+model Campaign {
+  id         String   @id @default(uuid())
+  businessId String
+  name       String
+  /// Plantilla aprobada por Meta: nombre, idioma y cuántas variables tiene.
+  template     String
+  templateLang String @default("es")
+  templateVars Int    @default(0)
+  /// A quién: etapa del tablero, canal de adquisición, días sin hablar.
+  filterStage  String @default("")
+  filterSource String @default("")
+  /// Solo contactos sin actividad hace al menos estos días (0 = sin filtro).
+  filterIdleDays Int  @default(0)
+  /// borrador | enviando | enviada | detenida
+  status     String   @default("borrador")
+  total      Int      @default(0)
+  sent       Int      @default(0)
+  failed     Int      @default(0)
+  lastError  String?
+  startedAt  DateTime?
+  finishedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  business  Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  targets   CampaignTarget[]
+
+  @@index([businessId, createdAt])
+  @@map("campaigns")
+}
+
+/// Cada destinatario de una campaña: se marca uno por uno, así nadie recibe
+/// el mismo mensaje dos veces aunque el envío se corte a la mitad.
+model CampaignTarget {
+  id             String    @id @default(uuid())
+  campaignId     String
+  conversationId String
+  contactName    String
+  contactHandle  String
+  /// pendiente | enviado | error | omitido
+  status         String    @default("pendiente")
+  error          String?
+  sentAt         DateTime?
+
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, conversationId])
+  @@index([campaignId, status])
+  @@map("campaign_targets")
 }

@@ -38,12 +38,16 @@ export async function graph<T>(path: string, token: string): Promise<T> {
   return data as T
 }
 
-async function graphPost<T>(path: string, token: string): Promise<T> {
+export async function graphPost<T>(path: string, token: string, body?: unknown): Promise<T> {
   let res: Response
   try {
     res = await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${path}`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     })
   } catch {
     throw new Error('No se pudo contactar a Meta. Revisa la conexión del servidor.')

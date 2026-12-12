@@ -66,6 +66,20 @@ export default function Plantillas({ businessId }: { businessId: string }) {
     void load()
   }, [load])
 
+  async function crear(use: Use) {
+    setBusy(true)
+    setError(null)
+    const r = await fetch(`/api/businesses/${businessId}/plantillas`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ use }),
+    })
+    const d = await r.json()
+    if (d.chosen) setChosen(d.chosen)
+    setError(r.ok ? `Plantilla «${d.created}» enviada a Meta. Suele aprobarse en minutos.` : (d.error ?? 'No se pudo crear.'))
+    setBusy(false)
+  }
+
   async function pick(use: Use, name: string) {
     const t = templates?.find((x) => x.name === name)
     const r = await fetch(`/api/businesses/${businessId}/plantillas`, {
@@ -157,8 +171,19 @@ export default function Plantillas({ businessId }: { businessId: string }) {
                       <p className="mt-1 rounded bg-gray-950 p-2 text-gray-200">{sample.body}</p>
                       <p className="mt-2 text-gray-500">
                         Los {sample.vars.length} datos entre llaves los llenamos nosotros, en este orden:{' '}
-                        {sample.vars.join(', ')}. Meta demora unos minutos en aprobarla; después vuelve acá y toca
-                        «Buscar mis plantillas».
+                        {sample.vars.join(', ')}.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => crear(use)}
+                        disabled={busy}
+                        className="mt-3 rounded-md bg-amber-500 px-4 py-2 text-xs font-medium text-gray-950 hover:bg-amber-400 disabled:opacity-50"
+                      >
+                        {busy ? 'Creando…' : 'Crearla por mí en Meta'}
+                      </button>
+                      <p className="mt-2 text-gray-500">
+                        La creamos en tu cuenta de Meta con este mismo texto. Meta la revisa (suele tardar minutos) y
+                        queda lista para usarse.
                       </p>
                     </div>
                   </details>

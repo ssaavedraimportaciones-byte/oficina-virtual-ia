@@ -37,9 +37,11 @@ async function pedido(businessId: string, total = 9990) {
   const products = await listProducts(businessId)
   const result = await createOrder({
     businessId,
+    conversationId: null,
     contactName: 'Ana',
     contactHandle: '56911112222',
     requested: [{ producto: products[0].name, cantidad: 1 }],
+    note: '',
   })
   if (!result.ok) throw new Error('no se pudo crear el pedido de prueba')
   return result.order

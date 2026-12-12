@@ -1,5 +1,5 @@
 import { prisma } from './db'
-import { graph, resolveWabaId } from './metaConnect'
+import { graph, graphPost, resolveWabaId } from './metaConnect'
 import { decryptCredentials } from './store'
 import { resolveCredentials, sendWhatsAppTemplate } from './whatsapp'
 import type { Business } from './types'
@@ -158,6 +158,65 @@ export async function fetchApprovedTemplates(
       ok: false,
       reason: `Meta no entregó tus plantillas (${error instanceof Error ? error.message : 'error desconocido'}).`,
     }
+  }
+}
+
+/**
+ * Crea en Meta la plantilla sugerida para un uso, con el texto y los ejemplos
+ * ya armados. Meta la revisa (suele tardar minutos) y queda aprobada o
+ * rechazada; el panel la encuentra después con «Buscar mis plantillas».
+ *
+ * Las plantillas son de la cuenta del negocio, no nuestras: esto solo le
+ * ahorra el formulario de Meta al dueño, que es quien aprieta el botón.
+ */
+export async function createSampleTemplate(
+  business: Business,
+  use: TemplateUse,
+): Promise<{ ok: true; name: string; id: string } | { ok: false; reason: string }> {
+  const { token, phoneNumberId } = resolveCredentials(decryptCredentials(business.credentials))
+  if (!token || !phoneNumberId) {
+    return { ok: false, reason: 'Primero conecta tu número de WhatsApp en «Dónde atiende».' }
+  }
+  const wabaId = await resolveWabaId(phoneNumberId, token).catch(() => null)
+  if (!wabaId) {
+    return { ok: false, reason: 'No pudimos leer tu cuenta de WhatsApp Business. Vuelve a conectar el número.' }
+  }
+
+  const sample = USE_SAMPLE[use]
+  // Ejemplos de relleno: Meta los exige para revisar la plantilla, y son lo
+  // que el revisor ve en lugar de las llaves.
+  const examples: Record<TemplateUse, string[]> = {
+    recordatorio: ['Ana', 'Corte de pelo', 'mañana a las 11:00'],
+    vendedor: ['Sofía', 'Ana Pérez', 'Pide hablar con alguien'],
+    reactivacion: ['Ana', business.config.businessName],
+  }
+
+  try {
+    const created = await graphPost<{ id?: string; status?: string }>(`${wabaId}/message_templates`, token, {
+      name: sample.name,
+      category: 'UTILITY',
+      language: 'es',
+      parameter_format: 'positional',
+      components: [
+        {
+          type: 'BODY',
+          text: sample.body,
+          example: { body_text: [examples[use].slice(0, countVars(sample.body))] },
+        },
+      ],
+    })
+    if (!created.id) return { ok: false, reason: 'Meta no devolvió la plantilla creada.' }
+    // Queda elegida de una vez: cuando Meta la apruebe, ya está en uso.
+    await saveTemplate(business.id, use, { name: sample.name, language: 'es', vars: countVars(sample.body) })
+    return { ok: true, name: sample.name, id: created.id }
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'error desconocido'
+    // El caso más común: ya existe una con ese nombre.
+    if (/already exists|duplicate/i.test(detail)) {
+      await saveTemplate(business.id, use, { name: sample.name, language: 'es', vars: countVars(sample.body) })
+      return { ok: false, reason: `Ya tenías una plantilla llamada «${sample.name}». La dejamos elegida para este uso.` }
+    }
+    return { ok: false, reason: `Meta no aceptó la plantilla: ${detail}` }
   }
 }
 

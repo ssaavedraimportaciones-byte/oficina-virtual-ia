@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { runFollowUps } from '@/lib/followUps'
 import { expireAllUnpaidOrders } from '@/lib/payments'
 import { syncDueConnections } from '@/lib/integrations/connections'
+import { runCampaigns } from '@/lib/campanas'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -32,7 +33,12 @@ async function handle(request: NextRequest) {
     console.error('[cron] sincronizar tiendas:', error)
     return 0
   })
-  return NextResponse.json({ ok: true, expired, synced, ...result })
+  // Campañas en curso: la siguiente tanda, de a poco.
+  const campaigns = await runCampaigns().catch((error) => {
+    console.error('[cron] campañas:', error)
+    return { sent: 0, failed: 0 }
+  })
+  return NextResponse.json({ ok: true, expired, synced, campaigns, ...result })
 }
 
 export const GET = handle

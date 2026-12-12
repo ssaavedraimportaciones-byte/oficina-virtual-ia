@@ -15,10 +15,10 @@
 
 ## Lo que necesita una acción tuya (no se puede hacer por código)
 
-1. **Plantillas de Meta.** Crear en Meta Business las tres plantillas que el panel
-   te muestra con el texto exacto (Panel → Seguimiento → Escribir después de 24
-   horas). Sin ellas: no hay recordatorio de horas agendadas con días de
-   anticipación, ni aviso por WhatsApp al vendedor (sí por correo).
+1. **Plantillas de Meta.** Ahora el panel las crea solas con un botón
+   («Crearla por mí en Meta»). Meta las revisa en minutos. Sin ellas: no hay
+   recordatorio de horas con días de anticipación, ni aviso por WhatsApp al
+   vendedor (sí por correo), ni campañas.
 2. **Encender el seguimiento en cada negocio.** Viene apagado a propósito: son
    mensajes que salen a clientes reales. Hay que acordarlo con cada dueño y
    activarlo en su panel, eligiendo la espera según el rubro.

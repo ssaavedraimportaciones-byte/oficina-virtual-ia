@@ -7,9 +7,10 @@ import {
   getOrCreateFeedToken,
   listConnections,
   saveConnection,
-  syncDueConnections,
+  syncConnection,
 } from '../integrations/connections'
 import { buildIcs, csvCell, icsLocal } from '../feeds'
+import { prisma } from '../db'
 import { createBusiness, listProducts } from '../store'
 
 const json = (body: unknown, init: ResponseInit = {}) =>
@@ -125,9 +126,10 @@ describe('tienda enlazada', () => {
     expect(JSON.stringify(conn)).not.toContain('shpat_secret')
 
     stock = 0
-    // Fuerza que esté "vencida" (más de una hora sin sincronizar).
-    const later = new Date(Date.now() + 2 * 60 * 60 * 1000)
-    expect(await syncDueConnections(later)).toBeGreaterThanOrEqual(1)
+    // Se sincroniza la conexión de ESTE negocio (syncDueConnections recorre
+    // las de todos, y en la batería de pruebas hay varias).
+    const row = await prisma.catalogConnection.findFirstOrThrow({ where: { businessId: business.id } })
+    await syncConnection(row.id)
     const [chaleco] = (await listProducts(business.id)).filter((p) => p.name === 'Chaleco')
     expect(chaleco.stock).toBe(0)
   })

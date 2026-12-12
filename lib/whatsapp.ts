@@ -65,6 +65,45 @@ export async function sendWhatsAppMessage(
  * agente prepara la respuesta (WhatsApp lo apaga solo a los 25 s o al responder).
  * Es solo un detalle de naturalidad: si falla, la conversación sigue igual.
  */
+/**
+ * Manda una plantilla aprobada por Meta. Es la única forma de escribirle a
+ * alguien que no escribió en las últimas 24 horas (ver lib/plantillas.ts).
+ * Los valores van en el orden de las variables del cuerpo: {{1}}, {{2}}…
+ */
+export async function sendWhatsAppTemplate(
+  to: string,
+  name: string,
+  language: string,
+  values: string[],
+  credentials?: ChannelCredentials,
+): Promise<void> {
+  const { token, phoneNumberId } = resolveCredentials(credentials)
+  if (!token || !phoneNumberId) {
+    throw new Error('Faltan credenciales de WhatsApp para este negocio')
+  }
+
+  const res = await fetch(`https://graph.facebook.com/${GRAPH_VERSION}/${phoneNumberId}/messages`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      messaging_product: 'whatsapp',
+      to,
+      type: 'template',
+      template: {
+        name,
+        language: { code: language },
+        ...(values.length > 0
+          ? { components: [{ type: 'body', parameters: values.map((text) => ({ type: 'text', text })) }] }
+          : {}),
+      },
+    }),
+  })
+
+  if (!res.ok) {
+    throw new Error(`WhatsApp API respondió ${res.status}: ${await res.text()}`)
+  }
+}
+
 export async function sendWhatsAppTyping(messageId: string, credentials?: ChannelCredentials): Promise<void> {
   try {
     const { token, phoneNumberId } = resolveCredentials(credentials)

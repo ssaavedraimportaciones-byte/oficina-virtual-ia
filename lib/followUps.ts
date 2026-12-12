@@ -1,5 +1,6 @@
 import { prisma } from './db'
 import { getProvider } from './llm'
+import { sendTemplateFor } from './plantillas'
 import { sendInstagramMessage } from './instagram'
 import { appendMessage, decryptCredentials, getBusiness } from './store'
 import { businessNow } from './timezone'
@@ -181,6 +182,18 @@ async function remindUnpaidOrders(business: Business, now: Date, result: FollowU
 
 // --- 2. Hora agendada ---
 
+/** "hoy a las 17:30" / "mañana a las 11:00" / "el viernes 19 a las 11:00". */
+export function whenLabel(startsAt: string, today: string): string {
+  const [date, time] = startsAt.slice(0, 16).split('T')
+  if (date === today) return `hoy a las ${time}`
+  const tomorrow = new Date(`${today}T12:00:00Z`)
+  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
+  if (date === tomorrow.toISOString().slice(0, 10)) return `mañana a las ${time}`
+  const d = new Date(`${date}T12:00:00Z`)
+  const dia = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][d.getUTCDay()]
+  return `el ${dia} ${d.getUTCDate()} a las ${time}`
+}
+
 export function appointmentReminderText(a: { serviceName: string; startsAt: string; professionalName: string | null }, today: string): string {
   const [date, time] = a.startsAt.slice(0, 16).split('T')
   const when = date === today ? `hoy a las ${time}` : `mañana a las ${time}`
@@ -201,10 +214,14 @@ async function remindAppointments(business: Business, now: Date, result: FollowU
     const conversation = a.conversationId
       ? await prisma.conversation.findUnique({ where: { id: a.conversationId } })
       : await prisma.conversation.findFirst({ where: { businessId: business.id, contactHandle: a.contactHandle } })
-    if (!conversation) continue
-    const last = await lastContactAt(conversation.id)
-    // Fuera de la ventana de 24 h Meta exige plantilla aprobada: se salta.
-    if (!last || now.getTime() - last.getTime() > WINDOW_MS) {
+    const last = conversation ? await lastContactAt(conversation.id) : null
+    const insideWindow = Boolean(last && now.getTime() - last.getTime() <= WINDOW_MS)
+    // Fuera de la ventana de 24 h, Meta solo deja escribir con una plantilla
+    // aprobada. La mayoría de las horas se agendan con días de anticipación,
+    // así que sin plantilla el recordatorio nunca saldría.
+    const handle = conversation?.contactHandle ?? a.contactHandle
+    const channel = conversation?.channel ?? 'whatsapp'
+    if (!insideWindow && channel !== 'whatsapp') {
       result.skipped++
       continue
     }
@@ -215,8 +232,20 @@ async function remindAppointments(business: Business, now: Date, result: FollowU
     if (claimed.count === 0) continue
     const text = appointmentReminderText(a, today)
     try {
-      await send(business, conversation.channel, conversation.contactHandle, text)
-      await appendMessage(conversation.id, { sender: 'agent', text })
+      if (insideWindow) {
+        await send(business, channel, handle, text)
+      } else {
+        const when = whenLabel(a.startsAt, today)
+        const out = await sendTemplateFor(business, 'recordatorio', handle, [a.contactName, a.serviceName, when])
+        if (!out.sent) {
+          // Se deja la marca puesta igual: no sirve reintentar cada 10 minutos
+          // lo que falta configurar una vez.
+          result.skipped++
+          console.warn('[seguimiento] recordatorio sin plantilla:', out.detail)
+          continue
+        }
+      }
+      if (conversation) await appendMessage(conversation.id, { sender: 'agent', text })
       result.appointments++
     } catch (error) {
       result.errors++

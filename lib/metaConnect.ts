@@ -12,7 +12,7 @@ export interface DiscoveredInstagramAccount {
   pageName: string
 }
 
-async function graph<T>(path: string, token: string): Promise<T> {
+export async function graph<T>(path: string, token: string): Promise<T> {
   const separator = path.includes('?') ? '&' : '?'
   const url = `https://graph.facebook.com/${GRAPH_VERSION}/${path}${separator}access_token=${encodeURIComponent(token)}`
 
@@ -224,10 +224,12 @@ interface WabaListResponse {
  * plataforma (el caso de una empresa cliente que le dio acceso). No es
  * bloqueante: si el token no alcanza para esto, se informa qué falta.
  */
-export async function subscribeWhatsAppWebhooks(
-  phoneNumberId: string,
-  token: string,
-): Promise<{ subscribed: true } | { subscribed: false; reason: string }> {
+/**
+ * La cuenta de WhatsApp Business (WABA) dueña de un número. La necesitan
+ * tanto la suscripción al webhook como las plantillas: Meta las guarda a
+ * nivel de WABA, no de número. Devuelve null si el token no alcanza.
+ */
+export async function resolveWabaId(phoneNumberId: string, token: string): Promise<string | null> {
   let wabaId: string | undefined
   try {
     const fields =
@@ -263,13 +265,19 @@ export async function subscribeWhatsAppWebhooks(
         }
       }
     } catch (error) {
-      return {
-        subscribed: false,
-        reason: `No se pudo leer la cuenta de WhatsApp Business del número (${error instanceof Error ? error.message : 'error desconocido'}).`,
-      }
+      console.error('[meta] no se pudo leer la cuenta de WhatsApp Business del número:', error)
+      return null
     }
   }
 
+  return wabaId ?? null
+}
+
+export async function subscribeWhatsAppWebhooks(
+  phoneNumberId: string,
+  token: string,
+): Promise<{ subscribed: true } | { subscribed: false; reason: string }> {
+  const wabaId = await resolveWabaId(phoneNumberId, token)
   if (!wabaId) {
     return {
       subscribed: false,

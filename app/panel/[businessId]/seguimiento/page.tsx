@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
+import Plantillas from './Plantillas'
 
 interface Settings {
   followUpsEnabled: boolean
@@ -133,6 +134,8 @@ export default function SeguimientoPage() {
           />
         </div>
       </div>
+
+      <Plantillas businessId={businessId} />
 
       <p className="mt-4 h-5 text-sm text-gray-400" aria-live="polite">
         {saving ? 'Guardando…' : msg}

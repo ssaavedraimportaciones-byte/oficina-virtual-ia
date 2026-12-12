@@ -232,6 +232,10 @@ model Business {
   /// Clave de los enlaces privados (agenda .ics para Google Calendar, pedidos
   /// .csv para Google Sheets). null = todavía no se generó. Se puede rotar.
   feedToken String? @unique
+  /// Plantillas de WhatsApp aprobadas por Meta, elegidas por el negocio para
+  /// escribirle a alguien pasadas las 24 h (ver lib/plantillas.ts).
+  /// { recordatorio?: {name, language, vars}, vendedor?: {...} }
+  templates Json?
   catalogConnections CatalogConnection[]
   sellers            Seller[]
 

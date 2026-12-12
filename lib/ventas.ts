@@ -2,6 +2,8 @@ import { prisma } from './db'
 import { emailOwners, type OwnerEmail } from './notifications'
 import { appUrl } from './auth'
 import { sendWhatsAppMessage } from './whatsapp'
+import { sendTemplateFor } from './plantillas'
+import { prisma as db } from './db'
 import { decryptCredentials } from './store'
 import type { Business } from './types'
 
@@ -287,8 +289,24 @@ export async function notifyAssignment(
     `Míralo acá: ${url}`
 
   if (seller.phone) {
+    // Si el vendedor le escribió al número del negocio hace poco, va un
+    // mensaje normal. Si no (lo habitual), Meta exige plantilla aprobada.
+    const recent = await db.conversation.findFirst({
+      where: {
+        businessId: business.id,
+        channel: 'whatsapp',
+        contactHandle: seller.phone,
+        updatedAt: { gt: new Date(Date.now() - 23 * 60 * 60 * 1000) },
+      },
+      select: { id: true },
+    })
     try {
-      await sendWhatsAppMessage(seller.phone, text, decryptCredentials(business.credentials))
+      if (recent) {
+        await sendWhatsAppMessage(seller.phone, text, decryptCredentials(business.credentials))
+      } else {
+        const out = await sendTemplateFor(business, 'vendedor', seller.phone, [seller.name, contactName, reason])
+        if (!out.sent) console.warn('[ventas] aviso al vendedor no salió por WhatsApp:', out.detail)
+      }
     } catch (error) {
       console.error('[ventas] no se pudo avisar al vendedor por WhatsApp:', error)
     }

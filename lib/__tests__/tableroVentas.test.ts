@@ -6,6 +6,7 @@ import * as whatsapp from '../whatsapp'
 import * as email from '../email'
 import { runAgentTool } from '../agentTools'
 import { addSeller, autoAssign, canAgentMove, getBoard, normalizeSource, setStage } from '../ventas'
+import { saveTemplate } from '../plantillas'
 import { createBusiness, getBusiness, listProducts, addProduct } from '../store'
 import { DEFAULT_WEEK_HOURS } from '../types'
 
@@ -149,21 +150,36 @@ describe('vendedores', () => {
     expect(pick?.name).toBe('Pedro')
   })
 
-  it('derivar a una persona asigna vendedor y le escribe', async () => {
+  it('derivar a una persona asigna vendedor y le avisa por plantilla', async () => {
     const { business, conv } = await setup()
     await addSeller(business.id, { name: 'Sofía', phone: '56911111111' })
-    const sent = vi.spyOn(whatsapp, 'sendWhatsAppMessage').mockResolvedValue()
+    const libre = vi.spyOn(whatsapp, 'sendWhatsAppMessage').mockResolvedValue()
+    const plantilla = vi.spyOn(whatsapp, 'sendWhatsAppTemplate').mockResolvedValue()
     vi.spyOn(email, 'sendEmail').mockResolvedValue(undefined as never)
     fakeLlm()
 
+    // Sin plantilla elegida: la conversación igual queda asignada y el correo
+    // sale, pero a WhatsApp no se le manda nada (Meta lo rechazaría).
     await runAgentTool(ctx(business, conv), 'derivar_a_humano', { motivo: 'Reclamo por un cobro.' })
-
     const row = await prisma.conversation.findUniqueOrThrow({ where: { id: conv.id }, include: { seller: true } })
     expect(row.agentPaused).toBe(true)
     expect(row.seller?.name).toBe('Sofía')
-    const aviso = sent.mock.calls.find((c) => c[0] === '56911111111')
-    expect(aviso?.[1]).toContain('Sofía')
-    expect(aviso?.[1]).toContain('Reclamo por un cobro.')
+    expect(libre.mock.calls.filter((c) => c[0] === '56911111111')).toHaveLength(0)
+    expect(plantilla).not.toHaveBeenCalled()
+
+    // Con plantilla elegida, el aviso sí sale por WhatsApp.
+    await saveTemplate(business.id, 'vendedor', { name: 'aviso_vendedor', language: 'es', vars: 3 })
+    const otra = await prisma.conversation.create({
+      data: { businessId: business.id, channel: 'whatsapp', contactName: 'Luis', contactHandle: '56988' + Math.floor(Math.random() * 1e6) },
+    })
+    await runAgentTool(ctx(business, otra), 'derivar_a_humano', { motivo: 'Pide hablar con alguien.' })
+    expect(plantilla).toHaveBeenCalledWith(
+      '56911111111',
+      'aviso_vendedor',
+      'es',
+      ['Sofía', 'Luis', 'Pide hablar con alguien.'],
+      expect.anything(),
+    )
   })
 
   it('sin vendedores cargados, derivar sigue funcionando', async () => {

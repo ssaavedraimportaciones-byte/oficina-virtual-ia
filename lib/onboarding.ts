@@ -143,7 +143,7 @@ export function getSetupSteps(businessId: string, f: SetupFacts): SetupStep[] {
       why: 'Desde ese momento responde a tus clientes reales, de día y de noche. Tú ves todas las conversaciones aquí y puedes tomar cualquiera cuando quieras.',
       tips: [
         'Cada canal trae su guía paso a paso.',
-        '¿Prefieres no hacerlo tú? Con la implementación lo dejamos conectado y verificado ante Meta.',
+        '¿Prefieres no hacerlo tú? Con la puesta en marcha lo dejamos conectado y verificado ante Meta.',
       ],
       href: `${base}/conexiones`,
       cta: 'Conectar mis canales',

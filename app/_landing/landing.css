@@ -4376,6 +4376,7 @@ html:not(.js-motion) .zv-fab {
   color: var(--zv-soft);
 }
 /* Índice del recorrido: no tiene nada que marcar en la pantalla de cierre */
+.zv-is-top .zv-rail,
 .zv-is-end .zv-rail {
   opacity: 0;
   visibility: hidden;

@@ -388,7 +388,8 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   const pinned = Number.isFinite(forced) && forced >= 1 && forced <= 3 ? forced : undefined
   let quality = pinned ?? dev.__zvQuality ?? 3
   const applyQuality = () => {
-    if (quality < 3) renderer.shadowMap.enabled = false
+    // Al volver a subir también se reencienden las sombras (antes solo se apagaban).
+    renderer.shadowMap.enabled = quality >= 3 && !lite && (dev as { __zvShadows?: boolean }).__zvShadows !== false
     if (smaa) smaa.enabled = quality >= 2
     if (bloom) bloom.enabled = quality >= 2 && !lite
   }
@@ -436,6 +437,14 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   let slow = 16
   let frames = 0
   let heavy = 0
+  // Recuperación: si después de bajar el equipo anda holgado un buen rato, se vuelve a
+  // subir. Sin esto, un solo tirón (una sección nueva entrando en pantalla, otra
+  // pestaña ocupando la GPU) dejaba la escena en baja calidad para siempre.
+  let smooth = 0
+  // Cada vez que una subida termina en otra bajada, el techo baja: así no oscila
+  // en un equipo que de verdad no da para el escalón de arriba.
+  let ceiling = 3
+  let lastWasUp = false
   let raf = 0
   let last = performance.now()
   let running = false
@@ -549,13 +558,33 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     }
     // Baja un escalón si el promedio pasa de ~33 ms por cuadro (bajo ~30 fps). Cada escalón
     // abarata el dibujo sin apagar el look de cine; ver `applyQuality`.
-    if (dev.__zvQuality === undefined && pinned === undefined && quality > 0 && ((frames > 90 && slow > 33) || heavy >= 4)) {
+    const governed = dev.__zvQuality === undefined && pinned === undefined
+    // Mínimo 1 (resolución normal): el escalón 0 dejaba la imagen borrosa y la
+    // escena perdía todo su valor. Se exige un mal rendimiento sostenido (~3 s),
+    // no un par de cuadros lentos.
+    if (governed && quality > 1 && ((frames > 180 && slow > 38) || heavy >= 6)) {
+      // Si recién había subido y vuelve a no dar, ese escalón queda vedado.
+      if (lastWasUp) ceiling = quality - 1
+      lastWasUp = false
       quality -= 1
       frames = 0
       heavy = 0
+      smooth = 0
       slow = 16
       applyQuality()
       resize()
+    } else if (governed && quality < ceiling) {
+      // ~6 s seguidos holgados (bajo 22 ms por cuadro): se sube un escalón.
+      smooth = slow < 22 && rawDt < 0.05 ? smooth + 1 : 0
+      if (smooth > 360) {
+        quality += 1
+        lastWasUp = true
+        smooth = 0
+        frames = 0
+        slow = 16
+        applyQuality()
+        resize()
+      }
     }
     if (contextLost) {
       raf = requestAnimationFrame(frame)

@@ -87,7 +87,7 @@ export async function createSetupPaymentLink(
     body: JSON.stringify({
       items: [
         {
-          title: 'ZeroVisto · Implementación',
+          title: 'ZeroVisto · Puesta en marcha',
           quantity: 1,
           unit_price: amount,
           currency_id: 'CLP',

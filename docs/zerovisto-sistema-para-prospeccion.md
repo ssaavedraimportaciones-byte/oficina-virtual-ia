@@ -107,14 +107,14 @@ Beneficios que se comunican:
 
 ## 5. Precios
 
-> **Cómo se presenta en la landing (dos pasos):** son dos pagos independientes. **Paso 1, cada mes**: la mensualidad depende de *cuántos negocios* atiende el cliente (Básico, Negocios, Ilimitado). **Paso 2, una sola vez**: la implementación depende de *qué tiene que hacer el agente* (Simple, Estándar, Avanzado), **no del plan**. Las tres implementaciones se pueden combinar con cualquiera de los tres planes. Para un local con plan Básico: Simple $150.000 + $45.000/mes; Estándar $190.000 + $45.000/mes; Avanzado $250.000 + $45.000/mes.
+> **Cómo se presenta en la landing (dos pasos):** son dos pagos independientes. **Paso 1, cada mes**: la mensualidad depende de *cuántos negocios* atiende el cliente (Básico, Negocios, Ilimitado). **Paso 2, puesta en marcha (una sola vez)**: la puesta en marcha depende de *qué tiene que hacer el agente* (Simple, Estándar, Avanzado), **no del plan**. Las tres puestas en marcha se pueden combinar con cualquiera de los tres planes. Para un local con plan Básico: Simple $150.000 + $49.000/mes; Estándar $190.000 + $49.000/mes; Avanzado $250.000 + $49.000/mes.
 
 ### 5.1 Mensualidad (IVA incluido, sin permanencia)
 | Plan | Precio mensual | Negocios incluidos | Respuestas del agente al mes | Para quién |
 |---|---|---|---|---|
-| **Básico** (recomendado) | **$45.000** | 1 | 1.500 | Un local que quiere dejar de perder clientes en visto |
-| **Negocios** | **$95.000** | hasta 3 | 4.000 | Quien maneja más de un local o marca |
-| **Ilimitado** | **$160.000** | sin límite | 10.000 | Agencias y cadenas con muchos negocios |
+| **Básico** (recomendado) | **$49.000** | 1 | 1.500 | Un local que quiere dejar de perder clientes en visto |
+| **Negocios** | **$89.000** | hasta 3 | 4.000 | Quien maneja más de un local o marca |
+| **Ilimitado** | **$179.000** | sin límite | 10.000 | Agencias y cadenas con muchos negocios |
 
 Todos los planes incluyen atención 24/7, agenda, reservas de mesa, pedidos, notas de voz, y WhatsApp e Instagram en un solo panel.
 
@@ -132,7 +132,7 @@ Todos los planes incluyen atención 24/7, agenda, reservas de mesa, pedidos, not
 
 ### 5.3 Argumento de retorno
 - Si cada hora agendada o pedido le deja $20.000 al negocio, **el plan Básico se paga con 3 clientes que antes se perdían**.
-- Ejemplo completo: un food truck en plan Básico paga $190.000 una vez al empezar y después $45.000 al mes. Nada más.
+- Ejemplo completo: un food truck en plan Básico paga $190.000 una vez al empezar y después $49.000 al mes. Nada más.
 - Referencia de mercado: herramientas de WhatsApp como Whaticket, Callbell, Kommo o Landbot cuestan unos USD 15 a 80 al mes sin contar el WhatsApp y, en varios casos, la IA se cobra aparte. Proveedores de agentes con IA a medida en Chile citan implementaciones desde unos $800.000 y mensualidades desde $300.000. Son cifras de comparadores y de proveedores; verifícalas en cada página antes de citarlas.
 
 ## 6. Cliente ideal (ICP)
@@ -226,7 +226,7 @@ Ganchos por rubro:
 ### 9.4 Objeciones frecuentes y respuesta
 | Objeción | Respuesta |
 |---|---|
-| "Es caro" | $45.000 al mes. Si cada hora agendada o pedido deja $20.000 (supuesto: cámbialo por el ticket real del negocio), se paga con 3 clientes al mes que antes se perdían. |
+| "Es caro" | $49.000 al mes. Si cada hora agendada o pedido deja $20.000 (supuesto: cámbialo por el ticket real del negocio), se paga con 3 clientes al mes que antes se perdían. |
 | "Va a responder cualquier cosa / va a inventar" | Solo responde con lo que el negocio carga. Si no sabe, lo dice o pasa el caso a una persona. Se prueba en el simulador antes de conectarlo. |
 | "A mis clientes les gusta hablar con una persona" | Cuando alguien reclama o pide una persona, el agente se pausa y el equipo responde desde el panel con todo el contexto. |
 | "No tengo tiempo para configurarlo" | La implementación la hacemos nosotros: conectamos el WhatsApp, cargamos la carta (basta una foto) y lo probamos juntos. |

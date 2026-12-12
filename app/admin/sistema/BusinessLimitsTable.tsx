@@ -89,7 +89,7 @@ function Row({ row }: { row: BusinessRow }) {
           value={tier}
           onChange={(e) => setTier(e.target.value as SetupTier)}
           className="input w-32"
-          aria-label={`Nivel de implementación de ${row.name}`}
+          aria-label={`Nivel de puesta en marcha de ${row.name}`}
           title={SETUP_TIER_DESC[tier]}
         >
           {SETUP_TIER_ORDER.map((t) => (
@@ -135,7 +135,7 @@ export default function BusinessLimitsTable({ rows }: { rows: BusinessRow[] }) {
             <th className="px-4 py-3 font-medium">Respuestas del mes</th>
             <th className="px-4 py-3 font-medium">Límite manual</th>
             <th className="px-4 py-3 font-medium">RUT</th>
-            <th className="px-4 py-3 font-medium">Implementación</th>
+            <th className="px-4 py-3 font-medium">Puesta en marcha</th>
             <th className="px-4 py-3 font-medium">Notas internas</th>
             <th className="px-4 py-3" />
           </tr>

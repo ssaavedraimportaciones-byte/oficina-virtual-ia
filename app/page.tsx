@@ -217,7 +217,7 @@ function Limites() {
         <SectionHead
           id="zv-limites-title"
           label="Con los pies en la tierra"
-          title="Tranquilo: no inventa ni se manda solo."
+          title="Seguro: no inventa ni actúa por su cuenta."
           intro="Si no sabe algo, lo dice. Si el cliente reclama, te lo pasa."
         />
         <ol className="zv-list" data-reveal>
@@ -329,7 +329,7 @@ function Empieza() {
   return (
     <section id="empieza" className="zv-sec zv-empieza" data-section="empieza" aria-labelledby="zv-empieza-title">
       <div className="zv-col zv-col--wide">
-        <SectionHead id="zv-empieza-title" label="Cómo empieza" title="Listo para esta noche, en cuatro pasos." />
+        <SectionHead id="zv-empieza-title" label="Cómo empieza" title="Atendiendo en tu número, en cuatro pasos." />
         <ol className="zv-steps" data-reveal>
           {STEPS.map((s, i) => (
             <li key={s.title} className="zv-step" data-reveal-item data-tilt>

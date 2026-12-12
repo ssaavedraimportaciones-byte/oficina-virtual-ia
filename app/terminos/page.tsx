@@ -92,7 +92,7 @@ export default function TerminosPage() {
 
       <h2>7. Planes y facturación</h2>
       <p>
-        El servicio se contrata con un pago único de implementación y una suscripción mensual. Los
+        El servicio se contrata con un pago único de puesta en marcha y una suscripción mensual. Los
         planes se diferencian por cuántos negocios propios puedes tener y por cuántas
         respuestas del agente incluye cada mes: <strong>Básico</strong> (1 negocio, 1.500
         respuestas), <strong>Negocios</strong> (hasta 3 negocios, 4.000 respuestas) e{' '}
@@ -102,10 +102,10 @@ export default function TerminosPage() {
         persona va a contestar; las conversaciones y el panel siguen funcionando.
       </p>
       <p>
-        Además de la suscripción mensual se cobra un <strong>pago único de implementación por cada
+        Además de la suscripción mensual se cobra un <strong>pago único de puesta en marcha por cada
         negocio</strong> que conectas, no uno por cliente: dejar operativo un segundo número
         (verificarlo ante Meta, cargar su catálogo o agenda y probarlo) es un trabajo distinto del
-        primero. Si contratas con dos negocios, se cobran dos implementaciones.
+        primero. Si contratas con dos negocios, se cobran dos puestas en marcha.
       </p>
       <p>
         Todos los precios informados en el sitio y en el panel están expresados en pesos chilenos

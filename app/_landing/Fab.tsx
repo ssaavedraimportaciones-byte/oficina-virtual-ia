@@ -15,6 +15,8 @@ export default function Fab() {
   useEffect(() => {
     const onScroll = () => {
       setShow(window.scrollY > window.innerHeight * 0.9)
+      // En la portada el índice del recorrido se montaba sobre el recuadro de la derecha.
+      document.documentElement.classList.toggle('zv-is-top', window.scrollY < window.innerHeight * 0.6)
       // En la pantalla de cierre, el índice del recorrido ya no corresponde: se esconde.
       const end = document.getElementById('preguntas')
       if (end) {
@@ -29,6 +31,7 @@ export default function Fab() {
     return () => {
       window.removeEventListener('scroll', onScroll)
       document.documentElement.classList.remove('zv-is-end')
+      document.documentElement.classList.remove('zv-is-top')
     }
   }, [])
 

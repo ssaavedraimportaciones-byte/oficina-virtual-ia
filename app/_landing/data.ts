@@ -1,4 +1,4 @@
-import { SETUP_FEE_BY_TIER } from '@/lib/plans'
+import { PLAN_MONTHLY_CLP, SETUP_FEE_BY_TIER } from '@/lib/plans'
 export type Who = 'contact' | 'agent' | 'human'
 
 export interface Message {
@@ -113,7 +113,7 @@ export const CHAPTERS: Chapter[] = [
     time: '00:06',
     kicker: 'Una venta a medianoche',
     title: 'A medianoche, Ana te compra dos esmaltes.',
-    body: 'El agente le da el precio, anota el pedido y descuenta el stock. Plata que antes se iba con la competencia.',
+    body: 'El agente le da el precio, anota el pedido y descuenta el stock. Ventas que antes se iban con la competencia.',
     vertical: 'Vende',
     shot: {
       src: '/landing/pedidos-recorte.webp',
@@ -312,8 +312,9 @@ export const streetX = (i: number) => 15.6 + i * 7
 /** Solo cifras comprobables: ver app/_landing/resultados.ts. */
 export const FACTS = [
   { value: '24/7', label: 'noches, fines de semana y feriados' },
-  { value: '3,5 s', label: 'en responder (mediana medida)' },
-  { value: '$45.000', label: `al mes + implementación desde $${SETUP_FEE_BY_TIER.SIMPLE.toLocaleString('es-CL')}` },
+  { value: '3,5 s', label: 'tiempo de respuesta típico, medido' },
+  // Sale de lib/plans.ts: el precio del inicio y el de la sección Precios no pueden quedar distintos.
+  { value: `$${PLAN_MONTHLY_CLP.BASICO.toLocaleString('es-CL')}`, label: `al mes + puesta en marcha desde $${SETUP_FEE_BY_TIER.SIMPLE.toLocaleString('es-CL')}` },
 ]
 
 /**
@@ -407,7 +408,7 @@ export const CASES: Caso[] = [
       { who: 'contact', text: 'Hola! siguen abiertos? dónde están hoy?' },
       { who: 'agent', text: '¡Hola! Sí, hasta las 23:00 🔥 Hoy estamos en Plaza Ñuñoa, por Jorge Washington. ¿Te paso la carta?' },
       { who: 'contact', text: 'dale' },
-      { who: 'agent', text: 'Va 👇\n• Completo italiano — $3.500\n• Churrasco palta — $5.900\n• Papas fritas (M) — $2.500\n• Bebida en lata — $1.500\n¿Qué te sirvo?' },
+      { who: 'agent', text: 'Aquí va 👇\n• Completo italiano — $3.500\n• Churrasco palta — $5.900\n• Papas fritas (M) — $2.500\n• Bebida en lata — $1.500\n¿Qué te sirvo?' },
       { who: 'contact', text: 'un italiano y papas medianas pa llevar' },
       { who: 'agent', text: 'Anotado 🌭🍟\n1× Completo italiano — $3.500\n1× Papas (M) — $2.500\nTotal $6.000. ¿A qué nombre y para qué hora lo dejo listo?' },
       { who: 'contact', text: 'Nico, lo paso a buscar en 20 min' },
@@ -507,7 +508,7 @@ export const STEPS = [
     title: 'Cárgale tu información',
     text: 'Precios, horarios, servicios y productos. Sube tu carta en foto, PDF o Excel. El agente solo afirma lo que cargaste.',
   },
-  { title: 'Conecta tus canales', text: 'Tu WhatsApp Business o tu Instagram. Antes lo pruebas en el simulador, escribiendo como si fueras el cliente.' },
+  { title: 'Conectamos tus canales', text: 'Dejamos tu WhatsApp e Instagram conectados y verificados. Antes lo pruebas en el simulador, escribiendo como si fueras el cliente.' },
   { title: 'Tú te dedicas a tu negocio', text: 'El agente atiende. Tú recibes las horas agendadas, los pedidos registrados y los casos que necesitan a una persona.' },
 ]
 
@@ -582,7 +583,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: '¿Sirve si tengo más de un local o más de un negocio?',
-    a: 'Sí. Cada negocio tiene su agente, su catálogo y sus conversaciones por separado, y tú los manejas todos desde la misma cuenta. La implementación se paga una vez por cada local que conectes.',
+    a: 'Sí. Cada negocio tiene su agente, su catálogo y sus conversaciones por separado, y tú los manejas todos desde la misma cuenta. La puesta en marcha se paga una vez por cada local que conectes.',
   },
   {
     q: '¿Qué pasa si quiero dejarlo?',
@@ -590,7 +591,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: '¿Emiten factura?',
-    a: 'Sí. Somos una empresa chilena con inicio de actividades en el SII y emitimos factura electrónica por la implementación y por la mensualidad.',
+    a: 'Sí. Somos una empresa chilena con inicio de actividades en el SII y emitimos factura electrónica por la puesta en marcha y por la mensualidad.',
   },
 ]
 

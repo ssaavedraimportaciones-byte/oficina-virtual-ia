@@ -17,6 +17,8 @@ const schema = z.object({
   transferInfo: z.string().max(1000).optional(),
   holdMinutes: z.number().int().min(5).max(240).optional(),
   mercadoPagoToken: z.string().min(10).max(300).nullable().optional(),
+  khipuApiKey: z.string().min(10).max(300).nullable().optional(),
+  khipuSecret: z.string().min(10).max(300).nullable().optional(),
   kitchenEnabled: z.boolean().optional(),
   autoConfirmReceipts: z.boolean().optional(),
   stockAlertsEnabled: z.boolean().optional(),

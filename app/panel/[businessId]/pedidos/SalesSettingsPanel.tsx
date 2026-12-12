@@ -75,6 +75,8 @@ export default function SalesSettingsPanel({
 }) {
   const [s, setS] = useState(initial)
   const [mpToken, setMpToken] = useState('')
+  const [khipuKey, setKhipuKey] = useState('')
+  const [khipuSecret, setKhipuSecret] = useState('')
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
 
@@ -136,6 +138,82 @@ export default function SalesSettingsPanel({
             />
             minutos
           </label>
+          <div className="rounded-md border border-gray-800 p-3">
+            <p className="text-sm font-medium text-gray-200">
+              🏦 Khipu {s.khipuConnected && <span className="ml-1 text-xs text-emerald-400">✓ conectado</span>}
+            </p>
+            <p className="mt-1 text-xs text-gray-500">
+              Lo más cómodo para ti: el cliente transfiere desde su propio banco por un link y el pago se confirma solo. Nadie
+              revisa comprobantes. La plata llega a tu cuenta, como cualquier transferencia; Khipu cobra su comisión aparte.
+            </p>
+            {s.khipuConnected ? (
+              <button type="button" onClick={() => save({ khipuApiKey: null })} className="mt-2 text-xs text-gray-400 hover:text-danger">
+                Desconectar Khipu
+              </button>
+            ) : (
+              <>
+                <details className="mt-3 rounded-md border border-gray-800 bg-gray-900/40 p-3 text-xs text-gray-400">
+                  <summary className="cursor-pointer select-none font-medium text-gray-200">
+                    ¿Dónde consigo la clave? (abrir pasos)
+                  </summary>
+                  <ol className="mt-2 flex list-decimal flex-col gap-1.5 pl-4">
+                    <li>
+                      Crea tu cuenta en{' '}
+                      <a href="https://khipu.com/user/register" target="_blank" rel="noreferrer" className="text-amber-400 hover:underline">
+                        khipu.com ↗
+                      </a>{' '}
+                      y asocia la cuenta bancaria de tu negocio (Khipu te pide una transferencia chica para comprobar que es tuya;
+                      te la devuelven al día hábil siguiente).
+                    </li>
+                    <li>En tu cuenta, entra a «Cuentas de cobro» → «Opciones de la cuenta» → «Para integrar Khipu a tu sitio web».</li>
+                    <li>
+                      En «API Keys» toca «Nueva API Key» y copia el valor: se muestra una sola vez. Pégalo abajo en{' '}
+                      <strong className="text-gray-300">Clave de API</strong>.
+                    </li>
+                    <li>
+                      En esa misma sección está el <strong className="text-gray-300">secreto del comercio</strong>: cópialo y pégalo
+                      abajo. Sirve para comprobar que los avisos de pago vienen de verdad de Khipu.
+                    </li>
+                    <li>
+                      Si la cuenta está a nombre de una persona y no de una empresa, Khipu limita cada cobro a $50.000. Para subirlo,
+                      escríbeles a soporte@khipu.com.
+                    </li>
+                  </ol>
+                </details>
+                <div className="mt-2 flex flex-col gap-2">
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    value={khipuKey}
+                    onChange={(e) => setKhipuKey(e.target.value)}
+                    placeholder="Clave de API"
+                    className="input"
+                  />
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    value={khipuSecret}
+                    onChange={(e) => setKhipuSecret(e.target.value)}
+                    placeholder="Secreto del comercio"
+                    className="input"
+                  />
+                  <button
+                    type="button"
+                    disabled={saving || khipuKey.trim().length < 10 || khipuSecret.trim().length < 10}
+                    onClick={async () => {
+                      if (await save({ khipuApiKey: khipuKey.trim(), khipuSecret: khipuSecret.trim() })) {
+                        setKhipuKey('')
+                        setKhipuSecret('')
+                      }
+                    }}
+                    className="self-start rounded-md border border-gray-700 px-4 py-2 text-sm text-gray-200 hover:border-amber-500 disabled:opacity-50"
+                  >
+                    Conectar
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
           <div className="rounded-md border border-gray-800 p-3">
             <p className="text-sm font-medium text-gray-200">
               💳 Mercado Pago {s.mercadoPagoConnected && <span className="ml-1 text-xs text-emerald-400">✓ conectado</span>}

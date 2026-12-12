@@ -115,7 +115,7 @@ export type OrderStatus = 'pendiente' | 'entregado' | 'cancelado'
 
 /** Cobro antes de preparar: no_aplica = el negocio no lo pide. */
 export type PaymentStatus = 'no_aplica' | 'esperando' | 'revisar' | 'pagado' | 'vencido'
-export type PaymentMethod = 'transferencia' | 'mercadopago'
+export type PaymentMethod = 'transferencia' | 'mercadopago' | 'khipu'
 
 export interface Order {
   id: string
@@ -149,6 +149,8 @@ export interface SalesSettings {
   holdMinutes: number
   /** El token nunca sale del servidor: solo si está conectado. */
   mercadoPagoConnected: boolean
+  /** Khipu conectado: el cliente transfiere por link y se confirma solo. */
+  khipuConnected: boolean
   kitchenEnabled: boolean
   /** Confirmar solo cuando el comprobante calza en todo. */
   autoConfirmReceipts: boolean

@@ -3,6 +3,7 @@ import { formatPrice } from './catalog'
 import { prisma } from './db'
 import { round3, UNIT_LABEL, type Unit } from './inventory'
 import { sendInstagramMessage } from './instagram'
+import { checkKhipuKey, createKhipuPayment } from './khipu'
 import { checkMercadoPagoToken, createPaymentLink } from './mercadopago'
 import { notifyPaymentToReview, notifyStockAlert } from './notifications'
 import { decryptOptional, encryptOptional } from './secrets'
@@ -29,7 +30,7 @@ import { sendWhatsAppMessage } from './whatsapp'
  * local o la API de Mercado Pago.
  */
 
-const DEFAULTS: Omit<SalesSettings, 'mercadoPagoConnected'> = {
+const DEFAULTS: Omit<SalesSettings, 'mercadoPagoConnected' | 'khipuConnected'> = {
   paymentsEnabled: false,
   transferInfo: '',
   holdMinutes: 20,
@@ -45,12 +46,13 @@ const DEFAULTS: Omit<SalesSettings, 'mercadoPagoConnected'> = {
 
 export async function getSalesSettings(businessId: string): Promise<SalesSettings> {
   const row = await prisma.salesSettings.findUnique({ where: { businessId } })
-  if (!row) return { ...DEFAULTS, mercadoPagoConnected: false }
+  if (!row) return { ...DEFAULTS, mercadoPagoConnected: false, khipuConnected: false }
   return {
     paymentsEnabled: row.paymentsEnabled,
     transferInfo: row.transferInfo,
     holdMinutes: row.holdMinutes,
-    mercadoPagoConnected: Boolean(row.mercadoPagoToken),
+      mercadoPagoConnected: Boolean(row.mercadoPagoToken),
+    khipuConnected: Boolean(row.khipuApiKey),
     kitchenEnabled: row.kitchenEnabled,
     autoConfirmReceipts: row.autoConfirmReceipts,
     stockAlertsEnabled: row.stockAlertsEnabled,
@@ -67,17 +69,46 @@ async function getMercadoPagoToken(businessId: string): Promise<string | null> {
   return decryptOptional(row?.mercadoPagoToken ?? null)
 }
 
-export type SalesSettingsInput = Partial<Omit<SalesSettings, 'mercadoPagoConnected'>> & {
+export async function getKhipuKeys(businessId: string): Promise<{ apiKey: string; secret: string } | null> {
+  const row = await prisma.salesSettings.findUnique({
+    where: { businessId },
+    select: { khipuApiKey: true, khipuSecret: true },
+  })
+  const apiKey = decryptOptional(row?.khipuApiKey ?? null)
+  const secret = decryptOptional(row?.khipuSecret ?? null)
+  return apiKey ? { apiKey, secret: secret ?? '' } : null
+}
+
+export type SalesSettingsInput = Partial<Omit<SalesSettings, 'mercadoPagoConnected' | 'khipuConnected'>> & {
   /** string = conectar (se valida contra Mercado Pago), null = desconectar, undefined = no tocar. */
   mercadoPagoToken?: string | null
+  /** Clave de API de Khipu: string = conectar (se valida), null = desconectar. */
+  khipuApiKey?: string | null
+  /** Secreto del comercio en Khipu, para verificar la firma de sus avisos. */
+  khipuSecret?: string | null
 }
 
 export async function saveSalesSettings(
   businessId: string,
   input: SalesSettingsInput,
 ): Promise<{ ok: true; settings: SalesSettings } | { ok: false; error: string }> {
-  const { mercadoPagoToken, ...rest } = input
+  const { mercadoPagoToken, khipuApiKey, khipuSecret, ...rest } = input
   const data: Record<string, unknown> = { ...rest }
+  if (khipuApiKey !== undefined) {
+    if (khipuApiKey === null) {
+      data.khipuApiKey = null
+      data.khipuSecret = null
+    } else {
+      const key = khipuApiKey.trim()
+      if (!(await checkKhipuKey(key))) {
+        return { ok: false, error: 'Khipu no reconoció esa clave de API. Revisa que la hayas copiado completa desde tu cuenta de cobro.' }
+      }
+      data.khipuApiKey = encryptOptional(key)
+    }
+  }
+  if (khipuSecret !== undefined) {
+    data.khipuSecret = khipuSecret === null ? null : encryptOptional(khipuSecret.trim())
+  }
   if (mercadoPagoToken !== undefined) {
     if (mercadoPagoToken === null) {
       data.mercadoPagoToken = null
@@ -93,8 +124,9 @@ export async function saveSalesSettings(
     const current = await getSalesSettings(businessId)
     const transfer = (data.transferInfo as string | undefined) ?? current.transferInfo
     const mp = mercadoPagoToken !== undefined ? mercadoPagoToken !== null : current.mercadoPagoConnected
-    if (!transfer.trim() && !mp) {
-      return { ok: false, error: 'Para pedir el pago antes de preparar, carga tus datos de transferencia o conecta Mercado Pago.' }
+    const kh = khipuApiKey !== undefined ? khipuApiKey !== null : current.khipuConnected
+    if (!transfer.trim() && !mp && !kh) {
+      return { ok: false, error: 'Para pedir el pago antes de preparar, carga tus datos de transferencia o conecta Khipu o Mercado Pago.' }
     }
   }
   await prisma.salesSettings.upsert({
@@ -115,6 +147,23 @@ export async function requestPayment(order: Order, businessName: string): Promis
 
   const deadline = new Date(Date.now() + settings.holdMinutes * 60_000)
   let link: string | null = null
+  let khipuLink: string | null = null
+  const khipu = settings.khipuConnected ? await getKhipuKeys(order.businessId) : null
+  if (khipu) {
+    try {
+      const payment = await createKhipuPayment(khipu.apiKey, {
+        orderId: order.id,
+        amount: order.total,
+        subject: `${businessName} · pedido de ${order.contactName}`,
+        expiresAt: deadline,
+        notifyUrl: `${appUrl()}/api/webhooks/khipu`,
+      })
+      khipuLink = payment.simplifiedUrl ?? payment.paymentUrl
+    } catch (error) {
+      // Sin link de Khipu quedan la transferencia a mano y Mercado Pago.
+      console.error('[pagos] no se pudo crear el cobro de Khipu:', error)
+    }
+  }
   const token = settings.mercadoPagoConnected ? await getMercadoPagoToken(order.businessId) : null
   if (token) {
     try {
@@ -133,10 +182,13 @@ export async function requestPayment(order: Order, businessName: string): Promis
 
   await prisma.order.update({
     where: { id: order.id },
-    data: { paymentStatus: 'esperando', paymentDeadline: deadline, paymentLink: link },
+    data: { paymentStatus: 'esperando', paymentDeadline: deadline, paymentLink: khipuLink ?? link },
   })
 
   const options: string[] = []
+  // Khipu primero: es transferencia (sin comisión de tarjeta) y se confirma sola,
+  // así que al local no le queda nada que revisar.
+  if (khipuLink) options.push(`Transferir desde tu banco en este link (se confirma solo, sin mandar comprobante): ${khipuLink}`)
   if (settings.transferInfo.trim()) options.push(`Transferencia a:\n${settings.transferInfo.trim()}\n(que te avise o mande el comprobante cuando transfiera)`)
   if (link) options.push(`Pagar con tarjeta o Mercado Pago en este link (se confirma solo): ${link}`)
   if (options.length === 0) return null

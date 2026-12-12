@@ -662,6 +662,11 @@ model SalesSettings {
   /// Access token de Mercado Pago del negocio, cifrado (lib/secrets.ts).
   /// null = solo transferencia.
   mercadoPagoToken    String?
+  /// Clave de API de Khipu del negocio, cifrada (lib/secrets.ts). Con esto el
+  /// cliente transfiere por un link y el pago se confirma solo.
+  khipuApiKey         String?
+  /// Secreto del comercio en Khipu, cifrado: firma los avisos del webhook.
+  khipuSecret         String?
   /// Pantalla de cocina con impresión de tickets.
   kitchenEnabled      Boolean  @default(false)
   /// Confirmar el pago solo cuando el comprobante calza en todo (riesgoso:

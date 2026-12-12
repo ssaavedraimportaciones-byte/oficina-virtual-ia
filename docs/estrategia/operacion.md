@@ -11,6 +11,7 @@
 | Sincronizar tienda (stock y precios) | Mismo cron, 1 vez por hora por tienda | Se activa al conectar la tienda |
 | Agenda en Google Calendar / planilla | Enlace privado | Se copia desde Panel → Integraciones |
 | Tablero de ventas | El agente mueve las tarjetas solo | Andando |
+| Cobro con Khipu (transferencia que se confirma sola) | Webhook firmado | Se activa en Catálogo y pedidos → Cobros |
 
 ## Lo que necesita una acción tuya (no se puede hacer por código)
 
@@ -30,8 +31,7 @@
 
 ## Lo que sigue, por impacto
 
-1. Khipu o Flow: la transferencia se confirma sola, sin revisar comprobantes.
-2. Campañas con plantillas y segmentos (se cobra aparte: Meta cobra por mensaje).
+1. Campañas con plantillas y segmentos (se cobra aparte: Meta cobra por mensaje).
 3. Mismo número (coexistencia con la app de WhatsApp Business).
 4. Shipit o Envíame: despacho con seguimiento para el cliente final.
 5. AgendaPro y Medilink.

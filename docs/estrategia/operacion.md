@@ -22,10 +22,13 @@
 2. **Encender el seguimiento en cada negocio.** Viene apagado a propósito: son
    mensajes que salen a clientes reales. Hay que acordarlo con cada dueño y
    activarlo en su panel, eligiendo la espera según el rubro.
-3. **Cobro de ZeroVisto.** Cargar el Access Token de producción de Mercado Pago
-   empresa en Vercel (`MP_PLATFORM_ACCESS_TOKEN`) y elegir proveedor de factura
-   electrónica (OpenFactura, LibreDTE, Bsale o SimpleAPI): todos piden el
-   certificado digital de la empresa.
+3. **Cobro de ZeroVisto (ya programado).** Falta solo cargar el Access Token
+   de producción de Mercado Pago empresa en Vercel como `MP_PLATFORM_ACCESS_TOKEN`.
+   Con eso, al contratar un plan el cliente autoriza la suscripción mensual y
+   paga la implementación por link, y el plan se activa solo. Sin el token,
+   sigue andando el cobro por Stripe. La factura al cliente la emites tú (ya
+   tienes cómo); automatizarla pide un proveedor de DTE con su certificado
+   digital, que es un paso de cuenta, no de código.
 4. **Primera conexión real de tienda.** Cuando un cliente conecte Shopify o
    Bsale, revisar juntos que nombres, precios y stock lleguen bien.
 

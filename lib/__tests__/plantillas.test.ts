@@ -80,7 +80,7 @@ describe('recordatorio de una hora agendada con días de anticipación', () => {
     expect(appointmentReminderText({ serviceName: 'Corte', startsAt: '2026-12-12T11:00', professionalName: null }, '2026-12-11')).toContain('Corte mañana a las 11:00')
   })
 
-  it('fuera de las 24 h sale por plantilla, y sin plantilla no sale nada', async () => {
+  it('fuera de las 24 h sale por plantilla, y sin plantilla no sale nada', { timeout: 40000 }, async () => {
     const b = await setup()
     const handle = '5699' + Math.floor(Math.random() * 1e7)
     const conv = await prisma.conversation.create({

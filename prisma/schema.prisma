@@ -55,6 +55,9 @@ model User {
   plan                 Plan    @default(FREE)
   stripeCustomerId     String?
   stripeSubscriptionId String?
+  /// Id de la suscripción (preapproval) de Mercado Pago, cuando el cobro de
+  /// ZeroVisto se hace por Mercado Pago en vez de Stripe (ver lib/mpPlatform.ts).
+  mpPreapprovalId      String?
 
   /// Secreto TOTP cifrado (ver lib/secrets.ts). null = 2FA desactivado.
   totpSecret    String?
@@ -770,6 +773,8 @@ model Subscription {
 /// Un pago recibido (Stripe `invoice.paid`). Montos en CLP, enteros.
 model Payment {
   id              String   @id @default(uuid())
+  /// Referencia única del cobro en el proveedor (invoice de Stripe o pago de
+  /// Mercado Pago): evita registrar dos veces el mismo pago.
   stripeInvoiceId String   @unique
   userId          String?
   amountClp       Int

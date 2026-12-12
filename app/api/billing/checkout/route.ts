@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { appUrl } from '@/lib/auth'
 import { createUpgradeCheckout } from '@/lib/billing'
+import { createPlanSubscription, createSetupPaymentLink, mpPlatformConfigured } from '@/lib/mpPlatform'
 import { requireUser } from '@/lib/authz'
 import { prisma } from '@/lib/db'
 import { PAID_PLANS } from '@/lib/plans'
@@ -28,6 +29,25 @@ export async function POST(request: NextRequest) {
   const unbilledBusinessIds = unbilled.map((m) => m.business.id)
   const firstSetupPaid = owned.some((m) => m.business.setupFeePaidAt)
   const firstTier = unbilled[0]?.business.setupTier ?? 'ESTANDAR'
+
+  // Si ZeroVisto cobra por Mercado Pago (hay token de plataforma), ese es el
+  // camino: suscripción mensual del plan + link de la implementación del
+  // primer local sin pagar. Si no, sigue Stripe como siempre.
+  if (mpPlatformConfigured()) {
+    try {
+      const url = await createPlanSubscription(user.id, user.email, parsed.data.plan)
+      let setupUrl: string | null = null
+      if (unbilledBusinessIds[0]) {
+        setupUrl = await createSetupPaymentLink(user.id, unbilledBusinessIds[0], firstTier).catch(() => null)
+      }
+      return NextResponse.json({ url, setupUrl })
+    } catch (error) {
+      return NextResponse.json(
+        { error: error instanceof Error ? error.message : 'No se pudo iniciar el cobro por Mercado Pago.' },
+        { status: 503 },
+      )
+    }
+  }
 
   const result = await createUpgradeCheckout(
     { id: user.id, email: user.email, stripeCustomerId: row.stripeCustomerId },

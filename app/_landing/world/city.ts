@@ -267,10 +267,14 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
     const h = 9 + rand() * 18
     const w = 6 + rand() * 6
     const z = -34 - rand() * 22
-    // Algunas fachadas ciegas con mural (hash de la posición: no altera el resto de la ciudad)
-    const mural = h > 12 && w > 7 && hash01(x * 5.3) < 0.32
-    add({ x, w, h, z, d: 10, color: palette[Math.floor(rand() * palette.length)], lit: 0.22, roof: true, windows: mural ? false : undefined })
-    if (mural) muralWalls.push({ x, y: 3.6 + (h - 4.6) / 2, z: z + 5 + 0.04, w: w - 1.2, h: h - 4.6, rotY: 0, seed: hash01(x * 7.7) })
+    add({ x, w, h, z, d: 10, color: palette[Math.floor(rand() * palette.length)], lit: 0.22, roof: true })
+    // Mural en el costado ciego (los costados no tienen ventanas): el que mira hacia la
+    // portada (x ≈ 4), que es desde donde la cámara los ve de frente y no de canto.
+    // Hash de la posición: no altera el resto de la ciudad.
+    if (h > 11 && Math.abs(x - 4) > 12 && hash01(x * 5.3) < 0.7) {
+      const side = x < 4 ? 1 : -1
+      muralWalls.push({ x: x + side * (w / 2 + 0.04), y: 3.6 + (h - 4.6) / 2, z, w: 10 - 1.4, h: h - 4.6, rotY: (side * Math.PI) / 2 })
+    }
   }
   // Torres lejanas: dan el horizonte de ciudad grande, a los costados para no tapar la cordillera
   for (let i = 0; i < 18; i += 1) {
@@ -298,7 +302,6 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
       w: tall.d - 0.9,
       h: exposed,
       rotY: (side * Math.PI) / 2,
-      seed: hash01(tall.x * 3.7),
     })
   }
   const murals = createMurals(scene, muralWalls)

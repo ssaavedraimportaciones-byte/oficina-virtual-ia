@@ -54,9 +54,24 @@ export async function initMotion(): Promise<() => void> {
     h: {} as Record<string, number>,
   }
   const absTop = (el: HTMLElement) => el.getBoundingClientRect().top + window.scrollY
+  // En celular el alto visible cambia cuando la barra del navegador aparece o se esconde.
+  // Si M.vh siguiera ese cambio, todo el guion de cámara se correría a mitad de scroll
+  // («se desregula»). Se usa el alto mayor visto para el ancho actual.
+  const touch = window.matchMedia('(pointer: coarse)').matches
+  let vhWidth = window.innerWidth
+  let vhMax = window.innerHeight
+  const stableVh = () => {
+    if (!touch) return window.innerHeight
+    if (Math.abs(window.innerWidth - vhWidth) > 2) {
+      vhWidth = window.innerWidth
+      vhMax = window.innerHeight
+    }
+    vhMax = Math.max(vhMax, window.innerHeight)
+    return vhMax
+  }
 
   const measure = () => {
-    M.vh = window.innerHeight
+    M.vh = stableVh()
     M.heroEnd = hero ? absTop(hero) + hero.offsetHeight - M.vh : 0
     const st = night?.scrollTrigger
     M.stageStart = st ? st.start : M.heroEnd

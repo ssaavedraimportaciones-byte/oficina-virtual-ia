@@ -267,7 +267,12 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
     const h = 9 + rand() * 18
     const w = 6 + rand() * 6
     const z = -34 - rand() * 22
-    add({ x, w, h, z, d: 10, color: palette[Math.floor(rand() * palette.length)], lit: 0.22, roof: true })
+    // Unos pocos edificios de la segunda fila son de muro ciego hacia la calle (bodegas,
+    // medianeras): sin ventanas en esa cara, y ahí va un mural que la cámara ve de frente
+    // por sobre la primera fila. Solo frente a la portada, donde se ven.
+    const blind = h > 15 && w > 7 && x > -36 && x < 62 && hash01(x * 9.1) < 0.45
+    add({ x, w, h, z, d: 10, color: palette[Math.floor(rand() * palette.length)], lit: 0.22, roof: true, windows: blind ? false : undefined })
+    if (blind) muralWalls.push({ x, y: 3.6 + (h - 4.6) / 2, z: z + 5 + 0.04, w: w - 1.2, h: h - 4.6, rotY: 0 })
     // Mural en el costado ciego (los costados no tienen ventanas): el que mira hacia la
     // portada (x ≈ 4), que es desde donde la cámara los ve de frente y no de canto.
     // Hash de la posición: no altera el resto de la ciudad.

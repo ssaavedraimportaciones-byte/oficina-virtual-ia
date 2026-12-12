@@ -94,6 +94,11 @@
 .zv-world {
   position: fixed;
   inset: 0;
+  /* Alto fijo al de la pantalla completa: en celular, la barra del navegador que aparece y
+     se esconde ya no redimensiona la escena 3D (antes saltaba y se desfasaba al hacer scroll). */
+  bottom: auto;
+  height: 100vh;
+  height: 100lvh;
   z-index: 0;
   pointer-events: none;
   background: var(--zv-night);
@@ -808,7 +813,8 @@
     gap: 1.2rem;
   }
   .zv-giant {
-    top: 17%;
+    top: 14%;
+    opacity: 0.7;
   }
   .zv-giant-in {
     font-size: 12.6vw;
@@ -4350,7 +4356,16 @@ html:not(.js-motion) .zv-fab {
     display: none;
   }
   .zv-fab {
-    padding: 0.85rem;
+    padding: 0.75rem;
+    right: 0.9rem;
+    bottom: max(0.9rem, env(safe-area-inset-bottom));
+  }
+  /* En celular se esconde mientras se baja leyendo (tapaba el final de los textos) y
+     vuelve apenas se sube o se detiene al final */
+  .zv-fab[data-show='1'][data-reading='1'] {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(16px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -4632,5 +4647,18 @@ html:not(.js-motion) .zv-fab {
   }
   .zv-pc-all-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* --- Celular angosto: menos capas encima de la escena --------------------------------- */
+@media (max-width: 599px) {
+  /* La palabra gigante chocaba con la bajada y el titular de la portada */
+  .js-motion .zv-giant {
+    display: none;
+  }
+  /* Las capturas del panel se veían diminutas y quedaban debajo de los mensajes de la
+     noche (tres capas superpuestas). En celular la historia se cuenta con los mensajes. */
+  .zv-inserts {
+    display: none;
   }
 }

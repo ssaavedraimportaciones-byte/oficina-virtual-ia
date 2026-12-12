@@ -407,6 +407,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     resize()
   }
   let tall = false
+  let sizedKey = ''
   const resize = () => {
     width = canvas.clientWidth || window.innerWidth
     height = canvas.clientHeight || window.innerHeight
@@ -416,6 +417,11 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     // para no pasarse de la memoria de video, que es lo que deja la pantalla en negro.
     const budget = quality >= 3 ? 4.6e6 : 2.6e6
     const dpr = Math.min(window.devicePixelRatio || 1, cap, Math.max(1, Math.sqrt(budget / (width * height))))
+    // Sin cambios reales de tamaño (p. ej. la barra del navegador del celular), no se toca nada:
+    // redimensionar el lienzo lo borra y se notaba como un parpadeo al hacer scroll.
+    const key = `${width}x${height}@${dpr}`
+    if (key === sizedKey) return
+    sizedKey = key
     renderer.setPixelRatio(dpr)
     renderer.setSize(width, height, false)
     composer?.setPixelRatio(dpr)

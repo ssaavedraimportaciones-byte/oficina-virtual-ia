@@ -11,10 +11,20 @@ import Icon from './Icon'
  */
 export default function Fab() {
   const [show, setShow] = useState(false)
+  const [reading, setReading] = useState(false)
 
   useEffect(() => {
+    let lastY = window.scrollY
+    let idle = 0
     const onScroll = () => {
-      setShow(window.scrollY > window.innerHeight * 0.9)
+      const y = window.scrollY
+      setShow(y > window.innerHeight * 0.9)
+      // Bajando = leyendo: en celular el botón se aparta (ver CSS). Subiendo, o tras un
+      // momento quieto, vuelve.
+      if (Math.abs(y - lastY) > 4) setReading(y > lastY)
+      lastY = y
+      window.clearTimeout(idle)
+      idle = window.setTimeout(() => setReading(false), 1400)
       // En la portada el índice del recorrido se montaba sobre el recuadro de la derecha.
       document.documentElement.classList.toggle('zv-is-top', window.scrollY < window.innerHeight * 0.6)
       // En la pantalla de cierre, el índice del recorrido ya no corresponde: se esconde.
@@ -30,6 +40,7 @@ export default function Fab() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('scroll', onScroll)
+      window.clearTimeout(idle)
       document.documentElement.classList.remove('zv-is-end')
       document.documentElement.classList.remove('zv-is-top')
     }
@@ -43,6 +54,7 @@ export default function Fab() {
       rel="noopener noreferrer"
       className="zv-fab"
       data-show={show ? '1' : '0'}
+      data-reading={reading ? '1' : '0'}
       data-cursor="WhatsApp"
       aria-label={`Escríbenos por WhatsApp al ${COMPANY_SALES_WHATSAPP}`}
     >

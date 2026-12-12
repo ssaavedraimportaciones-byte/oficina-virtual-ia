@@ -1134,7 +1134,7 @@ export function createMurals(scene: THREE.Scene, walls: MuralWall[]) {
   })
   return {
     update(L: Light) {
-      for (const m of mats) m.emissiveIntensity = 0.08 + 0.22 * L.windows
+      for (const m of mats) m.emissiveIntensity = 0.06 + 0.14 * L.windows
     },
   }
 }

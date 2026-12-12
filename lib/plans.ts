@@ -43,7 +43,8 @@ export const BUSINESS_LIMIT: Record<PlanName, number | null> = {
 export const PLAN_LABEL: Record<PlanName, string> = {
   FREE: 'Sin plan contratado',
   BASICO: 'Básico',
-  NEGOCIOS: 'Negocios',
+  // «Negocios» chocaba con «1 negocio / hasta 3 negocios» de las tarjetas: se leía como otra cosa.
+  NEGOCIOS: 'Pro',
   ILIMITADO: 'Ilimitado',
 }
 

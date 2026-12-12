@@ -94,10 +94,10 @@ export default function TerminosPage() {
       <p>
         El servicio se contrata con un pago único de puesta en marcha y una suscripción mensual. Los
         planes se diferencian por cuántos negocios propios puedes tener y por cuántas
-        respuestas del agente incluye cada mes: <strong>Básico</strong> (1 negocio, 1.500
-        respuestas), <strong>Negocios</strong> (hasta 3 negocios, 4.000 respuestas) e{' '}
-        <strong>Ilimitado</strong> (negocios sin límite, 10.000 respuestas). El nombre
-        &laquo;Ilimitado&raquo; se refiere a la cantidad de negocios, no a la de respuestas. Al
+        respuestas del agente incluye cada mes: <strong>Básico</strong> (1 local, 1.500
+        respuestas), <strong>Pro</strong> (hasta 3 locales, 4.000 respuestas) e{' '}
+        <strong>Ilimitado</strong> (locales sin límite, 10.000 respuestas). El nombre
+        &laquo;Ilimitado&raquo; se refiere a la cantidad de locales, no a la de respuestas. Al
         llegar al tope mensual el agente deja de responder de forma automática y avisa que una
         persona va a contestar; las conversaciones y el panel siguen funcionando.
       </p>

@@ -113,7 +113,7 @@ Beneficios que se comunican:
 | Plan | Precio mensual | Negocios incluidos | Respuestas del agente al mes | Para quién |
 |---|---|---|---|---|
 | **Básico** (recomendado) | **$49.000** | 1 | 1.500 | Un local que quiere dejar de perder clientes en visto |
-| **Negocios** | **$89.000** | hasta 3 | 4.000 | Quien maneja más de un local o marca |
+| **Pro** | **$89.000** | hasta 3 | 4.000 | Quien maneja más de un local o marca |
 | **Ilimitado** | **$179.000** | sin límite | 10.000 | Agencias y cadenas con muchos negocios |
 
 Todos los planes incluyen atención 24/7, agenda, reservas de mesa, pedidos, notas de voz, y WhatsApp e Instagram en un solo panel.
@@ -169,7 +169,7 @@ Señales fuertes (positivas):
 6. Agenda horas a mano por chat (uñas, peluquería, barbería, dentista, estética).
 7. Restaurante que recibe reservas por mensaje directo.
 8. Comentarios en sus publicaciones preguntando precio o disponibilidad que quedan sin responder.
-9. Tiene más de un local o marca (sube a plan Negocios).
+9. Tiene más de un local o marca (sube a plan Pro).
 10. Negocio activo y con movimiento (publicaciones recientes, reseñas recientes).
 
 Señales negativas (descalificar o bajar prioridad):

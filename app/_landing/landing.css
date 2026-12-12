@@ -4408,3 +4408,9 @@ html:not(.js-motion) .zv-fab {
   font-size: 0.8rem;
   color: var(--zv-soft);
 }
+
+/* Precios: la mensualidad va en el mismo marco que la puesta en marcha, para que
+   se lean como dos pasos de una sola cuenta y no como dos productos distintos. */
+.zv-setup .zv-price-grid {
+  margin-top: 0;
+}

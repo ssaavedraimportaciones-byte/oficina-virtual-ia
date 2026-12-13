@@ -314,7 +314,7 @@ export const FACTS = [
   { value: '24/7', label: 'noches, fines de semana y feriados' },
   { value: '3,5 s', label: 'tiempo de respuesta típico, medido' },
   // Sale de lib/plans.ts: el precio del inicio y el de la sección Precios no pueden quedar distintos.
-  { value: `$${PLAN_MONTHLY_CLP.BASICO.toLocaleString('es-CL')}`, label: `al mes + puesta en marcha desde $${SETUP_FEE_BY_TIER.SIMPLE.toLocaleString('es-CL')}` },
+  { value: `$${PLAN_MONTHLY_CLP.BASICO.toLocaleString('es-CL')}`, label: `al mes + puesta en marcha desde 3 cuotas de $${Math.round(SETUP_FEE_BY_TIER.SIMPLE / 3).toLocaleString('es-CL')}` },
 ]
 
 /**
@@ -590,8 +590,8 @@ export const FAQ: { q: string; a: string }[] = [
     a: 'Responder a quien te escribe no tiene costo de Meta: ahí está casi todo lo que hace el agente. Solo los mensajes que inicias tú con una plantilla, como recordatorios de hora o campañas, tienen un cobro de Meta por mensaje, según su tarifa vigente, y se ven en tu cuenta de Meta.',
   },
   {
-    q: '¿Y si pago y no me sirve?',
-    a: 'Tienes 30 días de garantía desde que tu agente empieza a atender: si no te sirve, te devolvemos la primera mensualidad. La puesta en marcha se puede pagar hasta en 3 cuotas con tarjeta de crédito, y no hay permanencia.',
+    q: '¿Puedo pagar la puesta en marcha en cuotas?',
+    a: 'Sí. La pagas en 3 cuotas con tarjeta de crédito a través de Mercado Pago: por ejemplo, la de $150.000 queda en 3 cuotas de $50.000. La mensualidad se cobra mes a mes y no hay permanencia.',
   },
   {
     q: '¿Qué pasa si quiero dejarlo?',

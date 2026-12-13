@@ -89,6 +89,9 @@ export default function PreciosCalc({ tiers, plans, extraFee, waBase }: { tiers:
             {many ? 'desde ' : ''}
             {clp(setup)}
           </p>
+          <p className="zv-pc-cuotas">
+            o <strong>3 cuotas de {clp(Math.round(setup / 3))}</strong> con tarjeta de crédito
+          </p>
           <p className="zv-pc-detail">
             Puesta en marcha {tier.label}
             {extras > 0 ? ` (${clp(tier.fee)} + ${extras} ${extras === 1 ? 'local adicional' : 'locales adicionales'} × ${clp(extraFee)})` : ''}: conectamos tu
@@ -105,7 +108,7 @@ export default function PreciosCalc({ tiers, plans, extraFee, waBase }: { tiers:
             Plan {plan.label}: {plan.locales === null ? 'locales sin límite' : plan.locales === 1 ? '1 local' : `hasta ${plan.locales} locales`}, {repliesText}.
           </p>
         </div>
-        <p className="zv-pc-iva">IVA incluido · puesta en marcha hasta en 3 cuotas · sin permanencia · 30 días de garantía</p>
+        <p className="zv-pc-iva">IVA incluido · puesta en marcha en cuotas · sin permanencia</p>
         <a href={wa} target="_blank" rel="noopener noreferrer" className="zv-btn" data-magnetic data-cursor="Contratar">
           Lo quiero <span aria-hidden="true">↗</span>
         </a>

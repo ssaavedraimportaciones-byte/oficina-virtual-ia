@@ -58,8 +58,8 @@ export default function Precios() {
           </h2>
           <p className="zv-intro">
             Un pago al empezar, por dejarlo todo funcionando, y una mensualidad. Elige qué hará tu agente y cuántos
-            locales atiendes: abajo ves la cuenta completa, sin letra chica. La puesta en marcha se paga hasta en 3
-            cuotas, y tienes 30 días de garantía.
+            locales atiendes: abajo ves la cuenta completa, sin letra chica. La puesta en marcha la puedes pagar en
+            3 cuotas.
           </p>
         </header>
 
@@ -75,7 +75,9 @@ export default function Precios() {
                 {tiers.map((t) => (
                   <li key={t.id}>
                     <span>{t.title}</span>
-                    <strong>{clp(t.fee)}</strong>
+                    <strong>
+                      {clp(t.fee)} <small>o 3 × {clp(Math.round(t.fee / 3))}</small>
+                    </strong>
                   </li>
                 ))}
                 <li>
@@ -105,7 +107,7 @@ export default function Precios() {
             <strong>Sin permanencia:</strong> cancelas cuando quieras desde tu cuenta y sigues usándolo hasta el final del mes ya pagado.
           </p>
           <p data-reveal-item>
-            <strong>Garantía de 30 días:</strong> si en los primeros 30 días desde que tu agente empieza a atender ves que no te sirve, te devolvemos la primera mensualidad.
+            <strong>En cuotas:</strong> la puesta en marcha se paga en 3 cuotas con tarjeta de crédito a través de Mercado Pago, para que empezar no te desordene el mes.
           </p>
         </div>
       </div>

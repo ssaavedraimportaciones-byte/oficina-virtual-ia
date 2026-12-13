@@ -4674,3 +4674,20 @@ html:not(.js-motion) .zv-fab {
     display: none;
   }
 }
+
+/* Precio de la puesta en marcha en cuotas, bajo el monto total */
+.zv-pc-cuotas {
+  margin: 0.35rem 0 0;
+  font-size: 0.98rem;
+  color: var(--zv-soft);
+}
+.zv-pc-cuotas strong {
+  color: var(--zv-amber);
+  font-weight: 600;
+}
+.zv-pc-all li small {
+  margin-left: 0.35rem;
+  font-weight: 400;
+  color: var(--zv-dim);
+  font-size: 0.85em;
+}

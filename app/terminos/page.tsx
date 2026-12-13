@@ -109,11 +109,22 @@ export default function TerminosPage() {
       </p>
       <p>
         Todos los precios informados en el sitio y en el panel están expresados en pesos chilenos
-        e <strong>incluyen el IVA</strong>. Los planes se cobran por mes a través de Stripe, al
+        e <strong>incluyen el IVA</strong>. Los planes se cobran por mes a través de Mercado Pago, al
         precio informado al contratar, y se pueden cambiar o cancelar cuando quieras desde{' '}
         &laquo;Mi cuenta&raquo;. La cancelación aplica al final del período ya pagado, sin
         devoluciones proporcionales. Si cambian los precios, se avisa con 30 días de anticipación y
         el cambio rige en el período siguiente.
+      </p>
+      <p>
+        La puesta en marcha se puede pagar hasta en <strong>3 cuotas</strong> con tarjeta de crédito
+        a través de Mercado Pago; los intereses, si los hay, dependen del banco emisor.
+      </p>
+      <p>
+        <strong>Garantía de 30 días.</strong> Si dentro de los 30 días siguientes a que tu agente
+        empieza a atender en tu número decides que el servicio no te sirve, lo das de baja y te
+        devolvemos la primera mensualidad pagada. La puesta en marcha corresponde a un trabajo ya
+        realizado (conexión con Meta, carga de información y pruebas) y no se devuelve. La garantía
+        aplica una vez por cliente.
       </p>
 
       <h2>8. Qué no garantizamos</h2>

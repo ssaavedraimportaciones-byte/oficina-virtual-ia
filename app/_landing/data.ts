@@ -586,6 +586,14 @@ export const FAQ: { q: string; a: string }[] = [
     a: 'Sí. Cada negocio tiene su agente, su catálogo y sus conversaciones por separado, y tú los manejas todos desde la misma cuenta. La puesta en marcha se paga una vez por cada local que conectes.',
   },
   {
+    q: '¿Meta me cobra aparte por los mensajes?',
+    a: 'Responder a quien te escribe no tiene costo de Meta: ahí está casi todo lo que hace el agente. Solo los mensajes que inicias tú con una plantilla, como recordatorios de hora o campañas, tienen un cobro de Meta por mensaje, según su tarifa vigente, y se ven en tu cuenta de Meta.',
+  },
+  {
+    q: '¿Y si pago y no me sirve?',
+    a: 'Tienes 30 días de garantía desde que tu agente empieza a atender: si no te sirve, te devolvemos la primera mensualidad. La puesta en marcha se puede pagar hasta en 3 cuotas con tarjeta de crédito, y no hay permanencia.',
+  },
+  {
     q: '¿Qué pasa si quiero dejarlo?',
     a: 'Avisas y lo damos de baja. No hay permanencia ni multa: el mes ya pagado sigue andando hasta que termine. Tu número y tus clientes son tuyos y se quedan contigo.',
   },

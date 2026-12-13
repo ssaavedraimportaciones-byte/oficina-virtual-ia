@@ -64,8 +64,8 @@ function Hero() {
           </div>
           <div className="zv-hero-side">
             <p className="zv-lead">
-              Tu WhatsApp e Instagram contestan en segundos, <strong>24/7</strong>: agendan horas, reservan mesas y
-              toman pedidos aunque estés ocupado o ya hayas cerrado.
+              Tu WhatsApp e Instagram contestan en segundos, <strong>24/7</strong>, también los audios y los mensajes
+              directos: agendan horas, reservan mesas y toman pedidos aunque estés ocupado o ya hayas cerrado.
             </p>
             <div className="zv-cta-row">
               <a href="#demo" className="zv-btn" data-magnetic data-cursor="Probar">

@@ -105,7 +105,7 @@ export default function PreciosCalc({ tiers, plans, extraFee, waBase }: { tiers:
             Plan {plan.label}: {plan.locales === null ? 'locales sin límite' : plan.locales === 1 ? '1 local' : `hasta ${plan.locales} locales`}, {repliesText}.
           </p>
         </div>
-        <p className="zv-pc-iva">IVA incluido · sin permanencia · atiende 24/7 por WhatsApp e Instagram</p>
+        <p className="zv-pc-iva">IVA incluido · puesta en marcha hasta en 3 cuotas · sin permanencia · 30 días de garantía</p>
         <a href={wa} target="_blank" rel="noopener noreferrer" className="zv-btn" data-magnetic data-cursor="Contratar">
           Lo quiero <span aria-hidden="true">↗</span>
         </a>

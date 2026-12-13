@@ -93,6 +93,8 @@ export async function createSetupPaymentLink(
           currency_id: 'CLP',
         },
       ],
+      // La puesta en marcha se puede pagar hasta en 3 cuotas con tarjeta de crédito
+      payment_methods: { installments: 3 },
       external_reference: `setup:${userId}:${businessId}`,
       back_urls: { success: `${appUrl()}/panel/${businessId}`, pending: `${appUrl()}/panel/${businessId}`, failure: `${appUrl()}/panel/${businessId}` },
       notification_url: `${appUrl()}/api/webhooks/mp-platform`,

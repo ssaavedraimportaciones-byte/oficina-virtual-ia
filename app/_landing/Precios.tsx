@@ -58,7 +58,8 @@ export default function Precios() {
           </h2>
           <p className="zv-intro">
             Un pago al empezar, por dejarlo todo funcionando, y una mensualidad. Elige qué hará tu agente y cuántos
-            locales atiendes: abajo ves la cuenta completa, sin letra chica.
+            locales atiendes: abajo ves la cuenta completa, sin letra chica. La puesta en marcha se paga hasta en 3
+            cuotas, y tienes 30 días de garantía.
           </p>
         </header>
 
@@ -102,6 +103,9 @@ export default function Precios() {
         <div className="zv-price-notes zv-precios-notes" data-reveal>
           <p data-reveal-item>
             <strong>Sin permanencia:</strong> cancelas cuando quieras desde tu cuenta y sigues usándolo hasta el final del mes ya pagado.
+          </p>
+          <p data-reveal-item>
+            <strong>Garantía de 30 días:</strong> si en los primeros 30 días desde que tu agente empieza a atender ves que no te sirve, te devolvemos la primera mensualidad.
           </p>
         </div>
       </div>

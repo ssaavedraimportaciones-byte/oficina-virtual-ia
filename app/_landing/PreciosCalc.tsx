@@ -90,7 +90,7 @@ export default function PreciosCalc({ tiers, plans, extraFee, waBase }: { tiers:
             {clp(setup)}
           </p>
           <p className="zv-pc-cuotas">
-            o <strong>3 cuotas de {clp(Math.round(setup / 3))}</strong> con tarjeta de crédito
+            Opción en cuotas: <strong>3 × {clp(Math.round(setup / 3))}</strong> con tarjeta de crédito
           </p>
           <p className="zv-pc-detail">
             Puesta en marcha {tier.label}

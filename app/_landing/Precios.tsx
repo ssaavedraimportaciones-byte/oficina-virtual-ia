@@ -58,8 +58,8 @@ export default function Precios() {
           </h2>
           <p className="zv-intro">
             Un pago al empezar, por dejarlo todo funcionando, y una mensualidad. Elige qué hará tu agente y cuántos
-            locales atiendes: abajo ves la cuenta completa, sin letra chica. La puesta en marcha la puedes pagar en
-            3 cuotas.
+            locales atiendes: abajo ves la cuenta completa, sin letra chica. La puesta en marcha tiene la opción de
+            pagarse en 3 cuotas.
           </p>
         </header>
 

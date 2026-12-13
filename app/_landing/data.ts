@@ -314,7 +314,7 @@ export const FACTS = [
   { value: '24/7', label: 'noches, fines de semana y feriados' },
   { value: '3,5 s', label: 'tiempo de respuesta típico, medido' },
   // Sale de lib/plans.ts: el precio del inicio y el de la sección Precios no pueden quedar distintos.
-  { value: `$${PLAN_MONTHLY_CLP.BASICO.toLocaleString('es-CL')}`, label: `al mes + puesta en marcha desde 3 cuotas de $${Math.round(SETUP_FEE_BY_TIER.SIMPLE / 3).toLocaleString('es-CL')}` },
+  { value: `$${PLAN_MONTHLY_CLP.BASICO.toLocaleString('es-CL')}`, label: `al mes + puesta en marcha desde $${SETUP_FEE_BY_TIER.SIMPLE.toLocaleString('es-CL')} (opción en cuotas)` },
 ]
 
 /**

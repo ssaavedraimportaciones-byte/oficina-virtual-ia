@@ -4,6 +4,7 @@ import { runFollowUps } from '@/lib/followUps'
 import { expireAllUnpaidOrders } from '@/lib/payments'
 import { syncDueConnections } from '@/lib/integrations/connections'
 import { runCampaigns } from '@/lib/campanas'
+import { runMonthlyReports } from '@/lib/informeMensual'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -44,7 +45,12 @@ async function handle(request: NextRequest) {
     console.error('[cron] campañas:', error)
     return { sent: 0, failed: 0 }
   })
-  return NextResponse.json({ ok: true, expired, synced, campaigns, ...result })
+  // Informe del mes pasado a los dueños, los primeros días de cada mes (una vez por negocio).
+  const reports = await runMonthlyReports().catch((error) => {
+    console.error('[cron] informe mensual:', error)
+    return { sent: 0 }
+  })
+  return NextResponse.json({ ok: true, expired, synced, campaigns, reports, ...result })
 }
 
 export const GET = handle

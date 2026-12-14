@@ -44,8 +44,11 @@ export async function POST(request: NextRequest) {
       if (!ref || ref.kind !== 'plan') return NextResponse.json({ ok: true })
       if (sub.status === 'authorized') {
         await activatePlan(ref.userId, ref.plan)
-      } else if (sub.status === 'cancelled' || sub.status === 'paused') {
-        await prisma.user.updateMany({ where: { id: ref.userId, mpPreapprovalId: id }, data: { plan: 'FREE' } })
+      } else if (sub.status === 'paused') {
+        // En pausa (temporada baja) el plan se conserva para reanudarlo; el agente no contesta solo.
+        await prisma.user.updateMany({ where: { id: ref.userId, mpPreapprovalId: id, planPausedAt: null }, data: { planPausedAt: new Date() } })
+      } else if (sub.status === 'cancelled') {
+        await prisma.user.updateMany({ where: { id: ref.userId, mpPreapprovalId: id }, data: { plan: 'FREE', planPausedAt: null } })
       }
     }
   } catch (error) {

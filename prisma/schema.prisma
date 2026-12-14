@@ -22,6 +22,8 @@ enum SystemRole {
 /// independientemente del plan).
 enum Plan {
   FREE
+  /// Para negocios de una sola persona: 1 local y menos respuestas.
+  INICIAL
   BASICO
   NEGOCIOS
   ILIMITADO
@@ -58,6 +60,9 @@ model User {
   /// Id de la suscripción (preapproval) de Mercado Pago, cuando el cobro de
   /// ZeroVisto se hace por Mercado Pago en vez de Stripe (ver lib/mpPlatform.ts).
   mpPreapprovalId      String?
+  /// Plan en pausa (temporada baja): no se cobra y el agente no contesta solo
+  /// hasta que se reanuda. null = activo.
+  planPausedAt         DateTime?
 
   /// Secreto TOTP cifrado (ver lib/secrets.ts). null = 2FA desactivado.
   totpSecret    String?
@@ -155,6 +160,8 @@ model BusinessMember {
 model Business {
   id         String @id @default(uuid())
   templateId String
+  /// Último informe mensual enviado al dueño ("2026-11"), para no repetirlo.
+  monthlyReportSentFor String?
 
   // Configuración del agente (antes AgentConfig embebido).
   agentName    String

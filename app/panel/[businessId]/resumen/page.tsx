@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { getSalesSettings } from '@/lib/payments'
 import { getInventoryReport, listIngredients } from '@/lib/inventory'
 import { startOfBusinessMonth } from '@/lib/timezone'
+import { buildMonthlyReport, monthRange, previousMonthRange, MINUTES_PER_REPLY, type MonthlyReport } from '@/lib/informeMensual'
 
 function Stat({ label, value, accent }: { label: string; value: string | number; accent?: boolean }) {
   return (
@@ -17,16 +18,46 @@ function Stat({ label, value, accent }: { label: string; value: string | number;
   )
 }
 
+function ReportColumn({ r, title }: { r: MonthlyReport; title: string }) {
+  const rows: [string, string | number][] = [
+    ['Conversaciones', r.conversations],
+    ['Respuestas del agente', r.agentReplies],
+    ['Fuera de horario', r.afterHoursReplies],
+    ['Horas agendadas', r.appointments],
+    ['Mesas reservadas', r.reservations],
+    ['Pedidos', r.orders ? `${r.orders} · ${formatPrice(r.salesTotal)}` : 0],
+    ['Derivadas a tu equipo', r.handoffs],
+    ['Ventas cerradas', r.won],
+  ]
+  return (
+    <div className="rounded-lg border border-gray-800 p-5">
+      <p className="text-xs uppercase tracking-wide text-gray-500">{title}</p>
+      <p className="mt-1 text-2xl font-bold text-amber-400">{r.hoursSaved.toLocaleString('es-CL')} h</p>
+      <p className="text-xs text-gray-500">que no pasaste contestando</p>
+      <dl className="mt-4 space-y-1.5 text-sm">
+        {rows.map(([k, v]) => (
+          <div key={k} className="flex justify-between gap-3">
+            <dt className="text-gray-400">{k}</dt>
+            <dd className="font-medium text-gray-100">{v}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
+
 export default async function ResumenPage({
   params,
 }: {
   params: Promise<{ businessId: string }>
 }) {
   const { businessId } = await params
-  const [stats, usage, sales] = await Promise.all([
+  const [stats, usage, sales, thisMonth, lastMonth] = await Promise.all([
     getBusinessAnalytics(businessId),
     getAgentUsage(businessId),
     getSalesSettings(businessId),
+    buildMonthlyReport(businessId, monthRange(new Date())),
+    buildMonthlyReport(businessId, previousMonthRange()),
   ])
   const [inv, ingredients] = sales.ingredientsEnabled
     ? await Promise.all([getInventoryReport(businessId, startOfBusinessMonth()), listIngredients(businessId)])
@@ -44,6 +75,16 @@ export default async function ResumenPage({
         <Stat label="Abiertas ahora" value={stats.openConversations} accent={stats.openConversations > 0} />
         <Stat label="Mensajes totales" value={stats.messageCount} />
         <Stat label="Base de conocimiento" value={stats.knowledgeCount} />
+      </div>
+
+      <h2 className="mt-10 text-sm font-medium uppercase tracking-wide text-gray-500">Informe mensual</h2>
+      <p className="mt-1 text-xs text-gray-500">
+        Lo que hizo tu agente, mes a mes. El informe del mes que termina te llega por correo los primeros días del mes
+        siguiente. El tiempo ahorrado cuenta {MINUTES_PER_REPLY} minutos por respuesta.
+      </p>
+      <div className="mt-3 grid gap-4 sm:grid-cols-2">
+        <ReportColumn r={thisMonth} title={`${thisMonth.label} (hasta hoy)`} />
+        <ReportColumn r={lastMonth} title={lastMonth.label} />
       </div>
 
       <h2 className="mt-10 text-sm font-medium uppercase tracking-wide text-gray-500">Plan</h2>

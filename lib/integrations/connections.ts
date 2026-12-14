@@ -23,7 +23,8 @@ export interface ConnectionInfo {
 }
 
 export async function listConnections(businessId: string): Promise<ConnectionInfo[]> {
-  const rows = await prisma.catalogConnection.findMany({ where: { businessId }, orderBy: { createdAt: 'asc' } })
+  // La agenda (AgendaPro) se guarda en la misma tabla pero no es una tienda: va aparte en el panel.
+  const rows = await prisma.catalogConnection.findMany({ where: { businessId, source: { not: 'agendapro' } }, orderBy: { createdAt: 'asc' } })
   return rows.map((r) => ({
     source: r.source,
     label: getAdapter(r.source)?.label ?? r.source,

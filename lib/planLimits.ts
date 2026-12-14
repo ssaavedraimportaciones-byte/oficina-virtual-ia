@@ -6,9 +6,10 @@ import type { PlanName } from './plans'
  * Se puede ajustar por variable de entorno (AGENT_REPLIES_FREE, ...); un valor
  * negativo significa "sin límite".
  */
-const DEFAULT_LIMITS: Record<PlanName, number> = { FREE: 300, BASICO: 1500, NEGOCIOS: 4000, ILIMITADO: 10_000 }
+const DEFAULT_LIMITS: Record<PlanName, number> = { FREE: 300, INICIAL: 600, BASICO: 1500, NEGOCIOS: 4000, ILIMITADO: 10_000 }
 const ENV_VARS: Record<PlanName, string> = {
   FREE: 'AGENT_REPLIES_FREE',
+  INICIAL: 'AGENT_REPLIES_INICIAL',
   BASICO: 'AGENT_REPLIES_BASICO',
   NEGOCIOS: 'AGENT_REPLIES_NEGOCIOS',
   ILIMITADO: 'AGENT_REPLIES_ILIMITADO',

@@ -99,8 +99,12 @@ export default function PrivacidadPage() {
           la cuenta.
         </li>
         <li>
-          <strong>Stripe</strong>: procesa los pagos del plan pago. No guardamos números de tarjeta
-          en nuestros servidores.
+          <strong>Mercado Pago</strong>: procesa los pagos del plan y de la puesta en marcha. No
+          guardamos números de tarjeta en nuestros servidores.
+        </li>
+        <li>
+          <strong>AgendaPro</strong>, solo si el negocio lo conecta: recibe el nombre y el teléfono del
+          cliente y la hora reservada, para dejar la reserva en la agenda del negocio.
         </li>
       </ul>
       <p>
@@ -115,6 +119,32 @@ export default function PrivacidadPage() {
         Conseguir y poder acreditar ese consentimiento es responsabilidad del negocio que contrata{' '}
         {BRAND.name}, no de {BRAND.name}. El agente se identifica como un asistente automatizado y
         toda conversación puede derivarse a una persona del negocio cuando el cliente lo pide.
+      </p>
+
+      <h2>6 bis. Datos sensibles: salud y temas legales</h2>
+      <p>
+        Clínicas, consultas, psicólogos y estudios jurídicos atienden temas delicados. Por eso el
+        agente está instruido para pedir solo lo necesario para agendar o atender (nombre, servicio,
+        horario y, si corresponde, previsión), para no pedir diagnósticos, síntomas en detalle,
+        antecedentes médicos ni detalles de un caso legal, y para nunca dar un diagnóstico, una
+        indicación médica ni una asesoría legal: ofrece la hora con el profesional o deriva a una
+        persona.
+      </p>
+      <p>
+        Si un cliente igual cuenta información sensible, esa conversación queda guardada solo en la
+        cuenta del negocio, separada de la de cualquier otro negocio, y puede borrarse desde el
+        panel. No se usa para entrenar modelos de inteligencia artificial ni se comparte con
+        terceros fuera de los proveedores indicados en la sección 5. El negocio, como responsable
+        de esos datos, decide cuánto tiempo los conserva y responde ante sus pacientes o clientes.
+      </p>
+      <p>
+        Cumplimos la Ley N° 19.628 y adecuamos nuestro tratamiento a la Ley N° 21.719 de protección
+        de datos personales. Si tu negocio necesita un acuerdo de tratamiento de datos firmado,
+        escríbenos a{' '}
+        <a href={`mailto:${COMPANY.email}`} className="text-amber-400 hover:underline">
+          {COMPANY.email}
+        </a>
+        .
       </p>
 
       <h2>7. Cuánto tiempo se guardan</h2>

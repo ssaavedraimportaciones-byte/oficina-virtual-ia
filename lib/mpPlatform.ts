@@ -1,6 +1,6 @@
 import { prisma } from './db'
 import { appUrl } from './auth'
-import { PLAN_MONTHLY_CLP, PLAN_LABEL, SETUP_FEE_BY_TIER, type PaidPlan } from './plans'
+import { isPaidPlan, PLAN_MONTHLY_CLP, PLAN_LABEL, SETUP_FEE_BY_TIER, type PaidPlan } from './plans'
 import type { SetupTier } from './plans'
 
 /**
@@ -162,9 +162,20 @@ export async function recordSetupPaid(detail: MpPaymentDetail, businessId: strin
 
 /** Activa el plan del usuario cuando la suscripción queda autorizada. */
 export async function activatePlan(userId: string, plan: string): Promise<void> {
-  const valid = ['BASICO', 'NEGOCIOS', 'ILIMITADO']
-  if (!valid.includes(plan)) return
-  await prisma.user.updateMany({ where: { id: userId }, data: { plan: plan as PaidPlan } })
+  if (!isPaidPlan(plan)) return
+  await prisma.user.updateMany({ where: { id: userId }, data: { plan, planPausedAt: null } })
+}
+
+/**
+ * Pausa o reanuda la suscripción en Mercado Pago (temporada baja). En pausa,
+ * Mercado Pago no cobra las cuotas siguientes; al reanudar, vuelve a cobrar.
+ */
+export async function setSubscriptionPaused(preapprovalId: string, paused: boolean): Promise<void> {
+  const res = await mp(`/preapproval/${encodeURIComponent(preapprovalId)}`, {
+    method: 'PUT',
+    body: JSON.stringify({ status: paused ? 'paused' : 'authorized' }),
+  })
+  if (!res.ok) throw new Error(`Mercado Pago respondió ${res.status}: ${(await res.text()).slice(0, 200)}`)
 }
 
 /** La cuota mensual registrada como pago, sin duplicar. */

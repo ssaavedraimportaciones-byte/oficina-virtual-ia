@@ -19,6 +19,7 @@ import {
 } from './store'
 import type { Business, Channel, Conversation } from './types'
 import { getAgentUsage, QUOTA_REPLY } from './usage'
+import { isBusinessPaused, PAUSED_REPLY } from './pausaPlan'
 
 interface IncomingMessage {
   business: Business
@@ -161,6 +162,15 @@ export async function handleIncomingMessage(
   // Cupo mensual de la empresa: si se agotó, no se llama a la IA (cuesta plata
   // de la plataforma). Al cliente no se lo deja en visto: recibe un aviso de
   // que una persona lo va a contestar, una sola vez, y el dueño recibe un mail.
+  // Plan en pausa (temporada baja): no se llama a la IA. Quien escribe recibe un
+  // aviso como mucho una vez al día por conversación; el equipo contesta desde el panel.
+  if (await isBusinessPaused(business.id)) {
+    const notice = await rateLimit(`paused:${conversation.id}`, 1, 24 * 60 * 60 * 1000)
+    if (notice.allowed) await sendCanned(PAUSED_REPLY)
+    await Promise.all(inline)
+    return { status: 'paused', conversation }
+  }
+
   const usage = await getAgentUsage(business.id)
   if (usage.exceeded) {
     await sendCanned(QUOTA_REPLY)

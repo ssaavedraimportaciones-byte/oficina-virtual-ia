@@ -37,6 +37,17 @@ import {
   setConversationNotes,
 } from './store'
 import { businessNow } from './timezone'
+import {
+  AgendaProError,
+  createBooking as createAgendaProBooking,
+  findSlots as findAgendaProSlots,
+  getAgendaProConfig,
+  listServices as listAgendaProServices,
+  matchProvider as matchAgendaProProvider,
+  matchService as matchAgendaProService,
+  phoneFromHandle,
+  slotsForDay as agendaProSlotsForDay,
+} from './integrations/agendapro'
 import type { Business, Conversation, Professional } from './types'
 
 /**
@@ -273,6 +284,8 @@ async function runConsultarDisponibilidad(
   ctx: ToolContext,
   input: { servicio?: string; desde?: string; hora_desde?: string; profesional?: string },
 ): Promise<string> {
+  const agendaPro = await getAgendaProConfig(ctx.business.id)
+  if (agendaPro) return consultarEnAgendaPro(agendaPro, input)
   const services = await listServices(ctx.business.id)
   if (services.length === 0) {
     return 'El negocio todavía no cargó servicios en la agenda, así que no puedo consultar disponibilidad. Dile al cliente que le confirmas el horario a la brevedad.'
@@ -368,6 +381,9 @@ async function runAgendarTurno(
     return 'La fecha tiene que ir como YYYY-MM-DD y la hora como HH:mm (24 horas). Vuelve a intentarlo con ese formato.'
   }
 
+  const agendaPro = await getAgendaProConfig(ctx.business.id)
+  if (agendaPro) return agendarEnAgendaPro(ctx, agendaPro, input as Required<Pick<typeof input, 'servicio' | 'fecha' | 'hora' | 'nombre_cliente'>> & { profesional?: string })
+
   const services = await listServices(ctx.business.id)
   const service = findServiceByName(services, input.servicio)
   if (!service) {
@@ -437,6 +453,96 @@ async function runAgendarTurno(
 
   await markStage(ctx, 'ganado')
   return `Hora agendada: ${service.name} el ${formatDateLabel(input.fecha)} a las ${input.hora}, a nombre de ${input.nombre_cliente}. Confírmaselo al cliente.`
+}
+
+// --- Agenda en AgendaPro --------------------------------------------------------------
+// Si el negocio enlazó AgendaPro, la agenda de verdad está allá: se consulta y se
+// reserva en AgendaPro, y la hora también queda en el panel (recordatorios, calendario).
+
+type AgendaProCfg = NonNullable<Awaited<ReturnType<typeof getAgendaProConfig>>>
+
+async function consultarEnAgendaPro(
+  cfg: AgendaProCfg,
+  input: { servicio?: string; desde?: string; hora_desde?: string; profesional?: string },
+): Promise<string> {
+  try {
+    const services = await listAgendaProServices(cfg)
+    if (services.length === 0) return 'La agenda del negocio en AgendaPro no tiene servicios activos para este local. Dile al cliente que le confirmas el horario a la brevedad.'
+    const service = input.servicio ? matchAgendaProService(services, input.servicio) : null
+    if (!service) return `No encontré ese servicio. Los disponibles son: ${services.map((s) => s.name).join(', ')}. Pregúntale al cliente cuál quiere.`
+    const now = businessNow()
+    const from = input.desde && DATE_RE.test(input.desde) && input.desde >= now.date ? input.desde : now.date
+    const fromTime = input.hora_desde && TIME_RE.test(input.hora_desde) ? input.hora_desde : null
+    let slots = await findAgendaProSlots(cfg, service.id, from, { days: 14, max: 40, fromTime, nowDate: now.date, nowTime: now.time, addDays })
+    let wanted: string | null = null
+    if (input.profesional?.trim()) {
+      wanted = matchAgendaProProvider(slots, input.profesional)
+      if (!wanted) {
+        const names = [...new Set(slots.map((x) => x.providerName))]
+        return `No hay horarios con "${input.profesional}" en las próximas dos semanas.${names.length ? ` Sí hay con: ${names.join(', ')}.` : ''}`
+      }
+      slots = slots.filter((x) => x.providerName === wanted)
+    }
+    if (slots.length === 0) return `No hay horarios libres para "${service.name}"${fromTime ? ` desde las ${fromTime}` : ''} en las próximas dos semanas.`
+    const byDate: Record<string, string[]> = {}
+    for (const x of slots) {
+      byDate[x.date] = byDate[x.date] ?? []
+      const label = wanted ? x.time : `${x.time} (${x.providerName})`
+      if (!byDate[x.date].includes(label) && Object.values(byDate).flat().length < 12) byDate[x.date].push(label)
+    }
+    const lines = Object.entries(byDate).filter(([, t]) => t.length).map(([d, t]) => `${formatDateLabel(d)} (${d}): ${t.join(', ')}`)
+    const extra = [service.duration ? `dura ${service.duration} min` : '', service.price ? `sale $${Number(service.price).toLocaleString('es-CL')}` : ''].filter(Boolean).join(', ')
+    return `Horarios libres para "${service.name}"${wanted ? ` con ${wanted}` : ''}${extra ? ` (${extra})` : ''}:\n${lines.join('\n')}`
+  } catch (error) {
+    if (error instanceof AgendaProError) return `No pude consultar la agenda (${error.message}). Dile al cliente que le confirmas el horario a la brevedad.`
+    throw error
+  }
+}
+
+async function agendarEnAgendaPro(
+  ctx: ToolContext,
+  cfg: AgendaProCfg,
+  input: { servicio: string; fecha: string; hora: string; nombre_cliente: string; profesional?: string },
+): Promise<string> {
+  try {
+    const services = await listAgendaProServices(cfg)
+    const service = matchAgendaProService(services, input.servicio)
+    if (!service) return `No encontré el servicio "${input.servicio}". Disponibles: ${services.map((s) => s.name).join(', ')}.`
+    // Se revalida contra AgendaPro: entre la consulta y la reserva alguien pudo tomar la hora.
+    const day = await agendaProSlotsForDay(cfg, service.id, input.fecha)
+    let options = day.filter((x) => x.time === input.hora)
+    if (input.profesional?.trim()) {
+      const wanted = matchAgendaProProvider(options, input.profesional)
+      options = wanted ? options.filter((x) => x.providerName === wanted) : []
+    }
+    const pick = options[0]
+    if (!pick) return `No se pudo reservar: ese horario ya no está libre${input.profesional ? ` con ${input.profesional}` : ''}. Ofrécele otro horario al cliente.`
+    await createAgendaProBooking(cfg, {
+      serviceId: service.id,
+      providerId: pick.providerId,
+      date: input.fecha,
+      time: input.hora,
+      clientName: input.nombre_cliente,
+      phone: ctx.conversation.channel === 'whatsapp' ? phoneFromHandle(ctx.conversation.contactHandle) : undefined,
+      reference: `zv-${ctx.conversation.id}-${input.fecha}-${input.hora.replace(':', '')}`,
+    })
+    await addAppointment({
+      businessId: ctx.business.id,
+      conversationId: ctx.conversation.id,
+      serviceId: null,
+      serviceName: service.name,
+      professionalName: pick.providerName,
+      contactName: input.nombre_cliente,
+      contactHandle: ctx.conversation.contactHandle,
+      startsAt: buildLocal(input.fecha, input.hora),
+      durationMinutes: service.duration ?? 30,
+    })
+    await markStage(ctx, 'ganado')
+    return `Hora agendada en la agenda del negocio: ${service.name} con ${pick.providerName} el ${formatDateLabel(input.fecha)} a las ${input.hora}, a nombre de ${input.nombre_cliente}. Confírmaselo al cliente, diciéndole quién lo atiende.`
+  } catch (error) {
+    if (error instanceof AgendaProError) return `No se pudo reservar (${error.message}). Dile al cliente que le confirmas la hora a la brevedad.`
+    throw error
+  }
 }
 
 async function runConsultarCatalogo(

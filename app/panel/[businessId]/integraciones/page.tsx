@@ -44,10 +44,117 @@ function CopyField({ value }: { value: string }) {
   )
 }
 
+function AgendaProCard({ businessId }: { businessId: string }) {
+  const [status, setStatus] = useState<{ connected: boolean; locationName: string | null } | null>(null)
+  const [open, setOpen] = useState(false)
+  const [apiKey, setApiKey] = useState('')
+  const [locations, setLocations] = useState<{ id: number; name: string }[] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    fetch(`/api/businesses/${businessId}/agendapro`)
+      .then((r) => r.json())
+      .then(setStatus)
+  }, [businessId])
+
+  async function connect(locationId?: number) {
+    setBusy(true)
+    setError(null)
+    const r = await fetch(`/api/businesses/${businessId}/agendapro`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apiKey, ...(locationId ? { locationId } : {}) }),
+    })
+    const d = await r.json()
+    setBusy(false)
+    if (!r.ok) return setError(d.error ?? 'No se pudo conectar.')
+    if (d.locations) return setLocations(d.locations)
+    setStatus(d)
+    setOpen(false)
+    setApiKey('')
+    setLocations(null)
+  }
+
+  async function disconnect() {
+    if (!confirm('¿Desconectar AgendaPro? El agente vuelve a usar la agenda de ZeroVisto.')) return
+    const r = await fetch(`/api/businesses/${businessId}/agendapro`, { method: 'DELETE' })
+    if (r.ok) setStatus(await r.json())
+  }
+
+  return (
+    <section className="mt-4 rounded-lg border border-gray-800 p-4">
+      <h2 className="font-medium text-white">🗓️ AgendaPro</h2>
+      <p className="mt-1 text-sm text-gray-400">
+        Si ya agendas en AgendaPro, el agente consulta tus horarios reales y deja la reserva allá mismo, con el profesional
+        que corresponda. Sin dos agendas.
+      </p>
+      {status?.connected ? (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <p className="text-sm text-gray-200">
+            Conectado <span className="ml-1 rounded-full bg-emerald-500/15 px-2 text-xs text-emerald-400">{status.locationName}</span>
+          </p>
+          <button onClick={disconnect} className="text-xs text-gray-500 hover:text-red-400">
+            Desconectar
+          </button>
+        </div>
+      ) : open ? (
+        <div className="mt-3 space-y-2">
+          <p className="text-xs text-gray-500">
+            En AgendaPro: Configuración → Integraciones → API, crea una clave (empieza con «apk_live_») y pégala aquí. Queda
+            guardada cifrada.
+          </p>
+          <input
+            type="password"
+            autoComplete="off"
+            value={apiKey}
+            onChange={(e) => setApiKey(e.target.value)}
+            placeholder="apk_live_…"
+            className="input w-full"
+          />
+          {locations ? (
+            <div className="space-y-1">
+              <p className="text-sm text-gray-300">¿Qué local atiende este agente?</p>
+              {locations.map((l) => (
+                <button
+                  key={l.id}
+                  disabled={busy}
+                  onClick={() => connect(l.id)}
+                  className="mr-2 rounded-md border border-gray-700 px-3 py-1.5 text-sm text-gray-200 hover:border-amber-500"
+                >
+                  {l.name}
+                </button>
+              ))}
+            </div>
+          ) : (
+            <button
+              disabled={busy || apiKey.trim().length < 8}
+              onClick={() => connect()}
+              className="rounded-md bg-amber-500 px-4 py-2 text-sm font-medium text-gray-950 hover:bg-amber-400 disabled:opacity-50"
+            >
+              {busy ? 'Revisando…' : 'Conectar'}
+            </button>
+          )}
+          {error && <p className="text-sm text-red-400">{error}</p>}
+        </div>
+      ) : (
+        status && (
+          <button
+            onClick={() => setOpen(true)}
+            className="mt-3 rounded-md bg-amber-500 px-4 py-2 text-sm font-medium text-gray-950 hover:bg-amber-400"
+          >
+            Conectar AgendaPro
+          </button>
+        )
+      )}
+    </section>
+  )
+}
+
 const UPCOMING = [
   { name: 'Plantillas de WhatsApp', why: 'Recordatorios y reactivación fuera de las 24 h' },
   { name: 'Mercado Libre', why: 'Preguntas y stock de tus publicaciones' },
-  { name: 'AgendaPro / Reservo', why: 'Si ya agendas ahí, el agente usa esa agenda' },
+  { name: 'Reservo · Medilink', why: 'Si ya agendas ahí, el agente usa esa agenda' },
   { name: 'Defontana · Nubox · Relbase', why: 'Stock y documentos desde tu ERP' },
   { name: 'Toteat · Fudo', why: 'Carta y pedidos del punto de venta del restaurante' },
   { name: 'HubSpot', why: 'Contactos y negocios al CRM' },
@@ -128,6 +235,8 @@ export default function IntegracionesPage() {
           Conectar una tienda
         </Link>
       </section>
+
+      <AgendaProCard businessId={businessId} />
 
       {feeds && (
         <>

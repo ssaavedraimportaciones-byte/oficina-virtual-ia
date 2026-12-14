@@ -544,6 +544,8 @@ export const INTEGRATIONS: { name: string; emoji: string; text: string; group: s
   { name: 'Google Sheets', emoji: '📊', text: 'Pedidos y contactos en tu planilla, siempre al día.', group: 'Oficina', status: 'live' },
   { name: 'Reservas de mesa', emoji: '🍽️', text: 'Dibuja tu salón y el agente reserva la mesa por chat.', group: 'Agenda', status: 'live' },
   { name: 'Seguimiento automático', emoji: '🔁', text: 'Retoma a quien no cerró y recuerda la hora agendada.', group: 'Ventas', status: 'live' },
+  { name: 'AgendaPro', emoji: '🗓️', text: 'Si ya agendas en AgendaPro, el agente consulta tus horas reales y reserva ahí mismo.', group: 'Agenda', status: 'live' },
+  { name: 'Informe mensual', emoji: '📈', text: 'Cada mes, por correo: conversaciones, horas, pedidos y el tiempo que no pasaste contestando.', group: 'Ventas', status: 'live' },
   { name: 'Tablero de ventas', emoji: '🎯', text: 'Cada cliente en su etapa, con vendedor a cargo y de dónde llegó.', group: 'Ventas', status: 'live' },
   { name: 'Campañas', emoji: '📣', text: 'Un mensaje a un grupo de clientes, por etapa o por canal.', group: 'Ventas', status: 'live' },
   { name: 'Khipu', emoji: '🏦', text: 'El cliente transfiere por un link y el pago se confirma solo.', group: 'Cobros', status: 'live' },
@@ -552,7 +554,7 @@ export const INTEGRATIONS: { name: string; emoji: string; text: string; group: s
   { name: 'Mercado Pago', emoji: '💳', text: 'El agente manda el link de pago y marca el pedido como pagado.', group: 'Cobros', status: 'live' },
   { name: 'Comprobantes', emoji: '🧾', text: 'Lee la foto de la transferencia y revisa monto y cuenta por ti.', group: 'Cobros', status: 'live' },
   { name: 'Shipit y Envíame', emoji: '🚚', text: 'Blue Express, Chilexpress y Starken: el seguimiento le llega al cliente.', group: 'Despachos', status: 'soon' },
-  { name: 'AgendaPro y Medilink', emoji: '🗓️', text: 'Si ya agendas ahí, el agente toma la hora en esa misma agenda.', group: 'Agenda', status: 'soon' },
+  { name: 'Medilink y Reservo', emoji: '🗓️', text: 'Si ya agendas ahí, el agente toma la hora en esa misma agenda.', group: 'Agenda', status: 'soon' },
   { name: 'Mercado Libre', emoji: '🏷️', text: 'Preguntas y stock de tus publicaciones, en el mismo lugar.', group: 'Tienda', status: 'soon' },
 ]
 
@@ -592,6 +594,14 @@ export const FAQ: { q: string; a: string }[] = [
   {
     q: '¿Puedo pagar la puesta en marcha en cuotas?',
     a: 'Sí. La pagas en 3 cuotas con tarjeta de crédito a través de Mercado Pago: por ejemplo, la de $150.000 queda en 3 cuotas de $50.000. La mensualidad se cobra mes a mes y no hay permanencia.',
+  },
+  {
+    q: '¿Sirve para una clínica, una consulta o un estudio jurídico?',
+    a: 'Sí, con cuidado especial: el agente pide solo lo necesario para agendar (nombre, servicio, horario y previsión), no pide diagnósticos ni detalles del caso, y nunca da indicaciones médicas ni asesoría legal. Las conversaciones quedan solo en la cuenta de tu negocio y puedes borrarlas desde el panel. El detalle está en nuestra política de privacidad.',
+  },
+  {
+    q: '¿Puedo pausarlo en temporada baja?',
+    a: 'Sí. Desde tu cuenta pausas el plan cuando quieras: mientras está en pausa no se te cobra y el agente no contesta solo. Lo reanudas con un clic y todo queda como estaba.',
   },
   {
     q: '¿Qué pasa si quiero dejarlo?',

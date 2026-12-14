@@ -12,7 +12,7 @@ export interface CalcTier {
 }
 
 export interface CalcPlan {
-  id: 'BASICO' | 'NEGOCIOS' | 'ILIMITADO'
+  id: 'INICIAL' | 'BASICO' | 'NEGOCIOS' | 'ILIMITADO'
   label: string
   monthly: number
   /** Locales que incluye; null = sin límite. */
@@ -34,7 +34,10 @@ export default function PreciosCalc({ tiers, plans, extraFee, waBase }: { tiers:
   const [locales, setLocales] = useState(1)
 
   const tier = tiers.find((t) => t.id === tierId) ?? tiers[0]
-  const plan = plans.find((p) => p.locales === null || p.locales >= locales) ?? plans[plans.length - 1]
+  // El Inicial no entra en la elección automática: es la opción para quien trabaja solo (ver abajo).
+  const regular = plans.filter((p) => p.id !== 'INICIAL')
+  const inicial = plans.find((p) => p.id === 'INICIAL')
+  const plan = regular.find((p) => p.locales === null || p.locales >= locales) ?? regular[regular.length - 1]
   const extras = locales - 1
   const setup = tier.fee + extras * extraFee
   const many = locales >= MAX_LOCALES
@@ -107,6 +110,12 @@ export default function PreciosCalc({ tiers, plans, extraFee, waBase }: { tiers:
           <p className="zv-pc-detail">
             Plan {plan.label}: {plan.locales === null ? 'locales sin límite' : plan.locales === 1 ? '1 local' : `hasta ${plan.locales} locales`}, {repliesText}.
           </p>
+          {locales === 1 && inicial && (
+            <p className="zv-pc-detail">
+              ¿Trabajas solo y te escriben poco? Plan {inicial.label}: <strong>{clp(inicial.monthly)}/mes</strong>
+              {inicial.replies !== null ? ` con ${inicial.replies.toLocaleString('es-CL')} respuestas al mes` : ''}.
+            </p>
+          )}
         </div>
         <p className="zv-pc-iva">IVA incluido · puesta en marcha en cuotas · sin permanencia</p>
         <a href={wa} target="_blank" rel="noopener noreferrer" className="zv-btn" data-magnetic data-cursor="Contratar">

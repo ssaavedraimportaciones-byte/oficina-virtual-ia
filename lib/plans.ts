@@ -16,10 +16,10 @@ export type { SetupTier }
  */
 export type PlanName = Plan
 
-export const PLAN_ORDER = ['FREE', 'BASICO', 'NEGOCIOS', 'ILIMITADO'] as const satisfies readonly PlanName[]
+export const PLAN_ORDER = ['FREE', 'INICIAL', 'BASICO', 'NEGOCIOS', 'ILIMITADO'] as const satisfies readonly PlanName[]
 
 /** Los tres planes que se pagan en Stripe, de menor a mayor. FREE no se cobra. */
-export const PAID_PLANS = ['BASICO', 'NEGOCIOS', 'ILIMITADO'] as const satisfies readonly PlanName[]
+export const PAID_PLANS = ['INICIAL', 'BASICO', 'NEGOCIOS', 'ILIMITADO'] as const satisfies readonly PlanName[]
 export type PaidPlan = (typeof PAID_PLANS)[number]
 
 const RANK: Record<PlanName, number> = Object.fromEntries(PLAN_ORDER.map((p, i) => [p, i])) as Record<
@@ -35,6 +35,7 @@ export function comparePlans(a: PlanName, b: PlanName): number {
 /** Negocios propios que permite cada plan. `null` = sin límite. */
 export const BUSINESS_LIMIT: Record<PlanName, number | null> = {
   FREE: 1,
+  INICIAL: 1,
   BASICO: 1,
   NEGOCIOS: 3,
   ILIMITADO: null,
@@ -42,6 +43,8 @@ export const BUSINESS_LIMIT: Record<PlanName, number | null> = {
 
 export const PLAN_LABEL: Record<PlanName, string> = {
   FREE: 'Sin plan contratado',
+  // Lo pidieron en la encuesta los negocios de una sola persona (poco volumen).
+  INICIAL: 'Inicial',
   BASICO: 'Básico',
   // «Negocios» chocaba con «1 negocio / hasta 3 negocios» de las tarjetas: se leía como otra cosa.
   NEGOCIOS: 'Pro',
@@ -62,6 +65,7 @@ export const PLAN_LABEL: Record<PlanName, string> = {
  * cobrarse aparte. Cifras de comparadores, no de páginas oficiales.
  */
 export const PLAN_MONTHLY_CLP: Record<PaidPlan, number> = {
+  INICIAL: 29_000,
   BASICO: 49_000,
   NEGOCIOS: 89_000,
   ILIMITADO: 179_000,
@@ -125,6 +129,7 @@ export function setupFeeTotal(locales: number, firstAlreadyPaid = false, firstTi
 
 /** Variable de entorno que trae el Price de Stripe de cada plan pago. */
 export const PLAN_PRICE_ENV: Record<PaidPlan, string> = {
+  INICIAL: 'STRIPE_PRICE_ID_INICIAL',
   BASICO: 'STRIPE_PRICE_ID_BASICO',
   NEGOCIOS: 'STRIPE_PRICE_ID_NEGOCIOS',
   ILIMITADO: 'STRIPE_PRICE_ID_ILIMITADO',

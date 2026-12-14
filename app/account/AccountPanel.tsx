@@ -89,6 +89,19 @@ export default function AccountPanel({ profile }: { profile: UserProfile }) {
   }
 
   const isPaid = profile.plan !== 'FREE'
+  const [paused, setPaused] = useState(Boolean(profile.planPausedAt))
+
+  async function togglePause() {
+    const pausar = !paused
+    if (pausar && !confirm('¿Pausar tu plan? Mercado Pago deja de cobrarte y tu agente deja de contestar solo hasta que lo reanudes. Tus datos y tu número quedan intactos.')) return
+    setBillingBusy(true)
+    setBillingError(null)
+    const res = await fetch('/api/billing/pausa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pausar }) })
+    const data = await res.json().catch(() => ({}))
+    setBillingBusy(false)
+    if (!res.ok) return setBillingError(data.error ?? 'No se pudo cambiar la pausa')
+    setPaused(data.paused)
+  }
 
   return (
     <div className="mt-8 flex flex-col gap-8">
@@ -102,6 +115,7 @@ export default function AccountPanel({ profile }: { profile: UserProfile }) {
           >
             {PLAN_LABEL[profile.plan]}
             {!isPaid && ` (${BUSINESS_LIMIT.FREE} negocio)`}
+            {isPaid && paused && ' · en pausa'}
           </span>
         </div>
 
@@ -114,6 +128,22 @@ export default function AccountPanel({ profile }: { profile: UserProfile }) {
             >
               {billingBusy ? 'Abriendo…' : 'Gestionar o cambiar de plan'}
             </button>
+            {profile.canPause && (
+              <div className="mt-4 rounded-md border border-gray-800 p-3">
+                <p className="text-xs text-gray-400">
+                  {paused
+                    ? 'Tu plan está en pausa: no se te cobra y el agente no contesta solo. A quien escribe le avisa que una persona le responde.'
+                    : '¿Temporada baja? Pausa el plan: no se te cobra mientras tanto y lo reanudas cuando quieras, con todo como estaba.'}
+                </p>
+                <button
+                  onClick={togglePause}
+                  disabled={billingBusy}
+                  className="mt-2 rounded-md border border-gray-700 px-3 py-1.5 text-xs text-gray-200 hover:border-amber-500 disabled:opacity-50"
+                >
+                  {paused ? 'Reanudar mi plan' : 'Pausar mi plan'}
+                </button>
+              </div>
+            )}
             {profile.unbilledBusinesses > 0 && (
               <p className="mt-2 text-xs text-gray-500">
                 Tienes {profile.unbilledBusinesses}{' '}

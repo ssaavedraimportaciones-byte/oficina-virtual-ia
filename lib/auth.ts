@@ -169,6 +169,10 @@ export interface UserProfile {
   email: string
   emailVerifiedAt: string | null
   plan: Plan
+  /** Fecha en que se pausó el plan (temporada baja); null = activo. */
+  planPausedAt: string | null
+  /** El plan se cobra por Mercado Pago (se puede pausar desde la cuenta). */
+  canPause: boolean
   totpEnabled: boolean
   /** Negocios propios cuya implementación todavía no se pagó: eso es lo que se le cobra en el próximo checkout. */
   unbilledBusinesses: number
@@ -189,6 +193,8 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
     email: user.email,
     emailVerifiedAt: user.emailVerifiedAt?.toISOString() ?? null,
     plan: user.plan,
+    planPausedAt: user.planPausedAt?.toISOString() ?? null,
+    canPause: Boolean(user.mpPreapprovalId),
     totpEnabled: Boolean(user.totpEnabledAt),
     unbilledBusinesses: owned.filter((m) => !m.business.setupFeePaidAt).length,
   }

@@ -210,6 +210,7 @@ export async function getBillingOverview(now: Date = new Date()): Promise<Billin
       users: users.length,
       byPlan: {
         FREE: users.filter((u) => u.plan === 'FREE').length,
+        INICIAL: users.filter((u) => u.plan === 'INICIAL').length,
         BASICO: users.filter((u) => u.plan === 'BASICO').length,
         NEGOCIOS: users.filter((u) => u.plan === 'NEGOCIOS').length,
         ILIMITADO: users.filter((u) => u.plan === 'ILIMITADO').length,

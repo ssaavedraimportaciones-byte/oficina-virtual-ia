@@ -5,7 +5,7 @@ import { createUpgradeCheckout } from '@/lib/billing'
 import { createPlanSubscription, createSetupPaymentLink, mpPlatformConfigured } from '@/lib/mpPlatform'
 import { requireUser } from '@/lib/authz'
 import { prisma } from '@/lib/db'
-import { PAID_PLANS } from '@/lib/plans'
+import { OFFERED_PLANS, PAID_PLANS } from '@/lib/plans'
 
 const checkoutSchema = z.object({ plan: z.enum(PAID_PLANS) })
 
@@ -14,8 +14,8 @@ export async function POST(request: NextRequest) {
   if (user instanceof NextResponse) return user
 
   const parsed = checkoutSchema.safeParse(await request.json().catch(() => null))
-  if (!parsed.success) {
-    return NextResponse.json({ error: `Elige uno de estos planes: ${PAID_PLANS.join(', ')}` }, { status: 400 })
+  if (!parsed.success || !OFFERED_PLANS.includes(parsed.data.plan)) {
+    return NextResponse.json({ error: `Elige uno de estos planes: ${OFFERED_PLANS.join(', ')}` }, { status: 400 })
   }
 
   const row = await prisma.user.findUniqueOrThrow({ where: { id: user.id } })

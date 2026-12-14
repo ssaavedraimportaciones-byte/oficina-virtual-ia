@@ -1,7 +1,7 @@
 import { COMPANY_SALES_WHATSAPP } from '@/lib/legal'
 import {
   BUSINESS_LIMIT,
-  PAID_PLANS,
+  OFFERED_PLANS,
   PLAN_LABEL,
   PLAN_MONTHLY_CLP,
   SETUP_FEE_BY_TIER,
@@ -39,7 +39,7 @@ export default function Precios() {
     example: SETUP_TIER_EXAMPLE[id],
     fee: SETUP_FEE_BY_TIER[id],
   }))
-  const plans: CalcPlan[] = PAID_PLANS.map((id) => ({
+  const plans: CalcPlan[] = OFFERED_PLANS.map((id) => ({
     id,
     label: PLAN_LABEL[id],
     monthly: PLAN_MONTHLY_CLP[id],

@@ -6,3 +6,6 @@ ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "planPausedAt" TIMESTAMP(3);
 
 -- Informe mensual: último mes enviado
 ALTER TABLE "businesses" ADD COLUMN IF NOT EXISTS "monthlyReportSentFor" TEXT;
+
+-- Historial de pausas (máximo 3 meses de pausa al año)
+ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "planPauseHistory" JSONB;

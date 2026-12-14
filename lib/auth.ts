@@ -1,3 +1,4 @@
+import { MAX_PAUSE_DAYS, pauseDaysUsed } from './pausaReglas'
 import { createHash, randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'crypto'
 import { cookies } from 'next/headers'
 import { prisma } from './db'
@@ -173,6 +174,8 @@ export interface UserProfile {
   planPausedAt: string | null
   /** El plan se cobra por Mercado Pago (se puede pausar desde la cuenta). */
   canPause: boolean
+  /** Días de pausa que le quedan en los últimos 12 meses (tope 90). */
+  pauseDaysLeft: number
   totpEnabled: boolean
   /** Negocios propios cuya implementación todavía no se pagó: eso es lo que se le cobra en el próximo checkout. */
   unbilledBusinesses: number
@@ -195,6 +198,7 @@ export async function getUserProfile(userId: string): Promise<UserProfile | null
     plan: user.plan,
     planPausedAt: user.planPausedAt?.toISOString() ?? null,
     canPause: Boolean(user.mpPreapprovalId),
+    pauseDaysLeft: Math.max(0, MAX_PAUSE_DAYS - pauseDaysUsed(user.planPauseHistory, user.planPausedAt)),
     totpEnabled: Boolean(user.totpEnabledAt),
     unbilledBusinesses: owned.filter((m) => !m.business.setupFeePaidAt).length,
   }

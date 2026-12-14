@@ -22,6 +22,14 @@ export const PLAN_ORDER = ['FREE', 'INICIAL', 'BASICO', 'NEGOCIOS', 'ILIMITADO']
 export const PAID_PLANS = ['INICIAL', 'BASICO', 'NEGOCIOS', 'ILIMITADO'] as const satisfies readonly PlanName[]
 export type PaidPlan = (typeof PAID_PLANS)[number]
 
+/**
+ * El plan Inicial está listo pero no se ofrece hasta que se defina su precio:
+ * no aparece en la landing, en Mi cuenta ni se puede contratar.
+ */
+export const PLAN_INICIAL_ON = false
+/** Los planes que se pueden contratar hoy. */
+export const OFFERED_PLANS: readonly PaidPlan[] = PAID_PLANS.filter((p) => p !== 'INICIAL' || PLAN_INICIAL_ON)
+
 const RANK: Record<PlanName, number> = Object.fromEntries(PLAN_ORDER.map((p, i) => [p, i])) as Record<
   PlanName,
   number

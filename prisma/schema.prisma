@@ -63,6 +63,8 @@ model User {
   /// Plan en pausa (temporada baja): no se cobra y el agente no contesta solo
   /// hasta que se reanuda. null = activo.
   planPausedAt         DateTime?
+  /// Pausas ya cerradas [{ from, to }] (ISO), para el tope de 3 meses al año.
+  planPauseHistory     Json?
 
   /// Secreto TOTP cifrado (ver lib/secrets.ts). null = 2FA desactivado.
   totpSecret    String?

@@ -5,6 +5,7 @@ import { expireAllUnpaidOrders } from '@/lib/payments'
 import { syncDueConnections } from '@/lib/integrations/connections'
 import { runCampaigns } from '@/lib/campanas'
 import { runMonthlyReports } from '@/lib/informeMensual'
+import { resumeExpiredPauses } from '@/lib/pausaPlan'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -50,7 +51,12 @@ async function handle(request: NextRequest) {
     console.error('[cron] informe mensual:', error)
     return { sent: 0 }
   })
-  return NextResponse.json({ ok: true, expired, synced, campaigns, reports, ...result })
+  // Pausas que llegaron al tope de 3 meses: se reanudan solas.
+  const resumed = await resumeExpiredPauses().catch((error) => {
+    console.error('[cron] reanudar pausas:', error)
+    return 0
+  })
+  return NextResponse.json({ ok: true, expired, synced, campaigns, reports, resumed, ...result })
 }
 
 export const GET = handle

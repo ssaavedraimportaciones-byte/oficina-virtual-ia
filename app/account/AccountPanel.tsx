@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import type { UserProfile } from '@/lib/auth'
-import { BUSINESS_LIMIT, PAID_PLANS, PLAN_LABEL, PLAN_MONTHLY_CLP, SETUP_FEE_CLP, SETUP_FEE_EXTRA_CLP, type PaidPlan } from '@/lib/plans'
+import { BUSINESS_LIMIT, OFFERED_PLANS, PLAN_LABEL, PLAN_MONTHLY_CLP, SETUP_FEE_CLP, SETUP_FEE_EXTRA_CLP, type PaidPlan } from '@/lib/plans'
 import SessionsSection from './SessionsSection'
 import TwoFactorSection from './TwoFactorSection'
 
@@ -132,12 +132,12 @@ export default function AccountPanel({ profile }: { profile: UserProfile }) {
               <div className="mt-4 rounded-md border border-gray-800 p-3">
                 <p className="text-xs text-gray-400">
                   {paused
-                    ? 'Tu plan está en pausa: no se te cobra y el agente no contesta solo. A quien escribe le avisa que una persona le responde.'
-                    : '¿Temporada baja? Pausa el plan: no se te cobra mientras tanto y lo reanudas cuando quieras, con todo como estaba.'}
+                    ? `Tu plan está en pausa: no se te cobra y el agente no contesta solo. A quien escribe le avisa que una persona le responde. Se reanuda sola al cumplir 3 meses de pausa en el año.`
+                    : `¿Temporada baja? Pausa el plan: no se te cobra mientras tanto y lo reanudas cuando quieras, con todo como estaba. Hasta 3 meses al año (te quedan ${profile.pauseDaysLeft} días).`}
                 </p>
                 <button
                   onClick={togglePause}
-                  disabled={billingBusy}
+                  disabled={billingBusy || (!paused && profile.pauseDaysLeft <= 0)}
                   className="mt-2 rounded-md border border-gray-700 px-3 py-1.5 text-xs text-gray-200 hover:border-amber-500 disabled:opacity-50"
                 >
                   {paused ? 'Reanudar mi plan' : 'Pausar mi plan'}
@@ -166,7 +166,7 @@ export default function AccountPanel({ profile }: { profile: UserProfile }) {
                 ` Al elegir un plan se te cobra la de ${profile.unbilledBusinesses === 1 ? 'tu negocio actual' : `tus ${profile.unbilledBusinesses} negocios`}.`}
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              {PAID_PLANS.map((plan) => {
+              {OFFERED_PLANS.map((plan) => {
                 const limit = BUSINESS_LIMIT[plan]
                 return (
                   <div key={plan} className="rounded-lg border border-gray-800 p-4">

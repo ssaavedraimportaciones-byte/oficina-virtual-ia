@@ -130,7 +130,7 @@ export const CHAPTERS: Chapter[] = [
     time: '02:31',
     kicker: 'Una clienta molesta',
     title: 'Ana reclama. El agente la calma y te avisa.',
-    body: 'No discute ni inventa: le dice que una persona la va a atender, se hace a un lado y te manda el motivo por correo.',
+    body: 'No discute ni inventa: le dice que una persona la va a atender, se hace a un lado y te avisa en el panel con el motivo.',
     vertical: 'Avisa',
   },
   {
@@ -189,7 +189,7 @@ export const FLIGHTS: Flight[] = [
   { id: 'f6', from: 'shop', to: 'ana', kind: 'agent', label: 'ZeroVisto responde por Uñas Bella', text: msg('m10') },
   { id: 'f7', from: 'ana', to: 'shop', kind: 'contact', label: 'Ana · tu clienta', text: msg('m11') },
   { id: 'f8', from: 'shop', to: 'ana', kind: 'agent', label: 'ZeroVisto responde por Uñas Bella', text: msg('m12') },
-  { id: 'f9', from: 'shop', to: 'owner', kind: 'mail', label: 'Correo para Caro', text: '' },
+  { id: 'f9', from: 'shop', to: 'owner', kind: 'mail', label: 'Aviso para Caro', text: '' },
   { id: 'f10', from: 'owner', to: 'ana', kind: 'human', label: 'Caro, la dueña · desde el panel', text: msg('m13') },
 ]
 
@@ -508,14 +508,14 @@ export const STEPS = [
     title: 'Cárgale tu información',
     text: 'Precios, horarios, servicios y productos. Sube tu carta en foto, PDF o Excel. El agente solo afirma lo que cargaste.',
   },
-  { title: 'Conectamos tus canales', text: 'Dejamos tu WhatsApp e Instagram conectados y verificados. Antes lo pruebas en el simulador, escribiendo como si fueras el cliente.' },
+  { title: 'Conectamos tus canales', text: 'Dejamos tu WhatsApp conectado y verificado. Antes lo pruebas en el simulador, escribiendo como si fueras el cliente.' },
   { title: 'Tú te dedicas a tu negocio', text: 'El agente atiende. Tú recibes las horas agendadas, los pedidos registrados y los casos que necesitan a una persona.' },
 ]
 
 export const GUARDRAILS = [
   { title: 'No inventa', text: 'Solo afirma lo que cargaste: precios, horarios, servicios, stock. Si no lo sabe, lo dice o pasa el caso.' },
   { title: 'Se detiene cuando corresponde', text: 'Si el cliente reclama o pide una persona, el agente se pausa. Tú respondes desde el panel y se lo devuelves cuando quieras.' },
-  { title: 'Tiene tope mensual', text: 'Cada plan incluye una cantidad de respuestas al mes y la ves en tu resumen. Si se agota, tu cliente recibe un aviso en vez de quedar en visto, y tú, un correo.' },
+  { title: 'Tiene tope mensual', text: 'Cada plan incluye una cantidad de respuestas al mes y la ves en tu resumen. Si se agota, tu cliente recibe un aviso en vez de quedar en visto, y tú, un aviso en tu panel.' },
   { title: 'Si algo falla, avisa', text: 'Si la IA se cae o la plataforma entra en mantención, tu cliente recibe un mensaje claro. Sus mensajes quedan guardados para tu equipo.' },
 ]
 
@@ -533,19 +533,18 @@ export const MULTI = [
 export type IntegrationStatus = 'live' | 'soon'
 export const INTEGRATIONS: { name: string; emoji: string; text: string; group: string; status: IntegrationStatus }[] = [
   { name: 'WhatsApp Business', emoji: '💬', text: 'Atiende donde ya te escriben.', group: 'Canales', status: 'live' },
-  { name: 'Instagram', emoji: '📸', text: 'Responde los mensajes directos.', group: 'Canales', status: 'live' },
   { name: 'Notas de voz', emoji: '🎤', text: 'Escucha los audios que manda el cliente y le responde.', group: 'Canales', status: 'live' },
   { name: 'Shopify', emoji: '🛍️', text: 'Productos, tallas y stock al día, cada hora.', group: 'Tienda', status: 'live' },
   { name: 'Jumpseller', emoji: '🛒', text: 'Importa productos, precios y stock desde tu tienda.', group: 'Tienda', status: 'live' },
   { name: 'WooCommerce', emoji: '🧩', text: 'Importa tu catálogo y precios desde tu tienda WordPress.', group: 'Tienda', status: 'live' },
   { name: 'Tiendanube', emoji: '☁️', text: 'Catálogo, variantes y precios de oferta sincronizados.', group: 'Tienda', status: 'live' },
-  { name: 'Bsale', emoji: '📦', text: 'Precios con IVA y stock de todas tus sucursales.', group: 'Stock y boletas', status: 'live' },
+  { name: 'Bsale', emoji: '📦', text: 'Precios con IVA y stock de todas tus sucursales.', group: 'Stock', status: 'live' },
   { name: 'Google Calendar', emoji: '📅', text: 'Las horas que toma el agente llegan a tu calendario.', group: 'Agenda', status: 'live' },
   { name: 'Google Sheets', emoji: '📊', text: 'Pedidos y contactos en tu planilla, siempre al día.', group: 'Oficina', status: 'live' },
   { name: 'Reservas de mesa', emoji: '🍽️', text: 'Dibuja tu salón y el agente reserva la mesa por chat.', group: 'Agenda', status: 'live' },
   { name: 'Seguimiento automático', emoji: '🔁', text: 'Retoma a quien no cerró y recuerda la hora agendada.', group: 'Ventas', status: 'live' },
   { name: 'AgendaPro', emoji: '🗓️', text: 'Si ya agendas en AgendaPro, el agente consulta tus horas reales y reserva ahí mismo.', group: 'Agenda', status: 'live' },
-  { name: 'Informe mensual', emoji: '📈', text: 'Cada mes, por correo: conversaciones, horas, pedidos y el tiempo que no pasaste contestando.', group: 'Ventas', status: 'live' },
+  { name: 'Informe mensual', emoji: '📈', text: 'Cada mes en tu panel: conversaciones, horas, pedidos y el tiempo que no pasaste contestando.', group: 'Ventas', status: 'live' },
   { name: 'Tablero de ventas', emoji: '🎯', text: 'Cada cliente en su etapa, con vendedor a cargo y de dónde llegó.', group: 'Ventas', status: 'live' },
   { name: 'Campañas', emoji: '📣', text: 'Un mensaje a un grupo de clientes, por etapa o por canal.', group: 'Ventas', status: 'live' },
   { name: 'Khipu', emoji: '🏦', text: 'El cliente transfiere por un link y el pago se confirma solo.', group: 'Cobros', status: 'live' },
@@ -553,9 +552,6 @@ export const INTEGRATIONS: { name: string; emoji: string; text: string; group: s
   { name: 'Carta en foto, PDF o Excel', emoji: '📄', text: 'Sube tu carta como la tengas: productos y precios se cargan solos.', group: 'Catálogo', status: 'live' },
   { name: 'Mercado Pago', emoji: '💳', text: 'El agente manda el link de pago y marca el pedido como pagado.', group: 'Cobros', status: 'live' },
   { name: 'Comprobantes', emoji: '🧾', text: 'Lee la foto de la transferencia y revisa monto y cuenta por ti.', group: 'Cobros', status: 'live' },
-  { name: 'Shipit y Envíame', emoji: '🚚', text: 'Blue Express, Chilexpress y Starken: el seguimiento le llega al cliente.', group: 'Despachos', status: 'soon' },
-  { name: 'Medilink y Reservo', emoji: '🗓️', text: 'Si ya agendas ahí, el agente toma la hora en esa misma agenda.', group: 'Agenda', status: 'soon' },
-  { name: 'Mercado Libre', emoji: '🏷️', text: 'Preguntas y stock de tus publicaciones, en el mismo lugar.', group: 'Tienda', status: 'soon' },
 ]
 
 /**
@@ -593,7 +589,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: '¿Puedo pagar la puesta en marcha en cuotas?',
-    a: 'Sí. La pagas en 3 cuotas con tarjeta de crédito a través de Mercado Pago: por ejemplo, la de $150.000 queda en 3 cuotas de $50.000. La mensualidad se cobra mes a mes y no hay permanencia.',
+    a: `Sí. La pagas en 3 cuotas con tarjeta de crédito: por ejemplo, la de $${SETUP_FEE_BY_TIER.SIMPLE.toLocaleString('es-CL')} queda en 3 cuotas de $${Math.round(SETUP_FEE_BY_TIER.SIMPLE / 3).toLocaleString('es-CL')}. La mensualidad se cobra mes a mes y no hay permanencia.`,
   },
   {
     q: '¿Sirve para una clínica, una consulta o un estudio jurídico?',
@@ -601,7 +597,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: '¿Puedo pausarlo en temporada baja?',
-    a: 'Sí. Desde tu cuenta pausas el plan cuando quieras: mientras está en pausa no se te cobra y el agente no contesta solo. Lo reanudas con un clic y todo queda como estaba.',
+    a: 'Sí, hasta 3 meses al año. Nos avisas por WhatsApp y lo pausamos: mientras está en pausa no se te cobra y el agente no contesta solo. Cuando quieras lo reanudamos y todo queda como estaba.',
   },
   {
     q: '¿Qué pasa si quiero dejarlo?',

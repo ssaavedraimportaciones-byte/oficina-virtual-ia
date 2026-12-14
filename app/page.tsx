@@ -56,7 +56,7 @@ function Hero() {
         <div className="zv-hero-grid">
           <div className="zv-hero-main">
             <p className="zv-label zv-hero-k">
-              Atención con IA para WhatsApp e Instagram
+              Atención con IA para WhatsApp
             </p>
             <h1 id="zv-hero-title" className="zv-h1">
               <SplitWords text="Más horas agendadas. Cero clientes en visto." accent={[2, 6]} breakAfter={[2]} />
@@ -64,8 +64,8 @@ function Hero() {
           </div>
           <div className="zv-hero-side">
             <p className="zv-lead">
-              Tu WhatsApp e Instagram contestan en segundos, <strong>24/7</strong>, también los audios y los mensajes
-              directos: agendan horas, reservan mesas y toman pedidos aunque estés ocupado o ya hayas cerrado.
+              Tu WhatsApp contesta en segundos, <strong>24/7</strong>, también los audios: agenda horas, reserva mesas
+              y toma pedidos aunque estés ocupado o ya hayas cerrado.
             </p>
             <div className="zv-cta-row">
               <a href="#demo" className="zv-btn" data-magnetic data-cursor="Probar">
@@ -286,20 +286,6 @@ function Integraciones() {
             </li>
           ))}
         </ul>
-        {/* Lo que viene, en una línea: se nombra sin disfrazarlo de disponible */}
-        <div className="zv-integra-soon" data-reveal>
-          <p className="zv-label" data-reveal-item>
-            En camino
-          </p>
-          <ul data-reveal-item>
-            {INTEGRATIONS.filter((it) => it.status === 'soon').map((it) => (
-              <li key={it.name} title={it.text}>
-                <Icon name={it.name} size={15} />
-                {it.name}
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
     </section>
   )
@@ -476,7 +462,7 @@ function Footer() {
         <div className="zv-foot-brand">
           <p className="zv-foot-name">{BRAND.name}</p>
           <p className="zv-foot-claim">{BRAND.tagline}</p>
-          <p className="zv-foot-claim">Agentes de IA para negocios chilenos, en WhatsApp e Instagram.</p>
+          <p className="zv-foot-claim">Agentes de IA para negocios chilenos, en WhatsApp.</p>
           <p className="zv-foot-claim zv-foot-legal">{COMPANY.legalName}</p>
         </div>
         <nav aria-label="Secciones">
@@ -533,12 +519,12 @@ function HomeJsonLd() {
       },
       {
         '@type': 'Service',
-        name: 'Agente de IA para WhatsApp e Instagram',
-        serviceType: 'Atención y ventas automatizadas por WhatsApp e Instagram con inteligencia artificial',
+        name: 'Agente de IA para WhatsApp',
+        serviceType: 'Atención y ventas automatizadas por WhatsApp con inteligencia artificial',
         provider: { '@type': 'Organization', name: BRAND.name, url: site },
         areaServed: { '@type': 'Country', name: 'Chile' },
         description:
-          'Agente de IA que atiende WhatsApp e Instagram: responde al instante, agenda horas, toma pedidos y cobra, y deriva a una persona cuando hace falta.',
+          'Agente de IA que atiende WhatsApp: responde al instante, agenda horas, toma pedidos y cobra, y deriva a una persona cuando hace falta.',
       },
     ],
   }

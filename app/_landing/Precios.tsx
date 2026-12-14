@@ -19,7 +19,7 @@ const clp = (n: number) => `$${n.toLocaleString('es-CL')}`
 const TIER_COPY: Record<CalcTier['id'], { title: string; desc: string }> = {
   SIMPLE: { title: 'Atender y agendar', desc: 'Responde, agenda horas o toma pedidos.' },
   ESTANDAR: { title: 'Atender, vender y cobrar', desc: 'Además cobra por el chat y avisa cuando se acaba el stock.' },
-  AVANZADO: { title: 'Restaurante completo', desc: 'Reservas de mesa, pedidos, cobros, WhatsApp e Instagram juntos.' },
+  AVANZADO: { title: 'Restaurante completo', desc: 'Reservas de mesa en el plano del local, pedidos y cobros.' },
 }
 
 /**

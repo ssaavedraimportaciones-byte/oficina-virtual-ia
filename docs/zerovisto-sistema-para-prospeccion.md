@@ -11,12 +11,12 @@
 
 ## 1. Qué es ZeroVisto, en una frase
 
-**ZeroVisto es un agente de inteligencia artificial que atiende el WhatsApp y el Instagram de un negocio chileno las 24 horas: responde en segundos, agenda horas, reserva mesas, toma pedidos y cobra, para que ningún cliente quede "en visto" y se vaya con la competencia.**
+**ZeroVisto es un agente de inteligencia artificial que atiende el WhatsApp de un negocio chileno las 24 horas: responde en segundos, agenda horas, reserva mesas, toma pedidos y cobra, para que ningún cliente quede "en visto" y se vaya con la competencia.**
 
 - Marca: ZeroVisto ("Cero clientes en visto").
 - Sitio: https://zerovistochile.com
 - Empresa: ZERO SYSTEM TECHNOLOGIES SpA, RUT 78.532.482-K, Quilpué, Región de Valparaíso, Chile.
-- Mercado: pymes y comercios de Chile que atienden clientes por WhatsApp o Instagram.
+- Mercado: pymes y comercios de Chile que atienden clientes por WhatsApp.
 - Idioma del agente: español de Chile, de "tú" (nunca voseo argentino), con trato cercano o formal según el negocio.
 
 ## 2. El problema que resuelve (el dolor del prospecto)
@@ -42,7 +42,7 @@ Beneficios que se comunican:
 |---|---|
 | Ahorro de personal | Las preguntas de siempre (precio, horario, dirección, stock) las contesta el agente. El equipo deja de vivir pegado al teléfono. |
 | Ventas fuera de horario | El cliente que escribe a las 23:47 no se va con la competencia. |
-| Respuesta al tiro | Segundos, no horas. Menos clientes aburridos de esperar. |
+| Respuesta en segundos | Segundos, no horas. Menos clientes aburridos de esperar. |
 | Agenda y pedidos en orden | Todo registrado en el panel. Nada de libretas, capturas de pantalla ni mensajes perdidos. |
 | Misma información para todos | Los mismos precios y condiciones para cada cliente, sin errores al copiar. |
 | Equipo solo en lo importante | Los reclamos y casos delicados llegan a una persona con todo el contexto. |
@@ -51,9 +51,8 @@ Beneficios que se comunican:
 
 ### 4.1 Canales
 - **WhatsApp Business** (API oficial de Meta, número verificado del negocio).
-- **Instagram** (mensajes directos).
 - **Notas de voz**: escucha y entiende los audios que manda el cliente.
-- WhatsApp e Instagram se atienden desde un solo panel.
+- Todas las conversaciones se atienden desde un solo panel.
 
 ### 4.2 Conversación con IA
 - Entiende lenguaje natural (no es un bot de botones ni un menú de opciones).
@@ -92,7 +91,7 @@ Beneficios que se comunican:
 - **Ticket de cocina**: pantalla de cocina que muestra e imprime el ticket de cada pedido pagado (impresora térmica de 80 mm o normal).
 - **Horario para recibir pedidos**: solo en horario de atención, con margen para recibir antes de abrir (por ejemplo, desde las 18:00 para preparar a las 19:00) o para dejar de recibir antes de cerrar.
 - **Inventario de materia prima con recetas y costos**: ingredientes, compras, recetas por producto. Cada venta descuenta lo que usa y el agente deja de ofrecer lo que no alcanza a prepararse. El panel muestra el costo y el margen de cada producto, las ventas, las compras y las mermas.
-- **Alertas**: aviso dentro del panel y correo cuando un ingrediente o producto se acaba o baja del mínimo.
+- **Alertas**: aviso dentro del panel cuando un ingrediente o producto se acaba o baja del mínimo.
 
 ### 4.8 Panel del negocio
 - Resumen del negocio de un vistazo (conversaciones, horas agendadas, pedidos, ventas, agotados, cupo usado).
@@ -107,23 +106,23 @@ Beneficios que se comunican:
 
 ## 5. Precios
 
-> **Cómo se presenta en la landing (dos pasos):** son dos pagos independientes. **Paso 1, cada mes**: la mensualidad depende de *cuántos negocios* atiende el cliente (Básico, Negocios, Ilimitado). **Paso 2, puesta en marcha (una sola vez)**: la puesta en marcha depende de *qué tiene que hacer el agente* (Simple, Estándar, Avanzado), **no del plan**. Las tres puestas en marcha se pueden combinar con cualquiera de los tres planes. Para un local con plan Básico: Simple $150.000 + $49.000/mes; Estándar $190.000 + $49.000/mes; Avanzado $250.000 + $49.000/mes.
+> **Cómo se presenta en la landing (dos pasos):** son dos pagos independientes. **Paso 1, cada mes**: la mensualidad depende de *cuántos locales* atiende el cliente (Básico, Pro, Ilimitado). **Paso 2, puesta en marcha (una sola vez)**: la puesta en marcha depende de *qué tiene que hacer el agente* (Simple, Estándar, Avanzado), **no del plan**. Las tres puestas en marcha se pueden combinar con cualquiera de los tres planes. Para un local con plan Básico: Simple $99.990 + $39.990/mes; Estándar $190.000 + $39.990/mes; Avanzado $250.000 + $39.990/mes. La puesta en marcha tiene la opción de pagarse en 3 cuotas con tarjeta.
 
 ### 5.1 Mensualidad (IVA incluido, sin permanencia)
-| Plan | Precio mensual | Negocios incluidos | Respuestas del agente al mes | Para quién |
+| Plan | Precio mensual | Locales incluidos | Respuestas del agente al mes | Para quién |
 |---|---|---|---|---|
-| **Básico** (recomendado) | **$49.000** | 1 | 1.500 | Un local que quiere dejar de perder clientes en visto |
+| **Básico** (recomendado) | **$39.990** | 1 | 1.500 | Un local que quiere dejar de perder clientes en visto |
 | **Pro** | **$89.000** | hasta 3 | 4.000 | Quien maneja más de un local o marca |
-| **Ilimitado** | **$179.000** | sin límite | 10.000 | Agencias y cadenas con muchos negocios |
+| **Ilimitado** | **$179.000** | sin límite | 10.000 | Agencias y cadenas con muchos locales |
 
-Todos los planes incluyen atención 24/7, agenda, reservas de mesa, pedidos, notas de voz, y WhatsApp e Instagram en un solo panel.
+Todos los planes incluyen atención 24/7, agenda, reservas de mesa, pedidos y notas de voz por WhatsApp, en un solo panel. En temporada baja el plan se puede pausar hasta 3 meses al año (a pedido, por WhatsApp).
 
-### 5.2 Implementación (pago único al empezar, IVA incluido)
+### 5.2 Puesta en marcha (pago único al empezar, IVA incluido, opción de 3 cuotas)
 | Nivel | Precio | Qué incluye | Negocios típicos |
 |---|---|---|---|
-| **Simple** | **$150.000** | Responde, agenda horas o toma pedidos por WhatsApp. Sin cobrar por el chat. | Peluquería, uñas, taller, consulta |
+| **Simple** | **$99.990** (o 3 × $33.330) | Responde, agenda horas o toma pedidos por WhatsApp. Sin cobrar por el chat. | Peluquería, uñas, taller, consulta |
 | **Estándar** (el más común) | **$190.000** | Lo anterior, y además cobra por el chat (transferencia o Mercado Pago) y avisa a la cocina o cuando se acaba el stock. | Food truck, tienda, pastelería, delivery |
-| **Avanzado** | **$250.000** | Restaurante completo: reservas de mesa en el plano del local, pedidos, cobros, y WhatsApp e Instagram juntos. | Restaurante con salón y terraza |
+| **Avanzado** | **$250.000** | Restaurante completo: reservas de mesa en el plano del local, pedidos y cobros. | Restaurante con salón y terraza |
 
 - Cada **local adicional** del mismo cliente: **$90.000** (se reutiliza la configuración).
 - La implementación incluye: conectar el WhatsApp y dejarlo verificado ante Meta, cargar la carta o servicios, precios, horarios y preguntas frecuentes, y probarlo junto al cliente antes de que hable con sus clientes.
@@ -131,8 +130,8 @@ Todos los planes incluyen atención 24/7, agenda, reservas de mesa, pedidos, not
 - **Sin permanencia**: se cancela cuando se quiera y se usa hasta el final del mes pagado. No hay devoluciones proporcionales.
 
 ### 5.3 Argumento de retorno
-- Si cada hora agendada o pedido le deja $20.000 al negocio, **el plan Básico se paga con 3 clientes que antes se perdían**.
-- Ejemplo completo: un food truck en plan Básico paga $190.000 una vez al empezar y después $49.000 al mes. Nada más.
+- Si cada hora agendada o pedido le deja $20.000 al negocio, **el plan Básico se paga con 2 clientes que antes se perdían**.
+- Ejemplo completo: un food truck en plan Básico paga $190.000 una vez al empezar (o 3 cuotas) y después $39.990 al mes. Nada más.
 - Referencia de mercado: herramientas de WhatsApp como Whaticket, Callbell, Kommo o Landbot cuestan unos USD 15 a 80 al mes sin contar el WhatsApp y, en varios casos, la IA se cobra aparte. Proveedores de agentes con IA a medida en Chile citan implementaciones desde unos $800.000 y mensualidades desde $300.000. Son cifras de comparadores y de proveedores; verifícalas en cada página antes de citarlas.
 
 ## 6. Cliente ideal (ICP)
@@ -149,13 +148,13 @@ Todos los planes incluyen atención 24/7, agenda, reservas de mesa, pedidos, not
 | Inmobiliaria | Requisitos, comisiones, zonas, agenda visitas | Simple |
 | Food truck / comida rápida / sushi / pizzas / completos / delivery | Carta, pedidos, cobro, cocina, horario de pedidos, inventario | Estándar |
 | Tienda / e-commerce / pastelería | Catálogo, stock, pedidos y cobro | Estándar |
-| Restaurante con salón o terraza | Reservas en el plano del local, pedidos, cobros, WhatsApp e Instagram | Avanzado |
+| Restaurante con salón o terraza | Reservas en el plano del local, pedidos y cobros | Avanzado |
 | Otro rubro | Plantilla general adaptable | Según lo que active |
 
 ### 6.2 Perfil
 - Ubicación: **Chile** (zona horaria de Chile, español chileno, pagos con transferencia chilena o Mercado Pago).
 - Tamaño: pyme o microempresa, de 1 a 3 locales (plan Básico o Negocios). Cadenas y agencias, plan Ilimitado.
-- Canal: **ya recibe clientes por WhatsApp o Instagram** (condición casi obligatoria).
+- Canal: **ya recibe clientes por WhatsApp** (condición casi obligatoria).
 - Quién decide: el dueño o dueña del local. Suele ser quien contesta el WhatsApp.
 
 ## 7. Señales para detectar un buen prospecto
@@ -173,7 +172,7 @@ Señales fuertes (positivas):
 10. Negocio activo y con movimiento (publicaciones recientes, reseñas recientes).
 
 Señales negativas (descalificar o bajar prioridad):
-- No usa WhatsApp ni Instagram para atender clientes (solo teléfono fijo o presencial).
+- No usa WhatsApp para atender clientes (solo teléfono fijo o presencial).
 - Ya tiene un sistema de reservas o pedidos online completo con chat atendido, y no muestra problemas de respuesta.
 - Negocio fuera de Chile.
 - Negocio cerrado o sin actividad reciente.
@@ -183,7 +182,7 @@ Señales negativas (descalificar o bajar prioridad):
 
 | Criterio | Puntos |
 |---|---|
-| Atiende por WhatsApp o Instagram (visible en bio, web o Maps) | 25 |
+| Atiende por WhatsApp (visible en bio, web o Maps) | 25 |
 | Rubro de la tabla 6.1 | 15 |
 | Señales de respuesta lenta o mensajes sin contestar (reseñas, comentarios) | 15 |
 | Horario acotado (cierra temprano o fines de semana) | 10 |
@@ -226,7 +225,7 @@ Ganchos por rubro:
 ### 9.4 Objeciones frecuentes y respuesta
 | Objeción | Respuesta |
 |---|---|
-| "Es caro" | $49.000 al mes. Si cada hora agendada o pedido deja $20.000 (supuesto: cámbialo por el ticket real del negocio), se paga con 3 clientes al mes que antes se perdían. |
+| "Es caro" | $39.990 al mes. Si cada hora agendada o pedido deja $20.000 (supuesto: cámbialo por el ticket real del negocio), se paga con 2 clientes al mes que antes se perdían. Y la puesta en marcha se puede pagar en 3 cuotas. |
 | "Va a responder cualquier cosa / va a inventar" | Solo responde con lo que el negocio carga. Si no sabe, lo dice o pasa el caso a una persona. Se prueba en el simulador antes de conectarlo. |
 | "A mis clientes les gusta hablar con una persona" | Cuando alguien reclama o pide una persona, el agente se pausa y el equipo responde desde el panel con todo el contexto. |
 | "No tengo tiempo para configurarlo" | La implementación la hacemos nosotros: conectamos el WhatsApp, cargamos la carta (basta una foto) y lo probamos juntos. |
@@ -242,8 +241,8 @@ Ganchos por rubro:
 
 ## 10. Cómo empieza un cliente (proceso)
 1. **Elige su rubro**: el agente parte con el tono y las preguntas de ese tipo de negocio.
-2. **Carga su información**: precios, horarios, servicios y productos. La carta se sube en foto, PDF o Excel, o se trae desde su sitio o su Instagram.
-3. **Conecta sus canales**: WhatsApp Business o Instagram. Antes lo prueba en el simulador.
+2. **Carga su información**: precios, horarios, servicios y productos. La carta se sube en foto, PDF o Excel, o se trae desde su sitio web.
+3. **Conectamos su WhatsApp Business**. Antes lo prueba en el simulador.
 4. **Se dedica a su negocio**: el agente atiende, y el dueño recibe las horas agendadas, los pedidos registrados y los casos que necesitan a una persona.
 
 ---
@@ -254,7 +253,7 @@ Ganchos por rubro:
 {
   "producto": "ZeroVisto",
   "tagline": "Cero clientes en visto",
-  "descripcion": "Agente de IA que atiende WhatsApp e Instagram de negocios chilenos 24/7: responde en segundos, agenda horas, reserva mesas, toma pedidos, cobra y verifica comprobantes.",
+  "descripcion": "Agente de IA que atiende el WhatsApp de negocios chilenos 24/7: responde en segundos, agenda horas, reserva mesas, toma pedidos, cobra y verifica comprobantes.",
   "sitio": "https://zerovistochile.com",
   "empresa": { "razon_social": "ZERO SYSTEM TECHNOLOGIES SpA", "rut": "78.532.482-K", "ciudad": "Quilpué", "region": "Región de Valparaíso", "pais": "Chile" },
   "contacto": {
@@ -265,7 +264,7 @@ Ganchos por rubro:
   },
   "mercado": { "pais": "CL", "idioma": "es-CL", "moneda": "CLP", "precios_incluyen_iva": true },
   "metricas": { "disponibilidad": "24/7", "respuesta_mediana_segundos": 3.5, "muestra_respuestas": 11 },
-  "canales": ["WhatsApp Business (API oficial de Meta)", "Instagram DM", "Notas de voz"],
+  "canales": ["WhatsApp Business (API oficial de Meta)", "Notas de voz"],
   "funciones": [
     "Conversación con IA en lenguaje natural, sin menús",
     "Responde solo con la información cargada; no inventa",
@@ -283,19 +282,19 @@ Ganchos por rubro:
     "Ticket de cocina con impresión",
     "Horario para recibir pedidos (antes de abrir / antes de cerrar)",
     "Inventario de materia prima con recetas, costos y márgenes",
-    "Alertas de stock en el panel y por correo",
+    "Alertas de stock en el panel",
     "Panel con resumen, simulador y guía paso a paso",
     "Varios negocios por cuenta, con roles de dueño y equipo"
   ],
   "planes_mensuales": [
-    { "plan": "Básico", "precio_clp": 45000, "negocios": 1, "respuestas_mes": 1500, "recomendado": true },
-    { "plan": "Negocios", "precio_clp": 95000, "negocios": 3, "respuestas_mes": 4000 },
-    { "plan": "Ilimitado", "precio_clp": 160000, "negocios": null, "respuestas_mes": 10000 }
+    { "plan": "Básico", "precio_clp": 39990, "locales": 1, "respuestas_mes": 1500, "recomendado": true },
+    { "plan": "Pro", "precio_clp": 89000, "locales": 3, "respuestas_mes": 4000 },
+    { "plan": "Ilimitado", "precio_clp": 179000, "locales": null, "respuestas_mes": 10000 }
   ],
   "implementacion_pago_unico": [
-    { "nivel": "Simple", "precio_clp": 150000, "incluye": "Responde, agenda horas o toma pedidos por WhatsApp, sin cobro por chat", "ejemplos": ["peluquería", "uñas", "taller", "consulta"] },
+    { "nivel": "Simple", "precio_clp": 99990, "incluye": "Responde, agenda horas o toma pedidos por WhatsApp, sin cobro por chat", "ejemplos": ["peluquería", "uñas", "taller", "consulta"] },
     { "nivel": "Estándar", "precio_clp": 190000, "mas_comun": true, "incluye": "Lo anterior más cobro por chat (transferencia o Mercado Pago) y avisos de cocina/stock", "ejemplos": ["food truck", "tienda", "pastelería", "delivery"] },
-    { "nivel": "Avanzado", "precio_clp": 250000, "incluye": "Restaurante completo: reservas en el plano, pedidos, cobros, WhatsApp e Instagram", "ejemplos": ["restaurante con salón y terraza"] }
+    { "nivel": "Avanzado", "precio_clp": 250000, "incluye": "Restaurante completo: reservas en el plano, pedidos y cobros", "ejemplos": ["restaurante con salón y terraza"] }
   ],
   "local_adicional_clp": 90000,
   "como_se_cobra": "Dos pagos independientes: mensualidad según cuántos negocios (plan) + implementación única según qué hace el agente (nivel). Cualquier nivel se combina con cualquier plan.",
@@ -327,7 +326,7 @@ Ganchos por rubro:
     "Actividad reciente"
   ],
   "senales_negativas": [
-    "No atiende por WhatsApp ni Instagram",
+    "No atiende por WhatsApp",
     "Ya tiene reservas/pedidos online completos y responde rápido",
     "Fuera de Chile",
     "Negocio cerrado o inactivo",
@@ -335,7 +334,7 @@ Ganchos por rubro:
   ],
   "puntaje": {
     "criterios": [
-      { "criterio": "Atiende por WhatsApp o Instagram", "puntos": 25 },
+      { "criterio": "Atiende por WhatsApp", "puntos": 25 },
       { "criterio": "Rubro objetivo", "puntos": 15 },
       { "criterio": "Señales de respuesta lenta", "puntos": 15 },
       { "criterio": "Horario acotado", "puntos": 10 },

@@ -14,18 +14,18 @@ function siteUrl(): URL {
 export const metadata: Metadata = {
   metadataBase: siteUrl(),
   title: {
-    default: `${BRAND.name} — Agente de IA para WhatsApp e Instagram en Chile`,
+    default: `${BRAND.name} — Agente de IA para WhatsApp en Chile`,
     template: `%s`,
   },
   description:
-    'Agente de IA para WhatsApp e Instagram en Chile: responde al instante, agenda horas, toma pedidos y cobra, y te pasa el caso cuando hace falta una persona. Empresa chilena, con factura. Para cualquier rubro.',
+    'Agente de IA para WhatsApp en Chile: responde al instante, agenda horas, toma pedidos y cobra, y te pasa el caso cuando hace falta una persona. Empresa chilena, con factura. Para cualquier rubro.',
   keywords: [
     'agente de IA WhatsApp',
     'chatbot WhatsApp Chile',
     'agente IA para WhatsApp Chile',
     'inteligencia artificial WhatsApp negocio',
     'bot WhatsApp pymes Chile',
-    'atención automática WhatsApp Instagram',
+    'atención automática WhatsApp',
     'agendar y vender por WhatsApp',
     'WhatsApp Business API Chile',
   ],
@@ -36,14 +36,14 @@ export const metadata: Metadata = {
     locale: 'es_CL',
     siteName: BRAND.name,
     url: '/',
-    title: `${BRAND.name} — Agente de IA para WhatsApp e Instagram en Chile`,
+    title: `${BRAND.name} — Agente de IA para WhatsApp en Chile`,
     description:
-      'Responde al instante en WhatsApp e Instagram, agenda, toma pedidos y cobra. Ningún cliente queda en visto. Empresa chilena, con factura.',
+      'Responde al instante en WhatsApp, agenda, toma pedidos y cobra. Ningún cliente queda en visto. Empresa chilena, con factura.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${BRAND.name} — Agente de IA para WhatsApp e Instagram en Chile`,
-    description: 'Responde al instante en WhatsApp e Instagram, agenda, toma pedidos y cobra. Ningún cliente queda en visto.',
+    title: `${BRAND.name} — Agente de IA para WhatsApp en Chile`,
+    description: 'Responde al instante en WhatsApp, agenda, toma pedidos y cobra. Ningún cliente queda en visto.',
   },
   robots: { index: true, follow: true },
   // Verificación del dominio zerovistochile.com en Meta Business (Configuración del negocio → Dominios).

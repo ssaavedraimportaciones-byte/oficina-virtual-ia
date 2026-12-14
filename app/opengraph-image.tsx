@@ -37,7 +37,7 @@ export default function OpengraphImage() {
           </div>
         </div>
         <div style={{ fontSize: 30, color: '#b9c1d6', display: 'flex' }}>
-          Agentes de IA para WhatsApp e Instagram · {BRAND.tagline}
+          Agentes de IA para WhatsApp · {BRAND.tagline}
         </div>
       </div>
     ),

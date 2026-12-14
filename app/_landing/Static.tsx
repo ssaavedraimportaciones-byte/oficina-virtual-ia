@@ -35,8 +35,8 @@ export default function StaticStory() {
               </div>
             </div>
             {i === 3 && (
-              <aside className="zv-toast zv-toast--static" aria-label="Aviso por correo al dueño">
-                <p className="zv-toast-k">Correo al dueño</p>
+              <aside className="zv-toast zv-toast--static" aria-label="Aviso al dueño en el panel">
+                <p className="zv-toast-k">Aviso al dueño</p>
                 <p className="zv-toast-s">{HANDOFF_SUBJECT}</p>
                 <p className="zv-toast-b">Motivo: {HANDOFF_REASON}</p>
               </aside>

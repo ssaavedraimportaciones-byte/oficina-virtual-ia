@@ -74,7 +74,7 @@ export const PLAN_LABEL: Record<PlanName, string> = {
  */
 export const PLAN_MONTHLY_CLP: Record<PaidPlan, number> = {
   INICIAL: 29_000,
-  BASICO: 49_000,
+  BASICO: 39_990,
   NEGOCIOS: 89_000,
   ILIMITADO: 179_000,
 }
@@ -90,7 +90,7 @@ export const PLAN_MONTHLY_CLP: Record<PaidPlan, number> = {
  * que incluso el nivel Avanzado queda por debajo.
  */
 export const SETUP_FEE_BY_TIER: Record<SetupTier, number> = {
-  SIMPLE: 150_000,
+  SIMPLE: 99_990,
   ESTANDAR: 190_000,
   AVANZADO: 250_000,
 }
@@ -107,7 +107,7 @@ export const SETUP_TIER_LABEL: Record<SetupTier, string> = {
 export const SETUP_TIER_DESC: Record<SetupTier, string> = {
   SIMPLE: 'Responde, agenda horas o toma pedidos por WhatsApp. Sin cobrar por el chat.',
   ESTANDAR: 'Lo anterior, y además cobra por el chat (transferencia o Mercado Pago) y avisa a la cocina o cuando se acaba el stock.',
-  AVANZADO: 'Restaurante completo: reservas de mesa en el plano del local, pedidos, cobros, y WhatsApp e Instagram juntos.',
+  AVANZADO: 'Restaurante completo: reservas de mesa en el plano del local, pedidos y cobros.',
 }
 
 /** Negocios típicos de cada nivel, para que el cliente se ubique solo. */

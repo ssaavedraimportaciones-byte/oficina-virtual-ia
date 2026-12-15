@@ -7,6 +7,7 @@ import LogoutButton from '../../LogoutButton'
 import AdminNav from '../AdminNav'
 import AnnouncementsCard from './AnnouncementsCard'
 import BusinessLimitsTable from './BusinessLimitsTable'
+import EmailCard from './EmailCard'
 import MaintenanceCard from './MaintenanceCard'
 import SignupCard from './SignupCard'
 
@@ -43,6 +44,7 @@ export default async function SistemaPage() {
 
       <div className="mt-8 flex flex-col gap-6">
         <SignupCard initialOpen={registroAbierto} forcedByEnv={signupForcedOpenByEnv()} />
+        <EmailCard />
         <MaintenanceCard initialEnabled={maintenance.enabled} initialMessage={maintenance.message} />
         <AnnouncementsCard initial={announcements} />
 

@@ -155,19 +155,19 @@ describe('createUpgradeCheckout: la implementación se cobra por negocio', () =>
     )
   })
 
-  it('el total de implementación: primer local completo (según su nivel), los demás a precio de adicional', async () => {
-    const { setupFeeTotal, SETUP_FEE_CLP, SETUP_FEE_BY_TIER, SETUP_FEE_EXTRA_CLP } = await import('../plans')
-    expect(setupFeeTotal(1)).toBe(SETUP_FEE_CLP)
-    expect(setupFeeTotal(3)).toBe(SETUP_FEE_CLP + 2 * SETUP_FEE_EXTRA_CLP)
-    expect(setupFeeTotal(2, true)).toBe(2 * SETUP_FEE_EXTRA_CLP)
-    expect(setupFeeTotal(0)).toBe(0)
-    expect(setupFeeTotal(1, false, 'SIMPLE')).toBe(SETUP_FEE_BY_TIER.SIMPLE)
-    expect(setupFeeTotal(2, false, 'AVANZADO')).toBe(SETUP_FEE_BY_TIER.AVANZADO + SETUP_FEE_EXTRA_CLP)
-    // Si ya pagó el primero, el nivel pasado no importa: todo es precio de adicional.
-    expect(setupFeeTotal(1, true, 'AVANZADO')).toBe(SETUP_FEE_EXTRA_CLP)
-    expect(SETUP_FEE_EXTRA_CLP).toBeLessThan(SETUP_FEE_BY_TIER.SIMPLE)
-    expect(SETUP_FEE_BY_TIER.SIMPLE).toBeLessThan(SETUP_FEE_BY_TIER.ESTANDAR)
-    expect(SETUP_FEE_BY_TIER.ESTANDAR).toBeLessThan(SETUP_FEE_BY_TIER.AVANZADO)
+  it('el precio sube con la cantidad de agentes, no con lo que hace el agente', async () => {
+    const { planForAgents, PLAN_MONTHLY_CLP, SETUP_FEE_BY_PLAN } = await import('../plans')
+    expect(planForAgents(1)).toBe('BASICO')
+    expect(planForAgents(2)).toBe('NEGOCIOS')
+    expect(planForAgents(3)).toBe('NEGOCIOS')
+    expect(planForAgents(4)).toBe('ILIMITADO')
+    expect(planForAgents(12)).toBe('ILIMITADO')
+    expect(PLAN_MONTHLY_CLP.BASICO).toBe(39_990)
+    expect(SETUP_FEE_BY_PLAN.BASICO).toBe(99_990)
+    expect(PLAN_MONTHLY_CLP.BASICO).toBeLessThan(PLAN_MONTHLY_CLP.NEGOCIOS)
+    expect(PLAN_MONTHLY_CLP.NEGOCIOS).toBeLessThan(PLAN_MONTHLY_CLP.ILIMITADO)
+    expect(SETUP_FEE_BY_PLAN.BASICO).toBeLessThan(SETUP_FEE_BY_PLAN.NEGOCIOS)
+    expect(SETUP_FEE_BY_PLAN.NEGOCIOS).toBeLessThan(SETUP_FEE_BY_PLAN.ILIMITADO)
   })
 
   it('el checkout cobra la implementación del nivel del primer local', async () => {

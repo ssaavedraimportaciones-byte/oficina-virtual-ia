@@ -1,4 +1,4 @@
-import { MONTHLY_BY_TIER, SETUP_FEE_BY_TIER, SETUP_FEE_EXTRA_CLP } from '@/lib/plans'
+import { PLAN_MONTHLY_CLP, SETUP_FEE_BY_PLAN } from '@/lib/plans'
 export type Who = 'contact' | 'agent' | 'human'
 
 export interface Message {
@@ -314,7 +314,7 @@ export const FACTS = [
   { value: '24/7', label: 'noches, fines de semana y feriados' },
   { value: '3,5 s', label: 'tiempo de respuesta típico, medido' },
   // Sale de lib/plans.ts: el precio del inicio y el de la sección Precios no pueden quedar distintos.
-  { value: `$${MONTHLY_BY_TIER.SIMPLE.toLocaleString('es-CL')}`, label: `mensualidad desde, más puesta en marcha desde $${SETUP_FEE_BY_TIER.SIMPLE.toLocaleString('es-CL')} (opción en cuotas)` },
+  { value: `$${PLAN_MONTHLY_CLP.BASICO.toLocaleString('es-CL')}`, label: `al mes por 1 agente, más puesta en marcha de $${SETUP_FEE_BY_PLAN.BASICO.toLocaleString('es-CL')} (opción en cuotas)` },
 ]
 
 /**
@@ -581,7 +581,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: '¿Sirve si tengo más de un local o más de un negocio?',
-    a: `Sí. Cada negocio tiene su agente, su catálogo y sus conversaciones por separado, y tú los manejas todos desde la misma cuenta. Cada local adicional paga la mitad de la mensualidad y $${SETUP_FEE_EXTRA_CLP.toLocaleString('es-CL')} de puesta en marcha.`,
+    a: `Sí. Cada negocio tiene su agente, su catálogo y sus conversaciones por separado, y tú los manejas todos desde la misma cuenta. El precio va por cantidad de agentes: plan Pro hasta 3 ($${PLAN_MONTHLY_CLP.NEGOCIOS.toLocaleString('es-CL')} al mes) e Ilimitado desde 4 ($${PLAN_MONTHLY_CLP.ILIMITADO.toLocaleString('es-CL')} al mes), con una sola puesta en marcha por plan.`,
   },
   {
     q: '¿Meta me cobra aparte por los mensajes?',
@@ -589,7 +589,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: '¿Puedo pagar la puesta en marcha en cuotas?',
-    a: `Sí. La pagas en 3 cuotas con tarjeta de crédito: por ejemplo, la de $${SETUP_FEE_BY_TIER.SIMPLE.toLocaleString('es-CL')} queda en 3 cuotas de $${Math.round(SETUP_FEE_BY_TIER.SIMPLE / 3).toLocaleString('es-CL')}. La mensualidad se cobra mes a mes y no hay permanencia.`,
+    a: `Sí. La pagas en 3 cuotas con tarjeta de crédito: por ejemplo, la del plan Básico, de $${SETUP_FEE_BY_PLAN.BASICO.toLocaleString('es-CL')}, queda en 3 cuotas de $${Math.round(SETUP_FEE_BY_PLAN.BASICO / 3).toLocaleString('es-CL')}. La mensualidad se cobra mes a mes y no hay permanencia.`,
   },
   {
     q: '¿Sirve para una clínica, una consulta o un estudio jurídico?',

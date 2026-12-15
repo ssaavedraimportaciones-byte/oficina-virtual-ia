@@ -92,22 +92,19 @@ export default function TerminosPage() {
 
       <h2>7. Planes y facturación</h2>
       <p>
-        El servicio se contrata con un pago único de puesta en marcha y una suscripción mensual. La
-        mensualidad depende de lo que hace el agente (atender y agendar; atender, vender y cobrar; o
-        restaurante completo) y de cuántos locales atiende: cada local adicional paga la mitad de la
-        mensualidad de su nivel. Los planes se diferencian por cuántos negocios propios puedes tener y por cuántas
-        respuestas del agente incluye cada mes: <strong>Básico</strong> (1 local, 1.500
-        respuestas), <strong>Pro</strong> (hasta 3 locales, 4.000 respuestas) e{' '}
-        <strong>Ilimitado</strong> (locales sin límite, 10.000 respuestas). El nombre
-        &laquo;Ilimitado&raquo; se refiere a la cantidad de locales, no a la de respuestas. Al
-        llegar al tope mensual el agente deja de responder de forma automática y avisa que una
-        persona va a contestar; las conversaciones y el panel siguen funcionando.
+        El servicio se contrata con un pago único de puesta en marcha y una suscripción mensual. El
+        precio depende de la cantidad de agentes (cada agente atiende un local o un número de
+        WhatsApp), no de las funciones: todos los planes incluyen todas las funciones. Los planes son{' '}
+        <strong>Básico</strong> (1 agente, 1.500 respuestas al mes), <strong>Pro</strong> (hasta 3
+        agentes, 4.000 respuestas) e <strong>Ilimitado</strong> (4 o más agentes, 10.000
+        respuestas). El nombre &laquo;Ilimitado&raquo; se refiere a la cantidad de agentes, no a la
+        de respuestas. Al llegar al tope mensual el agente deja de responder de forma automática y
+        avisa que una persona va a contestar; las conversaciones y el panel siguen funcionando.
       </p>
       <p>
-        Además de la suscripción mensual se cobra un <strong>pago único de puesta en marcha por cada
-        negocio</strong> que conectas, no uno por cliente: dejar operativo un segundo número
-        (verificarlo ante Meta, cargar su catálogo o agenda y probarlo) es un trabajo distinto del
-        primero. Si contratas con dos negocios, se cobran dos puestas en marcha.
+        Además de la suscripción mensual se cobra un <strong>pago único de puesta en marcha por
+        plan</strong>, sin importar cuántos agentes incluya. Si pasas a un plan mayor, se cobra solo
+        la diferencia entre la puesta en marcha de tu plan y la del nuevo.
       </p>
       <p>
         Todos los precios informados en el sitio y en el panel están expresados en pesos chilenos

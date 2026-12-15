@@ -106,23 +106,23 @@ Beneficios que se comunican:
 
 ## 5. Precios
 
-> **Cómo se presenta en la landing:** el precio depende de **lo que hace el agente** (tres niveles) y de **cuántos locales** atiende. Cada nivel tiene su mensualidad y su puesta en marcha (pago único, con opción de 3 cuotas con tarjeta). Cada local adicional paga **la mitad de la mensualidad** de su nivel y **$90.000** de puesta en marcha.
+> **Cómo se presenta en la landing:** el precio sube solo con la **cantidad de agentes** (un agente = un local o un número de WhatsApp). **Todos los planes traen todas las funciones.** Cada plan tiene su mensualidad y **una sola puesta en marcha** (pago único, con opción de 3 cuotas con tarjeta). No hay cobro por agente adicional.
 
-### 5.1 Precios por nivel (1 local, IVA incluido, sin permanencia)
-| Nivel | Mensualidad | Puesta en marcha | Qué hace | Negocios típicos |
+### 5.1 Planes (IVA incluido, sin permanencia)
+| Plan | Agentes | Mensualidad | Puesta en marcha | Respuestas al mes |
 |---|---|---|---|---|
-| **Atender y agendar** | **$39.990** | **$99.990** (o 3 × $33.330) | Responde, agenda horas o toma pedidos por WhatsApp. Sin cobrar por el chat. | Peluquería, uñas, taller, consulta |
-| **Atender, vender y cobrar** (el más común) | **$69.990** | **$149.990** (o 3 × $49.997) | Lo anterior, y además cobra por el chat (transferencia, Khipu o Mercado Pago) y avisa a la cocina o cuando se acaba el stock. | Food truck, tienda, pastelería, delivery |
-| **Restaurante completo** | **$119.990** | **$199.990** (o 3 × $66.663) | Reservas de mesa en el plano del local, pedidos y cobros. | Restaurante con salón y terraza |
+| **Básico** | 1 | **$39.990** | **$99.990** (o 3 × $33.330) | 1.500 |
+| **Pro** | hasta 3 | **$89.990** | **$149.990** (o 3 × $49.997) | 4.000 |
+| **Ilimitado** | 4 o más | **$179.990** | **$249.990** (o 3 × $83.330) | 10.000 |
 
-- **Cada local adicional:** la mitad de la mensualidad de su nivel ($19.995 / $34.995 / $59.995) y $90.000 de puesta en marcha.
-- **Cupo de respuestas** según locales: 1 local, 1.500 al mes (plan Básico); 2 o 3 locales, 4.000 (Pro); 4 o más, 10.000 (Ilimitado).
+- Todas las funciones en todos los planes: atender, agendar (también en AgendaPro), tomar pedidos, reservas de mesa con plano, cobros por transferencia, Khipu o Mercado Pago, avisos de stock, informe mensual.
+- Si sube de plan, paga solo la diferencia de puesta en marcha.
 - La puesta en marcha incluye: conectar el WhatsApp y dejarlo verificado ante Meta, cargar la carta o servicios, precios, horarios y preguntas frecuentes, y probarlo junto al cliente.
 - **No hay plan gratis.** **Sin permanencia**: se cancela cuando se quiera y se usa hasta el final del mes pagado. En temporada baja se puede pausar hasta 3 meses al año (a pedido, por WhatsApp).
 
 ### 5.3 Argumento de retorno
 - Si cada hora agendada o pedido le deja $20.000 al negocio, **la mensualidad de entrada ($39.990) se paga con 2 clientes que antes se perdían**.
-- Ejemplo completo: un food truck paga $149.990 una vez al empezar (o 3 cuotas) y después $69.990 al mes. Con un segundo local: $239.990 al empezar y $104.985 al mes.
+- Ejemplo completo: un food truck con un local paga $99.990 una vez al empezar (o 3 cuotas de $33.330) y después $39.990 al mes. Con 2 o 3 locales: $149.990 al empezar y $89.990 al mes.
 - Referencia de mercado: herramientas de WhatsApp como Whaticket, Callbell, Kommo o Landbot cuestan unos USD 15 a 80 al mes sin contar el WhatsApp y, en varios casos, la IA se cobra aparte. Proveedores de agentes con IA a medida en Chile citan implementaciones desde unos $800.000 y mensualidades desde $300.000. Son cifras de comparadores y de proveedores; verifícalas en cada página antes de citarlas.
 
 ## 6. Cliente ideal (ICP)
@@ -144,7 +144,7 @@ Beneficios que se comunican:
 
 ### 6.2 Perfil
 - Ubicación: **Chile** (zona horaria de Chile, español chileno, pagos con transferencia chilena o Mercado Pago).
-- Tamaño: pyme o microempresa, de 1 a 3 locales. Cadenas y agencias también: cada local extra paga la mitad.
+- Tamaño: pyme o microempresa, de 1 a 3 locales. Cadenas y agencias también: plan Pro hasta 3 agentes, Ilimitado desde 4.
 - Canal: **ya recibe clientes por WhatsApp** (condición casi obligatoria).
 - Quién decide: el dueño o dueña del local. Suele ser quien contesta el WhatsApp.
 
@@ -277,29 +277,28 @@ Ganchos por rubro:
     "Panel con resumen, simulador y guía paso a paso",
     "Varios negocios por cuenta, con roles de dueño y equipo"
   ],
-  "precios_por_nivel": [
-    { "nivel": "Atender y agendar", "mensual_clp": 39990, "puesta_en_marcha_clp": 99990, "ejemplos": ["peluquería", "uñas", "taller", "consulta"] },
-    { "nivel": "Atender, vender y cobrar", "mensual_clp": 69990, "puesta_en_marcha_clp": 149990, "mas_comun": true, "ejemplos": ["food truck", "tienda", "pastelería", "delivery"] },
-    { "nivel": "Restaurante completo", "mensual_clp": 119990, "puesta_en_marcha_clp": 199990, "ejemplos": ["restaurante con salón y terraza"] }
+  "planes": [
+    { "plan": "Básico", "agentes": 1, "mensual_clp": 39990, "puesta_en_marcha_clp": 99990, "respuestas_mes": 1500 },
+    { "plan": "Pro", "agentes": "hasta 3", "mensual_clp": 89990, "puesta_en_marcha_clp": 149990, "respuestas_mes": 4000 },
+    { "plan": "Ilimitado", "agentes": "4 o más", "mensual_clp": 179990, "puesta_en_marcha_clp": 249990, "respuestas_mes": 10000 }
   ],
-  "local_adicional_mensual": "mitad de la mensualidad del nivel",
   "cuotas_puesta_en_marcha": 3,
-  "local_adicional_clp": 90000,
-  "como_se_cobra": "Dos pagos independientes: mensualidad según cuántos negocios (plan) + implementación única según qué hace el agente (nivel). Cualquier nivel se combina con cualquier plan.",
+  "cobro_por_agente_adicional": false,
+  "como_se_cobra": "Mensualidad y una puesta en marcha según el plan, que depende solo de la cantidad de agentes (locales o números de WhatsApp). Todas las funciones en todos los planes.",
   "plan_gratis": false,
   "permanencia_minima": false,
   "roi": "Con un ticket de $20.000, la mensualidad de entrada ($39.990) se paga con 2 clientes recuperados al mes",
   "rubros_objetivo": [
-    { "rubro": "Manicura / uñas / depilación", "nivel": "Simple" },
-    { "rubro": "Peluquería / barbería", "nivel": "Simple" },
-    { "rubro": "Odontología / consultas", "nivel": "Simple" },
-    { "rubro": "Taller mecánico", "nivel": "Simple" },
-    { "rubro": "Gimnasio / entrenamiento", "nivel": "Simple" },
-    { "rubro": "Estudio jurídico", "nivel": "Simple" },
-    { "rubro": "Inmobiliaria", "nivel": "Simple" },
-    { "rubro": "Food truck / comida rápida / sushi / pizzas / completos / delivery", "nivel": "Estándar" },
-    { "rubro": "Tienda / e-commerce / pastelería", "nivel": "Estándar" },
-    { "rubro": "Restaurante con salón o terraza", "nivel": "Avanzado" }
+    { "rubro": "Manicura / uñas / depilación" },
+    { "rubro": "Peluquería / barbería" },
+    { "rubro": "Odontología / consultas" },
+    { "rubro": "Taller mecánico" },
+    { "rubro": "Gimnasio / entrenamiento" },
+    { "rubro": "Estudio jurídico" },
+    { "rubro": "Inmobiliaria" },
+    { "rubro": "Food truck / comida rápida / sushi / pizzas / completos / delivery" },
+    { "rubro": "Tienda / e-commerce / pastelería" },
+    { "rubro": "Restaurante con salón o terraza" }
   ],
   "senales_positivas": [
     "Bio, web o Maps dice 'escríbenos al WhatsApp', 'pedidos por DM' o 'reservas por WhatsApp', o tiene link wa.me",

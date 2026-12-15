@@ -199,3 +199,80 @@ export function stockAlertEmail(businessName: string, lines: string[], catalogUr
     text: `En ${businessName}:\n${lines.map((l) => `- ${l}`).join('\n')}\n\nActualiza el stock: ${catalogUrl}`,
   }
 }
+
+export interface EmailCheck {
+  ok: boolean
+  /** Qué pasó, en palabras del dueño, sin datos secretos. */
+  message: string
+  /** Código o respuesta del servidor SMTP, para diagnosticar (nunca incluye la contraseña). */
+  detail?: string
+  host?: string
+  port?: number
+  user?: string
+}
+
+/**
+ * Traduce el error del servidor SMTP a qué hay que arreglar. Pensado para Zoho
+ * (los textos de sus respuestas), pero sirve para cualquier proveedor.
+ */
+export function explainSmtpError(error: unknown): { message: string; detail: string } {
+  const e = (error ?? {}) as { code?: string; responseCode?: number; response?: string; message?: string }
+  const detail = [e.code, e.responseCode, e.response ?? e.message].filter(Boolean).join(' · ').slice(0, 300)
+  const text = `${e.response ?? ''} ${e.message ?? ''}`.toLowerCase()
+  if (e.responseCode === 535 || e.code === 'EAUTH' || text.includes('authentication')) {
+    return {
+      detail,
+      message:
+        'Zoho rechazó el usuario o la contraseña. Si la cuenta tiene verificación en dos pasos, SMTP_PASS tiene que ser una «contraseña específica de aplicación» (Zoho Mail → Mi cuenta → Seguridad → Contraseñas de aplicación), no la contraseña normal. Revisa también que el acceso SMTP esté activado en Zoho Mail → Configuración → Correo → POP/IMAP/SMTP.',
+    }
+  }
+  if (e.responseCode === 553 || e.responseCode === 550 || text.includes('relaying') || text.includes('sender')) {
+    return {
+      detail,
+      message: 'Zoho no deja enviar con ese remitente: EMAIL_FROM tiene que ser la misma casilla que SMTP_USER (o un alias verificado de ella).',
+    }
+  }
+  if (e.code === 'ETIMEDOUT' || e.code === 'ECONNECTION' || e.code === 'ESOCKET' || e.code === 'ECONNREFUSED' || e.code === 'EDNS') {
+    return {
+      detail,
+      message: 'No se pudo conectar con el servidor de correo. Revisa SMTP_HOST (smtppro.zoho.com para correo con dominio propio) y SMTP_PORT (465).',
+    }
+  }
+  return { detail, message: 'El servidor de correo devolvió un error. El detalle de abajo dice cuál.' }
+}
+
+/** Prueba la conexión SMTP y, si se pide, manda un correo de prueba. Para el panel de administración. */
+export async function checkEmail(sendTo?: string): Promise<EmailCheck> {
+  const host = process.env.SMTP_HOST
+  const port = Number(process.env.SMTP_PORT || 587)
+  const user = process.env.SMTP_USER
+  const base = { host, port, user }
+  if (!host) return { ok: false, message: 'Falta SMTP_HOST en Vercel: el correo no está configurado.', ...base }
+  if (user && !process.env.SMTP_PASS) return { ok: false, message: 'Falta SMTP_PASS en Vercel.', ...base }
+  const transport = getTransporter()
+  if (!transport) return { ok: false, message: 'El correo no está configurado.', ...base }
+  try {
+    await transport.verify()
+  } catch (error) {
+    return { ok: false, ...explainSmtpError(error), ...base }
+  }
+  if (!sendTo) return { ok: true, message: 'Conexión con el servidor de correo correcta.', ...base }
+  try {
+    const from = process.env.EMAIL_FROM || `${BRAND.name} <no-responder@zerovisto.local>`
+    await transport.sendMail({
+      from,
+      to: sendTo,
+      subject: `Correo de prueba — ${BRAND.name}`,
+      text: 'Si te llegó este correo, los avisos de ZeroVisto (recuperar contraseña, derivaciones, informe mensual) ya salen bien.',
+      html: emailShell(
+        'El correo funciona',
+        'Si te llegó este correo, los avisos de ZeroVisto (recuperar contraseña, derivaciones, informe mensual) ya salen bien. Revisa que no haya caído en spam.',
+        process.env.NEXT_PUBLIC_URL || 'https://zerovistochile.com',
+        'Ir a ZeroVisto',
+      ),
+    })
+    return { ok: true, message: `Conexión correcta y correo de prueba enviado a ${sendTo}. Revisa la bandeja (y spam).`, ...base }
+  } catch (error) {
+    return { ok: false, ...explainSmtpError(error), ...base }
+  }
+}

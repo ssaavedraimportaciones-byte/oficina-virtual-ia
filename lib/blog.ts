@@ -55,7 +55,7 @@ export const ARTICLES: Article[] = [
       { t: 'p', text: 'Un agente serio tiene dos partes: la mensualidad y una puesta en marcha única al empezar. La puesta en marcha es el trabajo de dejarlo funcionando: conectar tu número, cargar tu información, entrenar al agente con tu forma de atender y probarlo contigo antes de encenderlo. No es un costo de entrada arbitrario: es trabajo hecho para que el primer día ya atienda bien.' },
       { t: 'h2', text: '¿Cómo sé si me conviene?' },
       { t: 'p', text: 'La cuenta es simple: piensa cuánto te deja un cliente promedio. Si cada hora agendada o cada pedido te deja $20.000, y hoy se te escapan dos o tres clientes al mes porque nadie contestó a tiempo —de noche, un domingo, en hora peak—, el agente ya se pagó. La pregunta no es cuánto cuesta, sino cuánto te está costando no tenerlo.' },
-      { t: 'p', text: 'En ZeroVisto la mensualidad parte en $39.990 por local y depende de lo que hace tu agente, con una puesta en marcha única al empezar. Somos una empresa chilena, emitimos factura y damos soporte en tu horario.' },
+      { t: 'p', text: 'En ZeroVisto la mensualidad parte en $39.990 por un agente y sube solo con la cantidad de agentes (locales o números de WhatsApp), con una puesta en marcha única por plan, pagable en 3 cuotas. Somos una empresa chilena, emitimos factura y damos soporte en tu horario.' },
     ],
   },
   {

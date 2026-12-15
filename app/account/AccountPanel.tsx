@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import type { UserProfile } from '@/lib/auth'
-import { BUSINESS_LIMIT, MONTHLY_BY_TIER, OFFERED_PLANS, PLAN_LABEL, PLAN_MONTHLY_CLP, SETUP_FEE_BY_TIER, SETUP_FEE_EXTRA_CLP, type PaidPlan } from '@/lib/plans'
+import { BUSINESS_LIMIT, OFFERED_PLANS, PLAN_LABEL, PLAN_MONTHLY_CLP, SETUP_FEE_BY_PLAN, type PaidPlan } from '@/lib/plans'
 import SessionsSection from './SessionsSection'
 import TwoFactorSection from './TwoFactorSection'
 
@@ -147,7 +147,7 @@ export default function AccountPanel({ profile }: { profile: UserProfile }) {
             {profile.unbilledBusinesses > 0 && (
               <p className="mt-2 text-xs text-gray-500">
                 Tienes {profile.unbilledBusinesses}{' '}
-                {profile.unbilledBusinesses === 1 ? 'negocio nuevo' : 'negocios nuevos'} sin la puesta en marcha ({clp(SETUP_FEE_EXTRA_CLP)} cada local adicional). Escríbenos a{' '}
+                {profile.unbilledBusinesses === 1 ? 'negocio nuevo' : 'negocios nuevos'} sin activar. Si superan los agentes de tu plan, te pasamos al plan que corresponde. Escríbenos a{' '}
                 <a href="mailto:contacto@zerovistochile.com" className="text-amber-400 hover:underline">
                   contacto@zerovistochile.com
                 </a>{' '}
@@ -158,12 +158,9 @@ export default function AccountPanel({ profile }: { profile: UserProfile }) {
         ) : (
           <>
             <p className="mt-1 text-xs text-gray-500">
-              La mensualidad depende de lo que hace tu agente: desde {clp(MONTHLY_BY_TIER.SIMPLE)} al mes
-              por local, y cada local adicional paga la mitad. La puesta en marcha se paga una vez: desde{' '}
-              {clp(SETUP_FEE_BY_TIER.SIMPLE)} el primer local y {clp(SETUP_FEE_EXTRA_CLP)} cada local adicional.
-              Dejamos tu WhatsApp conectado y tu información cargada.
-              {profile.unbilledBusinesses > 0 &&
-                ` Al elegir un plan se te cobra la de ${profile.unbilledBusinesses === 1 ? 'tu negocio actual' : `tus ${profile.unbilledBusinesses} negocios`}.`}
+              El precio depende de cuántos agentes necesitas (locales o números de WhatsApp); todos los planes traen
+              todas las funciones. La puesta en marcha se paga una vez por plan, con opción de 3 cuotas: dejamos tu
+              WhatsApp conectado y tu información cargada.
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               {OFFERED_PLANS.map((plan) => {
@@ -172,13 +169,13 @@ export default function AccountPanel({ profile }: { profile: UserProfile }) {
                   <div key={plan} className="rounded-lg border border-gray-800 p-4">
                     <p className="text-sm font-medium text-white">{PLAN_LABEL[plan]}</p>
                     <p className="mt-1 text-lg font-semibold text-amber-400">
-                      <span className="text-xs font-normal text-gray-500">desde </span>
                       {clp(PLAN_MONTHLY_CLP[plan])}
                       <span className="text-xs font-normal text-gray-500">/mes</span>
                     </p>
                     <p className="mt-1 text-xs text-gray-500">
-                      {limit === null ? 'Locales sin límite' : limit === 1 ? '1 local' : `Hasta ${limit} locales`}
+                      {limit === null ? '4 o más agentes' : limit === 1 ? '1 agente' : `Hasta ${limit} agentes`}
                     </p>
+                    <p className="mt-1 text-xs text-gray-500">Puesta en marcha {clp(SETUP_FEE_BY_PLAN[plan])}</p>
                     <button
                       onClick={() => handleCheckout(plan)}
                       disabled={billingBusy}

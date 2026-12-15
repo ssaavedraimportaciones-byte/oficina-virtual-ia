@@ -1,7 +1,6 @@
 import { prisma } from './db'
 import { appUrl } from './auth'
-import { isPaidPlan, PLAN_MONTHLY_CLP, PLAN_LABEL, SETUP_FEE_BY_TIER, type PaidPlan } from './plans'
-import type { SetupTier } from './plans'
+import { isPaidPlan, PLAN_MONTHLY_CLP, PLAN_LABEL, SETUP_FEE_BY_PLAN, type PaidPlan } from './plans'
 
 /**
  * Cobro de ZeroVisto a sus propios clientes, con la cuenta de Mercado Pago
@@ -50,10 +49,8 @@ export async function createPlanSubscription(
   userId: string,
   email: string,
   plan: PaidPlan,
-  /** Mensualidad a cobrar (nivel del agente y locales, ver monthlyTotal). Sin ella, el precio de referencia del plan. */
-  monthlyAmount?: number,
 ): Promise<string> {
-  const amount = monthlyAmount ?? PLAN_MONTHLY_CLP[plan]
+  const amount = PLAN_MONTHLY_CLP[plan]
   const res = await mp('/preapproval', {
     method: 'POST',
     body: JSON.stringify({
@@ -77,19 +74,19 @@ export async function createPlanSubscription(
   return data.init_point
 }
 
-/** Crea el link de pago único de la implementación de un negocio. */
+/** Crea el link de pago único de la puesta en marcha: un solo pago por plan, sin importar cuántos agentes. */
 export async function createSetupPaymentLink(
   userId: string,
   businessId: string,
-  tier: SetupTier,
+  plan: PaidPlan,
 ): Promise<string> {
-  const amount = SETUP_FEE_BY_TIER[tier]
+  const amount = SETUP_FEE_BY_PLAN[plan]
   const res = await mp('/checkout/preferences', {
     method: 'POST',
     body: JSON.stringify({
       items: [
         {
-          title: 'ZeroVisto · Puesta en marcha',
+          title: `ZeroVisto · Puesta en marcha plan ${PLAN_LABEL[plan]}`,
           quantity: 1,
           unit_price: amount,
           currency_id: 'CLP',

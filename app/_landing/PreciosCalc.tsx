@@ -9,6 +9,8 @@ export interface CalcTier {
   desc: string
   example: string
   fee: number
+  /** Mensualidad de un local con este nivel. */
+  monthly: number
 }
 
 export interface CalcPlan {
@@ -25,9 +27,9 @@ const clp = (n: number) => `$${n.toLocaleString('es-CL')}`
 const MAX_LOCALES = 10
 
 /**
- * Calculadora de precios: dos preguntas y una sola cuenta. El plan mensual se
- * deduce de la cantidad de locales (el más barato que los cubre), así el
- * visitante nunca tiene que comparar dos grillas de nombres distintos.
+ * Calculadora de precios: dos preguntas y una sola cuenta. La mensualidad
+ * depende de lo que hace el agente (nivel) y cada local adicional paga la
+ * mitad; el plan (cupo de locales y respuestas) se deduce de los locales.
  */
 export default function PreciosCalc({ tiers, plans, extraFee, waBase }: { tiers: CalcTier[]; plans: CalcPlan[]; extraFee: number; waBase: string }) {
   const [tierId, setTierId] = useState<CalcTier['id']>('ESTANDAR')
@@ -40,6 +42,8 @@ export default function PreciosCalc({ tiers, plans, extraFee, waBase }: { tiers:
   const plan = regular.find((p) => p.locales === null || p.locales >= locales) ?? regular[regular.length - 1]
   const extras = locales - 1
   const setup = tier.fee + extras * extraFee
+  const extraMonthly = Math.round(tier.monthly / 2)
+  const monthly = tier.monthly + extras * extraMonthly
   const many = locales >= MAX_LOCALES
   const localesText = many ? `${MAX_LOCALES} o más locales` : locales === 1 ? '1 local' : `${locales} locales`
   const repliesText =
@@ -96,7 +100,7 @@ export default function PreciosCalc({ tiers, plans, extraFee, waBase }: { tiers:
             Opción en cuotas: <strong>3 × {clp(Math.round(setup / 3))}</strong> con tarjeta de crédito
           </p>
           <p className="zv-pc-detail">
-            Puesta en marcha {tier.label}
+            Puesta en marcha de «{tier.title}»
             {extras > 0 ? ` (${clp(tier.fee)} + ${extras} ${extras === 1 ? 'local adicional' : 'locales adicionales'} × ${clp(extraFee)})` : ''}: conectamos tu
             WhatsApp, cargamos tu información y lo probamos contigo.
           </p>
@@ -104,11 +108,14 @@ export default function PreciosCalc({ tiers, plans, extraFee, waBase }: { tiers:
         <div className="zv-pc-line">
           <p className="zv-pc-when">Cada mes</p>
           <p className="zv-pc-amount">
-            {clp(plan.monthly)}
+            {many ? 'desde ' : ''}
+            {clp(monthly)}
             <span>/mes</span>
           </p>
           <p className="zv-pc-detail">
-            Plan {plan.label}: {plan.locales === null ? 'locales sin límite' : plan.locales === 1 ? '1 local' : `hasta ${plan.locales} locales`}, {repliesText}.
+            {tier.title}: {clp(tier.monthly)} el primer local
+            {extras > 0 ? ` + ${extras} ${extras === 1 ? 'local adicional' : 'locales adicionales'} × ${clp(extraMonthly)} (la mitad)` : ''}. Plan{' '}
+            {plan.label}: {repliesText}.
           </p>
           {locales === 1 && inicial && (
             <p className="zv-pc-detail">

@@ -5,6 +5,7 @@ import {
   PLAN_LABEL,
   PLAN_MONTHLY_CLP,
   SETUP_FEE_BY_TIER,
+  MONTHLY_BY_TIER,
   SETUP_FEE_EXTRA_CLP,
   SETUP_TIER_EXAMPLE,
   SETUP_TIER_LABEL,
@@ -38,6 +39,7 @@ export default function Precios() {
     desc: TIER_COPY[id].desc,
     example: SETUP_TIER_EXAMPLE[id],
     fee: SETUP_FEE_BY_TIER[id],
+    monthly: MONTHLY_BY_TIER[id],
   }))
   const plans: CalcPlan[] = OFFERED_PLANS.map((id) => ({
     id,
@@ -57,9 +59,9 @@ export default function Precios() {
             Tu precio, <em>en dos preguntas.</em>
           </h2>
           <p className="zv-intro">
-            Un pago al empezar, por dejarlo todo funcionando, y una mensualidad. Elige qué hará tu agente y cuántos
-            locales atiendes: abajo ves la cuenta completa, sin letra chica. La puesta en marcha tiene la opción de
-            pagarse en 3 cuotas.
+            Un pago al empezar, por dejarlo todo funcionando, y una mensualidad. Los dos dependen de lo que hará tu
+            agente; cada local adicional paga la mitad de la mensualidad. Elige y abajo ves la cuenta completa, sin
+            letra chica. La puesta en marcha tiene la opción de pagarse en 3 cuotas.
           </p>
         </header>
 
@@ -87,14 +89,14 @@ export default function Precios() {
               </ul>
             </div>
             <div>
-              <p className="zv-setup-k">Cada mes · según cuántos locales</p>
+              <p className="zv-setup-k">Cada mes · por local</p>
               <ul>
-                {plans.map((p) => (
-                  <li key={p.id}>
-                    <span>
-                      {p.label} · {p.locales === null ? 'locales sin límite' : p.locales === 1 ? '1 local' : `hasta ${p.locales} locales`}
-                    </span>
-                    <strong>{clp(p.monthly)}/mes</strong>
+                {tiers.map((t) => (
+                  <li key={t.id}>
+                    <span>{t.title}</span>
+                    <strong>
+                      {clp(t.monthly)}/mes <small>+ {clp(Math.round(t.monthly / 2))} cada local extra</small>
+                    </strong>
                   </li>
                 ))}
               </ul>
@@ -107,7 +109,7 @@ export default function Precios() {
             <strong>Sin permanencia:</strong> cancelas cuando quieras desde tu cuenta y sigues usándolo hasta el final del mes ya pagado.
           </p>
           <p data-reveal-item>
-            <strong>En cuotas:</strong> la puesta en marcha se paga en 3 cuotas con tarjeta de crédito a través de Mercado Pago, para que empezar no te desordene el mes.
+            <strong>En cuotas:</strong> la puesta en marcha se puede pagar en 3 cuotas con tarjeta de crédito, para que empezar no te desordene el mes.
           </p>
         </div>
       </div>

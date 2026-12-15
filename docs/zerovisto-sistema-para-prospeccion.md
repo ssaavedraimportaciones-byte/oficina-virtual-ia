@@ -106,32 +106,23 @@ Beneficios que se comunican:
 
 ## 5. Precios
 
-> **Cómo se presenta en la landing (dos pasos):** son dos pagos independientes. **Paso 1, cada mes**: la mensualidad depende de *cuántos locales* atiende el cliente (Básico, Pro, Ilimitado). **Paso 2, puesta en marcha (una sola vez)**: la puesta en marcha depende de *qué tiene que hacer el agente* (Simple, Estándar, Avanzado), **no del plan**. Las tres puestas en marcha se pueden combinar con cualquiera de los tres planes. Para un local con plan Básico: Simple $99.990 + $39.990/mes; Estándar $190.000 + $39.990/mes; Avanzado $250.000 + $39.990/mes. La puesta en marcha tiene la opción de pagarse en 3 cuotas con tarjeta.
+> **Cómo se presenta en la landing:** el precio depende de **lo que hace el agente** (tres niveles) y de **cuántos locales** atiende. Cada nivel tiene su mensualidad y su puesta en marcha (pago único, con opción de 3 cuotas con tarjeta). Cada local adicional paga **la mitad de la mensualidad** de su nivel y **$90.000** de puesta en marcha.
 
-### 5.1 Mensualidad (IVA incluido, sin permanencia)
-| Plan | Precio mensual | Locales incluidos | Respuestas del agente al mes | Para quién |
+### 5.1 Precios por nivel (1 local, IVA incluido, sin permanencia)
+| Nivel | Mensualidad | Puesta en marcha | Qué hace | Negocios típicos |
 |---|---|---|---|---|
-| **Básico** (recomendado) | **$39.990** | 1 | 1.500 | Un local que quiere dejar de perder clientes en visto |
-| **Pro** | **$89.000** | hasta 3 | 4.000 | Quien maneja más de un local o marca |
-| **Ilimitado** | **$179.000** | sin límite | 10.000 | Agencias y cadenas con muchos locales |
+| **Atender y agendar** | **$39.990** | **$99.990** (o 3 × $33.330) | Responde, agenda horas o toma pedidos por WhatsApp. Sin cobrar por el chat. | Peluquería, uñas, taller, consulta |
+| **Atender, vender y cobrar** (el más común) | **$69.990** | **$149.990** (o 3 × $49.997) | Lo anterior, y además cobra por el chat (transferencia, Khipu o Mercado Pago) y avisa a la cocina o cuando se acaba el stock. | Food truck, tienda, pastelería, delivery |
+| **Restaurante completo** | **$119.990** | **$199.990** (o 3 × $66.663) | Reservas de mesa en el plano del local, pedidos y cobros. | Restaurante con salón y terraza |
 
-Todos los planes incluyen atención 24/7, agenda, reservas de mesa, pedidos y notas de voz por WhatsApp, en un solo panel. En temporada baja el plan se puede pausar hasta 3 meses al año (a pedido, por WhatsApp).
-
-### 5.2 Puesta en marcha (pago único al empezar, IVA incluido, opción de 3 cuotas)
-| Nivel | Precio | Qué incluye | Negocios típicos |
-|---|---|---|---|
-| **Simple** | **$99.990** (o 3 × $33.330) | Responde, agenda horas o toma pedidos por WhatsApp. Sin cobrar por el chat. | Peluquería, uñas, taller, consulta |
-| **Estándar** (el más común) | **$190.000** | Lo anterior, y además cobra por el chat (transferencia o Mercado Pago) y avisa a la cocina o cuando se acaba el stock. | Food truck, tienda, pastelería, delivery |
-| **Avanzado** | **$250.000** | Restaurante completo: reservas de mesa en el plano del local, pedidos y cobros. | Restaurante con salón y terraza |
-
-- Cada **local adicional** del mismo cliente: **$90.000** (se reutiliza la configuración).
-- La implementación incluye: conectar el WhatsApp y dejarlo verificado ante Meta, cargar la carta o servicios, precios, horarios y preguntas frecuentes, y probarlo junto al cliente antes de que hable con sus clientes.
-- **No hay plan gratis.** El modelo es implementación más mensualidad.
-- **Sin permanencia**: se cancela cuando se quiera y se usa hasta el final del mes pagado. No hay devoluciones proporcionales.
+- **Cada local adicional:** la mitad de la mensualidad de su nivel ($19.995 / $34.995 / $59.995) y $90.000 de puesta en marcha.
+- **Cupo de respuestas** según locales: 1 local, 1.500 al mes (plan Básico); 2 o 3 locales, 4.000 (Pro); 4 o más, 10.000 (Ilimitado).
+- La puesta en marcha incluye: conectar el WhatsApp y dejarlo verificado ante Meta, cargar la carta o servicios, precios, horarios y preguntas frecuentes, y probarlo junto al cliente.
+- **No hay plan gratis.** **Sin permanencia**: se cancela cuando se quiera y se usa hasta el final del mes pagado. En temporada baja se puede pausar hasta 3 meses al año (a pedido, por WhatsApp).
 
 ### 5.3 Argumento de retorno
-- Si cada hora agendada o pedido le deja $20.000 al negocio, **el plan Básico se paga con 2 clientes que antes se perdían**.
-- Ejemplo completo: un food truck en plan Básico paga $190.000 una vez al empezar (o 3 cuotas) y después $39.990 al mes. Nada más.
+- Si cada hora agendada o pedido le deja $20.000 al negocio, **la mensualidad de entrada ($39.990) se paga con 2 clientes que antes se perdían**.
+- Ejemplo completo: un food truck paga $149.990 una vez al empezar (o 3 cuotas) y después $69.990 al mes. Con un segundo local: $239.990 al empezar y $104.985 al mes.
 - Referencia de mercado: herramientas de WhatsApp como Whaticket, Callbell, Kommo o Landbot cuestan unos USD 15 a 80 al mes sin contar el WhatsApp y, en varios casos, la IA se cobra aparte. Proveedores de agentes con IA a medida en Chile citan implementaciones desde unos $800.000 y mensualidades desde $300.000. Son cifras de comparadores y de proveedores; verifícalas en cada página antes de citarlas.
 
 ## 6. Cliente ideal (ICP)
@@ -153,7 +144,7 @@ Todos los planes incluyen atención 24/7, agenda, reservas de mesa, pedidos y no
 
 ### 6.2 Perfil
 - Ubicación: **Chile** (zona horaria de Chile, español chileno, pagos con transferencia chilena o Mercado Pago).
-- Tamaño: pyme o microempresa, de 1 a 3 locales (plan Básico o Negocios). Cadenas y agencias, plan Ilimitado.
+- Tamaño: pyme o microempresa, de 1 a 3 locales. Cadenas y agencias también: cada local extra paga la mitad.
 - Canal: **ya recibe clientes por WhatsApp** (condición casi obligatoria).
 - Quién decide: el dueño o dueña del local. Suele ser quien contesta el WhatsApp.
 
@@ -225,7 +216,7 @@ Ganchos por rubro:
 ### 9.4 Objeciones frecuentes y respuesta
 | Objeción | Respuesta |
 |---|---|
-| "Es caro" | $39.990 al mes. Si cada hora agendada o pedido deja $20.000 (supuesto: cámbialo por el ticket real del negocio), se paga con 2 clientes al mes que antes se perdían. Y la puesta en marcha se puede pagar en 3 cuotas. |
+| "Es caro" | Desde $39.990 al mes. Si cada hora agendada o pedido deja $20.000 (supuesto: cámbialo por el ticket real del negocio), se paga con 2 clientes al mes que antes se perdían. Y la puesta en marcha se puede pagar en 3 cuotas. |
 | "Va a responder cualquier cosa / va a inventar" | Solo responde con lo que el negocio carga. Si no sabe, lo dice o pasa el caso a una persona. Se prueba en el simulador antes de conectarlo. |
 | "A mis clientes les gusta hablar con una persona" | Cuando alguien reclama o pide una persona, el agente se pausa y el equipo responde desde el panel con todo el contexto. |
 | "No tengo tiempo para configurarlo" | La implementación la hacemos nosotros: conectamos el WhatsApp, cargamos la carta (basta una foto) y lo probamos juntos. |
@@ -286,21 +277,18 @@ Ganchos por rubro:
     "Panel con resumen, simulador y guía paso a paso",
     "Varios negocios por cuenta, con roles de dueño y equipo"
   ],
-  "planes_mensuales": [
-    { "plan": "Básico", "precio_clp": 39990, "locales": 1, "respuestas_mes": 1500, "recomendado": true },
-    { "plan": "Pro", "precio_clp": 89000, "locales": 3, "respuestas_mes": 4000 },
-    { "plan": "Ilimitado", "precio_clp": 179000, "locales": null, "respuestas_mes": 10000 }
+  "precios_por_nivel": [
+    { "nivel": "Atender y agendar", "mensual_clp": 39990, "puesta_en_marcha_clp": 99990, "ejemplos": ["peluquería", "uñas", "taller", "consulta"] },
+    { "nivel": "Atender, vender y cobrar", "mensual_clp": 69990, "puesta_en_marcha_clp": 149990, "mas_comun": true, "ejemplos": ["food truck", "tienda", "pastelería", "delivery"] },
+    { "nivel": "Restaurante completo", "mensual_clp": 119990, "puesta_en_marcha_clp": 199990, "ejemplos": ["restaurante con salón y terraza"] }
   ],
-  "implementacion_pago_unico": [
-    { "nivel": "Simple", "precio_clp": 99990, "incluye": "Responde, agenda horas o toma pedidos por WhatsApp, sin cobro por chat", "ejemplos": ["peluquería", "uñas", "taller", "consulta"] },
-    { "nivel": "Estándar", "precio_clp": 190000, "mas_comun": true, "incluye": "Lo anterior más cobro por chat (transferencia o Mercado Pago) y avisos de cocina/stock", "ejemplos": ["food truck", "tienda", "pastelería", "delivery"] },
-    { "nivel": "Avanzado", "precio_clp": 250000, "incluye": "Restaurante completo: reservas en el plano, pedidos y cobros", "ejemplos": ["restaurante con salón y terraza"] }
-  ],
+  "local_adicional_mensual": "mitad de la mensualidad del nivel",
+  "cuotas_puesta_en_marcha": 3,
   "local_adicional_clp": 90000,
   "como_se_cobra": "Dos pagos independientes: mensualidad según cuántos negocios (plan) + implementación única según qué hace el agente (nivel). Cualquier nivel se combina con cualquier plan.",
   "plan_gratis": false,
   "permanencia_minima": false,
-  "roi": "Con un ticket de $20.000, el plan Básico se paga con 3 clientes recuperados al mes",
+  "roi": "Con un ticket de $20.000, la mensualidad de entrada ($39.990) se paga con 2 clientes recuperados al mes",
   "rubros_objetivo": [
     { "rubro": "Manicura / uñas / depilación", "nivel": "Simple" },
     { "rubro": "Peluquería / barbería", "nivel": "Simple" },

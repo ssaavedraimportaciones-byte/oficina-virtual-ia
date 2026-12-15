@@ -50,8 +50,10 @@ export async function createPlanSubscription(
   userId: string,
   email: string,
   plan: PaidPlan,
+  /** Mensualidad a cobrar (nivel del agente y locales, ver monthlyTotal). Sin ella, el precio de referencia del plan. */
+  monthlyAmount?: number,
 ): Promise<string> {
-  const amount = PLAN_MONTHLY_CLP[plan]
+  const amount = monthlyAmount ?? PLAN_MONTHLY_CLP[plan]
   const res = await mp('/preapproval', {
     method: 'POST',
     body: JSON.stringify({

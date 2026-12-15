@@ -1,4 +1,4 @@
-import { PLAN_MONTHLY_CLP, SETUP_FEE_BY_TIER } from '@/lib/plans'
+import { MONTHLY_BY_TIER, SETUP_FEE_BY_TIER, SETUP_FEE_EXTRA_CLP } from '@/lib/plans'
 export type Who = 'contact' | 'agent' | 'human'
 
 export interface Message {
@@ -314,7 +314,7 @@ export const FACTS = [
   { value: '24/7', label: 'noches, fines de semana y feriados' },
   { value: '3,5 s', label: 'tiempo de respuesta típico, medido' },
   // Sale de lib/plans.ts: el precio del inicio y el de la sección Precios no pueden quedar distintos.
-  { value: `$${PLAN_MONTHLY_CLP.BASICO.toLocaleString('es-CL')}`, label: `al mes + puesta en marcha desde $${SETUP_FEE_BY_TIER.SIMPLE.toLocaleString('es-CL')} (opción en cuotas)` },
+  { value: `$${MONTHLY_BY_TIER.SIMPLE.toLocaleString('es-CL')}`, label: `mensualidad desde, más puesta en marcha desde $${SETUP_FEE_BY_TIER.SIMPLE.toLocaleString('es-CL')} (opción en cuotas)` },
 ]
 
 /**
@@ -581,7 +581,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: '¿Sirve si tengo más de un local o más de un negocio?',
-    a: 'Sí. Cada negocio tiene su agente, su catálogo y sus conversaciones por separado, y tú los manejas todos desde la misma cuenta. La puesta en marcha se paga una vez por cada local que conectes.',
+    a: `Sí. Cada negocio tiene su agente, su catálogo y sus conversaciones por separado, y tú los manejas todos desde la misma cuenta. Cada local adicional paga la mitad de la mensualidad y $${SETUP_FEE_EXTRA_CLP.toLocaleString('es-CL')} de puesta en marcha.`,
   },
   {
     q: '¿Meta me cobra aparte por los mensajes?',

@@ -5,7 +5,7 @@ import { createUpgradeCheckout } from '@/lib/billing'
 import { createPlanSubscription, createSetupPaymentLink, mpPlatformConfigured } from '@/lib/mpPlatform'
 import { requireUser } from '@/lib/authz'
 import { prisma } from '@/lib/db'
-import { OFFERED_PLANS, PAID_PLANS } from '@/lib/plans'
+import { monthlyTotal, OFFERED_PLANS, PAID_PLANS } from '@/lib/plans'
 
 const checkoutSchema = z.object({ plan: z.enum(PAID_PLANS) })
 
@@ -35,7 +35,9 @@ export async function POST(request: NextRequest) {
   // primer local sin pagar. Si no, sigue Stripe como siempre.
   if (mpPlatformConfigured()) {
     try {
-      const url = await createPlanSubscription(user.id, user.email, parsed.data.plan)
+      // La mensualidad sale del nivel del agente del primer local y de cuántos locales tiene la cuenta.
+      const tier = owned[0]?.business.setupTier ?? firstTier
+      const url = await createPlanSubscription(user.id, user.email, parsed.data.plan, monthlyTotal(tier, Math.max(1, owned.length)))
       let setupUrl: string | null = null
       if (unbilledBusinessIds[0]) {
         setupUrl = await createSetupPaymentLink(user.id, unbilledBusinessIds[0], firstTier).catch(() => null)

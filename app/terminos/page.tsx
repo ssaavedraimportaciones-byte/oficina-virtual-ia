@@ -92,8 +92,10 @@ export default function TerminosPage() {
 
       <h2>7. Planes y facturación</h2>
       <p>
-        El servicio se contrata con un pago único de puesta en marcha y una suscripción mensual. Los
-        planes se diferencian por cuántos negocios propios puedes tener y por cuántas
+        El servicio se contrata con un pago único de puesta en marcha y una suscripción mensual. La
+        mensualidad depende de lo que hace el agente (atender y agendar; atender, vender y cobrar; o
+        restaurante completo) y de cuántos locales atiende: cada local adicional paga la mitad de la
+        mensualidad de su nivel. Los planes se diferencian por cuántos negocios propios puedes tener y por cuántas
         respuestas del agente incluye cada mes: <strong>Básico</strong> (1 local, 1.500
         respuestas), <strong>Pro</strong> (hasta 3 locales, 4.000 respuestas) e{' '}
         <strong>Ilimitado</strong> (locales sin límite, 10.000 respuestas). El nombre

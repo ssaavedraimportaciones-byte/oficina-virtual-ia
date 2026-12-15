@@ -74,9 +74,11 @@ export const PLAN_LABEL: Record<PlanName, string> = {
  */
 export const PLAN_MONTHLY_CLP: Record<PaidPlan, number> = {
   INICIAL: 29_000,
+  // Referencia «desde» de cada plan con el nivel de entrada (Atender y agendar).
+  // El cobro real sale de monthlyTotal(nivel, locales).
   BASICO: 39_990,
-  NEGOCIOS: 89_000,
-  ILIMITADO: 179_000,
+  NEGOCIOS: 39_990 + 19_995,
+  ILIMITADO: 39_990 + 3 * 19_995,
 }
 
 /**
@@ -91,8 +93,38 @@ export const PLAN_MONTHLY_CLP: Record<PaidPlan, number> = {
  */
 export const SETUP_FEE_BY_TIER: Record<SetupTier, number> = {
   SIMPLE: 99_990,
-  ESTANDAR: 190_000,
-  AVANZADO: 250_000,
+  ESTANDAR: 149_990,
+  AVANZADO: 199_990,
+}
+
+/**
+ * Mensualidad según lo que hace el agente, para UN local (IVA incluido). Cada
+ * local adicional paga la mitad de la mensualidad de su nivel. El plan
+ * (Básico, Pro, Ilimitado) ya no fija el precio: define cuántos locales y
+ * cuántas respuestas al mes incluye la cuenta.
+ */
+export const MONTHLY_BY_TIER: Record<SetupTier, number> = {
+  SIMPLE: 39_990,
+  ESTANDAR: 69_990,
+  AVANZADO: 119_990,
+}
+
+/** Lo que paga al mes cada local adicional: la mitad de la mensualidad de su nivel. */
+export function extraLocalMonthly(tier: SetupTier): number {
+  return Math.round(MONTHLY_BY_TIER[tier] / 2)
+}
+
+/** Mensualidad total de una cuenta: nivel del agente y cantidad de locales. */
+export function monthlyTotal(tier: SetupTier, locales: number): number {
+  if (locales <= 0) return 0
+  return MONTHLY_BY_TIER[tier] + (locales - 1) * extraLocalMonthly(tier)
+}
+
+/** Plan (cupo de locales y respuestas) que corresponde a una cantidad de locales. */
+export function planForLocales(locales: number): PaidPlan {
+  if (locales <= 1) return 'BASICO'
+  if (locales <= 3) return 'NEGOCIOS'
+  return 'ILIMITADO'
 }
 
 export const SETUP_TIER_ORDER = ['SIMPLE', 'ESTANDAR', 'AVANZADO'] as const satisfies readonly SetupTier[]

@@ -1,4 +1,7 @@
-import { PLAN_MONTHLY_CLP, SETUP_FEE_BY_PLAN } from '@/lib/plans'
+import { META_FREE_REPLIES_PER_NUMBER, META_REPLY_CLP, PLAN_MONTHLY_CLP, SETUP_FEE_BY_PLAN } from '@/lib/plans'
+
+/** Lo que Meta cobraría por 1.500 respuestas en un mes en un solo número (redondeado a la centena). */
+const META_EXAMPLE_1500 = Math.round(((1500 - META_FREE_REPLIES_PER_NUMBER) * META_REPLY_CLP) / 100) * 100
 export type Who = 'contact' | 'agent' | 'human'
 
 export interface Message {
@@ -585,7 +588,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: '¿Meta me cobra aparte por los mensajes?',
-    a: 'Responder a quien te escribe no tiene costo de Meta: ahí está casi todo lo que hace el agente. Solo los mensajes que inicias tú con una plantilla, como recordatorios de hora o campañas, tienen un cobro de Meta por mensaje, según su tarifa vigente, y se ven en tu cuenta de Meta.',
+    a: `Sí, desde octubre de 2026 Meta cobra en Chile por responder, pero con un tramo gratis: las primeras ${META_FREE_REPLIES_PER_NUMBER.toLocaleString('es-CL')} respuestas del mes de cada número no tienen costo, y desde ahí son unos $${META_REPLY_CLP.toLocaleString('es-CL')} por respuesta. Lo cobra Meta directo en tu cuenta de Meta, no ZeroVisto. Por ejemplo, si el agente responde 1.500 mensajes en el mes, a Meta le pagas unos $${META_EXAMPLE_1500.toLocaleString('es-CL')}. Los mensajes que inicias tú con una plantilla, como recordatorios o campañas, se cobran aparte según la tarifa de Meta.`,
   },
   {
     q: '¿Puedo pagar la puesta en marcha en cuotas?',

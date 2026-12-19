@@ -106,7 +106,7 @@ export default async function BusinessLayout({
     {
       href: `${base}/conexiones`,
       label: 'Dónde atiende',
-      hint: 'Conectar WhatsApp e Instagram',
+      hint: 'Conectar WhatsApp',
       icon: '🔌',
       done: stepDone('canal'),
     },

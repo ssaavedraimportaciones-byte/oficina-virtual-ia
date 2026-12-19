@@ -138,7 +138,7 @@ export function getSetupSteps(businessId: string, f: SetupFacts): SetupStep[] {
     },
     {
       id: 'canal',
-      title: 'Conéctalo a tu WhatsApp o Instagram',
+      title: 'Conéctalo a tu WhatsApp',
       short: 'Dónde atiende a tus clientes',
       why: 'Desde ese momento responde a tus clientes reales, de día y de noche. Tú ves todas las conversaciones aquí y puedes tomar cualquiera cuando quieras.',
       tips: [

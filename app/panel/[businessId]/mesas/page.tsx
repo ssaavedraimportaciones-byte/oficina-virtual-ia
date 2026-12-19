@@ -113,7 +113,7 @@ export default function MesasPage() {
       <h1 className="text-2xl font-bold text-white">Mesas y reservas</h1>
       <p className="mt-2 max-w-2xl text-sm text-gray-400">
         Dibuja cada piso de tu local con sus mesas, ventanas y sectores. El agente usa este croquis para
-        reservar por WhatsApp e Instagram y le cuenta al cliente dónde queda su mesa: junto a la ventana,
+        reservar por WhatsApp y le cuenta al cliente dónde queda su mesa: junto a la ventana,
         al sol o a la sombra, en la terraza.
       </p>
 

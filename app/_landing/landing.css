@@ -4691,3 +4691,113 @@ html:not(.js-motion) .zv-fab {
   color: var(--zv-dim);
   font-size: 0.85em;
 }
+
+/* --- Solicita tu agente --------------------------------------------------------------- */
+.zv-sol .zv-pc-ask {
+  gap: 1.7rem;
+}
+.zv-sol-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.zv-sol-chip {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--zv-line);
+  border-radius: 999px;
+  background: rgba(5, 9, 19, 0.55);
+  color: var(--zv-soft);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, color 0.2s;
+}
+.zv-sol-chip:hover {
+  border-color: rgba(255, 179, 71, 0.45);
+  color: var(--zv-bone);
+}
+.zv-sol-chip.is-on {
+  border-color: rgba(255, 179, 71, 0.85);
+  background: color-mix(in srgb, var(--zv-amber) 16%, rgba(5, 9, 19, 0.6));
+  color: var(--zv-bone);
+}
+.zv-sol-chip:focus-visible {
+  outline: 2px solid var(--zv-amber);
+  outline-offset: 2px;
+}
+.zv-sol-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.zv-sol-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+.zv-sol-fields label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+  color: var(--zv-soft);
+}
+.zv-sol-fields input {
+  width: 100%;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--zv-line);
+  border-radius: 10px;
+  background: rgba(5, 9, 19, 0.65);
+  color: var(--zv-bone);
+  font: inherit;
+  font-size: 1rem;
+}
+.zv-sol-fields input::placeholder {
+  color: var(--zv-dim);
+}
+.zv-sol-fields input:focus {
+  outline: none;
+  border-color: rgba(255, 179, 71, 0.8);
+}
+.zv-sol-bill {
+  position: sticky;
+  top: 5.5rem;
+}
+.zv-sol-bill .zv-pc-amount span {
+  display: block;
+  margin: 0.4rem 0 0;
+  font-size: 1.1rem;
+}
+.zv-sol-next li::marker {
+  color: var(--zv-amber);
+  font-weight: 600;
+}
+.zv-sol-next {
+  margin: 0.6rem 0 0;
+  padding-left: 1.2rem;
+  list-style: decimal;
+  display: grid;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: var(--zv-soft);
+}
+.zv-sol-missing {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  border-radius: 10px;
+  border: 1px dashed var(--zv-line);
+  font-size: 0.92rem;
+  color: var(--zv-dim);
+}
+.zv-sol-bill .zv-pc-iva a {
+  color: var(--zv-amber);
+}
+@media (max-width: 860px) {
+  .zv-sol-bill {
+    position: static;
+  }
+}
+@media (max-width: 599px) {
+  .zv-sol-grid,
+  .zv-sol-fields {
+    grid-template-columns: 1fr;
+  }
+}

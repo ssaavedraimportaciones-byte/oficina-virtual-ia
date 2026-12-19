@@ -253,7 +253,7 @@ export default function NuevoWizard({ firstTime }: { firstTime: boolean }) {
             <div>
               <h2 className="text-lg font-semibold text-white">¿Dónde va a atender?</h2>
               <p className="mt-1 text-sm text-gray-400">
-                Elige los canales. Si todavía no tienes tu WhatsApp o Instagram listo, no pasa nada: lo conectas después y
+                Elige los canales. Si todavía no tienes tu WhatsApp listo, no pasa nada: lo conectas después y
                 mientras tanto lo pruebas en el simulador.
               </p>
               <div className="mt-4 flex flex-col gap-2 sm:flex-row">

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { META_FREE_REPLIES_PER_NUMBER, META_REPLY_CLP } from '@/lib/plans'
 
 export interface CalcPlan {
   id: 'INICIAL' | 'BASICO' | 'NEGOCIOS' | 'ILIMITADO'
@@ -104,6 +105,10 @@ export default function PreciosCalc({ plans, waBase }: { plans: CalcPlan[]; waBa
           </p>
           <p className="zv-pc-detail">
             Plan {plan.label}: {agentsLabel(plan.agents).toLowerCase()}, {repliesText}. Todas las funciones incluidas.
+          </p>
+          <p className="zv-pc-detail">
+            Aparte, Meta: {META_FREE_REPLIES_PER_NUMBER.toLocaleString('es-CL')} respuestas gratis al mes por número; desde ahí unos $
+            {META_REPLY_CLP.toLocaleString('es-CL')} cada una, directo en tu cuenta de Meta.
           </p>
         </div>
         <p className="zv-pc-iva">IVA incluido · puesta en marcha en cuotas · sin permanencia</p>

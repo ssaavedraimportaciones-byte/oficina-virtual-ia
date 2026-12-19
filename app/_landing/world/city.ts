@@ -16,6 +16,7 @@ import {
   mulberry32,
   railingTexture,
   sidewalkTexture,
+  normalMapFrom,
 } from './textures'
 import { createMurals, type MuralWall } from './murals'
 
@@ -119,6 +120,13 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
   const rough = groundRoughness()
   rough.repeat.set(40, 9)
   const roadMat = new THREE.MeshStandardMaterial({ map: asphalt, roughnessMap: rough, roughness: 1, metalness: 0.05, envMapIntensity: 0.9, emissive: '#1a1f2e', emissiveMap: asphalt, emissiveIntensity: 0.45 })
+  // Relieve: grano del asfalto, juntas de baldosa y ladrillos que agarran la luz
+  // rasante de los faroles. En equipos livianos se omite (cuesta memoria de video).
+  const relief = !opts.lite
+  if (relief) {
+    roadMat.normalMap = normalMapFrom(asphalt, 1.4, 512)
+    roadMat.normalScale.set(0.35, 0.35)
+  }
   const road = new THREE.Mesh(new THREE.PlaneGeometry(420, 120), roadMat)
   let wetRoad = true
   road.rotation.x = -Math.PI / 2
@@ -129,6 +137,10 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
   const tiles = sidewalkTexture()
   tiles.repeat.set(140, 2)
   const sidewalkMat = new THREE.MeshStandardMaterial({ map: tiles, roughness: 0.75, color: '#9a978f' })
+  if (relief) {
+    sidewalkMat.normalMap = normalMapFrom(tiles, 3, 512)
+    sidewalkMat.normalScale.set(0.8, 0.8)
+  }
   const curbMat = new THREE.MeshStandardMaterial({ color: '#7b7872', roughness: 0.8 })
   for (const [z, d] of [
     [-4.1, 4.2],
@@ -331,6 +343,10 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
       emissiveMap: tex,
       emissiveIntensity: 0.34,
     })
+    if (relief) {
+      mat.normalMap = normalMapFrom(tex, i === 1 ? 4 : 2.4)
+      mat.normalScale.setScalar(i === 1 ? 1.3 : 0.9)
+    }
     const mesh = new THREE.Mesh(mergeGeometries(geos), mat)
     mesh.castShadow = true
     mesh.receiveShadow = true

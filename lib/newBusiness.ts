@@ -36,8 +36,13 @@ export const AGENT_NAME_IDEAS = ['Sofía', 'Camila', 'Valentina', 'Rodri', 'Nico
 
 export const CHANNEL_CHOICES: { value: Channel; label: string; hint: string }[] = [
   { value: 'whatsapp', label: 'WhatsApp', hint: 'Donde te escribe la mayoría de tus clientes.' },
-  { value: 'instagram', label: 'Instagram', hint: 'Los mensajes directos de tu cuenta.' },
 ]
+/**
+ * Instagram sigue funcionando para quien ya lo tiene conectado, pero no se
+ * ofrece a negocios nuevos: nadie lo usó y Meta exige una revisión aparte de la
+ * app para mensajes directos. Se vuelve a ofrecer cambiando esto a true.
+ */
+export const INSTAGRAM_OFFERED = false
 
 /** Qué falta en un paso. Lista vacía = se puede avanzar. */
 export function stepProblems(step: WizardStepId, form: WizardForm): string[] {

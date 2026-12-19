@@ -124,7 +124,7 @@ export default async function PrimerosPasosPage({ params }: { params: Promise<{ 
       <div className="mt-10 rounded-xl border border-gray-800 p-5 text-sm text-gray-400">
         <p className="font-medium text-gray-200">¿Cómo funciona tu agente?</p>
         <ul className="mt-3 flex flex-col gap-2">
-          <li>💬 Responde cada mensaje de WhatsApp e Instagram en segundos, a cualquier hora.</li>
+          <li>💬 Responde cada mensaje de WhatsApp en segundos, a cualquier hora.</li>
           <li>📚 Usa solo lo que le enseñaste: si no sabe algo, no lo inventa y dice que lo confirma.</li>
           <li>📅 Agenda horas, toma pedidos o reserva mesas, y lo deja registrado en tu panel.</li>
           <li>

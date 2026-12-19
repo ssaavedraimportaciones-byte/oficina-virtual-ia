@@ -132,6 +132,15 @@ export const SETUP_TIER_EXAMPLE: Record<SetupTier, string> = {
   AVANZADO: 'Restaurante con salón y terraza',
 }
 
+/**
+ * Cobro de Meta por responder (mensajes de servicio) en Chile, desde el 1 de
+ * octubre de 2026: las primeras 1.000 respuestas del mes de cada número son
+ * gratis; desde la 1.001, unos $17,66 cada una. Lo cobra Meta directo en la
+ * cuenta del negocio, no ZeroVisto. Referencial: revisar la tabla de Meta.
+ */
+export const META_FREE_REPLIES_PER_NUMBER = 1000
+export const META_REPLY_CLP = 17.66
+
 /** Variable de entorno que trae el Price de Stripe de cada plan pago. */
 export const PLAN_PRICE_ENV: Record<PaidPlan, string> = {
   INICIAL: 'STRIPE_PRICE_ID_INICIAL',

@@ -17,6 +17,8 @@ import Ticker from './_landing/Ticker'
 import Icon from './_landing/Icon'
 import Fab from './_landing/Fab'
 import Precios from './_landing/Precios'
+import Solicitar, { type SolicitarPlan } from './_landing/Solicitar'
+import { BUSINESS_LIMIT, OFFERED_PLANS, PLAN_LABEL, PLAN_MONTHLY_CLP, SETUP_FEE_BY_PLAN } from '@/lib/plans'
 import { CasoPhone, CasoSteps } from './_landing/CasoParts'
 import { CASES, FACTS, FAQ, GUARDRAILS, INTEGRATIONS, LOSS_CAUSES, LOSS_FIX, MULTI, STEPS, STREET } from './_landing/data'
 import '@fontsource-variable/geist/index.css'
@@ -311,6 +313,31 @@ function Resuelve() {
   )
 }
 
+function Solicita() {
+  const plans: SolicitarPlan[] = OFFERED_PLANS.filter((p): p is SolicitarPlan['id'] => p !== 'INICIAL').map((id) => ({
+    id,
+    label: PLAN_LABEL[id],
+    monthly: PLAN_MONTHLY_CLP[id],
+    setup: SETUP_FEE_BY_PLAN[id],
+    agents: BUSINESS_LIMIT[id],
+  }))
+  const waBase = `https://wa.me/${COMPANY_SALES_WHATSAPP.replace(/\D/g, '')}`
+  return (
+    <section id="solicitar" className="zv-sec zv-solicitar" data-section="solicitar" aria-labelledby="zv-solicitar-title">
+      <div className="zv-col zv-col--wide">
+        <SectionHead
+          id="zv-solicitar-title"
+          label="Solicita tu agente"
+          title="Seis respuestas y tu agente queda pedido."
+          accent={[3]}
+          intro="Responde lo que igual te íbamos a preguntar. Ves al tiro tu plan, el precio y lo que sigue, y la solicitud nos llega lista por WhatsApp."
+        />
+        <Solicitar plans={plans} waBase={waBase} />
+      </div>
+    </section>
+  )
+}
+
 function Empieza() {
   return (
     <section id="empieza" className="zv-sec zv-empieza" data-section="empieza" aria-labelledby="zv-empieza-title">
@@ -349,8 +376,8 @@ function Final() {
           <a href="#demo" className="zv-btn" data-magnetic data-cursor="Probar">
             Probar un bot ahora <span aria-hidden="true">↑</span>
           </a>
-          <a href={COMPANY_WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="zv-btn zv-btn--ghost" data-magnetic data-cursor="Contratar">
-            Contratar
+          <a href="#solicitar" className="zv-btn zv-btn--ghost" data-magnetic data-cursor="Contratar">
+            Solicitar mi agente
           </a>
         </div>
         <div className="zv-contact" data-reveal-item>
@@ -574,6 +601,7 @@ export default function Home() {
         <Mesas />
         <Resuelve />
         <Precios />
+        <Solicita />
         <Empieza />
         <Final />
         <Cierre />

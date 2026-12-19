@@ -716,3 +716,56 @@ export const tileFloorTexture = () =>
       }
     }),
   )
+
+/**
+ * Mapa de normales sacado del mismo dibujo de una textura: lo claro se lee como
+ * relieve y lo oscuro (juntas, grietas, sombras pintadas) como hundido. Así la
+ * luz rasante de los faroles y de la luna marca ladrillos, juntas de baldosa y
+ * grano del asfalto, en vez de pintarlos planos. Se calcula una vez, a una
+ * resolución acotada (`max` px por lado), porque el relieve no necesita el
+ * detalle fino del color.
+ */
+export function normalMapFrom(tex: THREE.Texture, strength = 2, max = 1024) {
+  const src = tex.image as HTMLCanvasElement
+  const k = Math.min(1, max / Math.max(src.width, src.height))
+  const w = Math.max(2, Math.round(src.width * k))
+  const h = Math.max(2, Math.round(src.height * k))
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const g = c.getContext('2d', { willReadFrequently: true })!
+  g.drawImage(src, 0, 0, w, h)
+  const img = g.getImageData(0, 0, w, h)
+  const d = img.data
+  const lum = new Float32Array(w * h)
+  for (let i = 0; i < w * h; i += 1) lum[i] = (d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114) / 255
+  const at = (x: number, y: number) => lum[((y + h) % h) * w + ((x + w) % w)]
+  for (let y = 0; y < h; y += 1) {
+    for (let x = 0; x < w; x += 1) {
+      // Sobel con bordes envueltos: la textura se repite, el relieve también.
+      const dx = at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1) - at(x - 1, y - 1) - 2 * at(x - 1, y) - at(x - 1, y + 1)
+      const dy = at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1) - at(x - 1, y - 1) - 2 * at(x, y - 1) - at(x + 1, y - 1)
+      let nx = -dx * strength
+      let ny = dy * strength
+      let nz = 1
+      const len = Math.hypot(nx, ny, nz)
+      nx /= len
+      ny /= len
+      nz /= len
+      const o = (y * w + x) * 4
+      d[o] = (nx * 0.5 + 0.5) * 255
+      d[o + 1] = (ny * 0.5 + 0.5) * 255
+      d[o + 2] = (nz * 0.5 + 0.5) * 255
+      d[o + 3] = 255
+    }
+  }
+  g.putImageData(img, 0, 0)
+  const n = new THREE.CanvasTexture(c)
+  n.colorSpace = THREE.NoColorSpace
+  n.wrapS = tex.wrapS
+  n.wrapT = tex.wrapT
+  n.repeat.copy(tex.repeat)
+  n.offset.copy(tex.offset)
+  n.anisotropy = texConfig.anisotropy
+  return n
+}

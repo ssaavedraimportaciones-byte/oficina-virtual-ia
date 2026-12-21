@@ -61,13 +61,13 @@ function Hero() {
               Atención con IA para WhatsApp
             </p>
             <h1 id="zv-hero-title" className="zv-h1">
-              <SplitWords text="Más horas agendadas. Cero clientes en visto." accent={[2, 6]} breakAfter={[2]} />
+              <SplitWords text="Tu negocio sigue vendiendo y agendando, aunque tú ya cerraste." accent={[3, 5]} breakAfter={[5]} />
             </h1>
           </div>
           <div className="zv-hero-side">
             <p className="zv-lead">
-              Tu WhatsApp contesta en segundos, <strong>24/7</strong>, también los audios: agenda horas, reserva mesas
-              y toma pedidos aunque estés ocupado o ya hayas cerrado.
+              Tu WhatsApp contesta en segundos, <strong>24/7</strong>, también los audios: agenda horas, reserva mesas,
+              toma pedidos y resuelve dudas por ti, y mejora cada semana con lo que aprende de tu negocio.
             </p>
             <div className="zv-cta-row">
               <a href="#demo" className="zv-btn" data-magnetic data-cursor="Probar">

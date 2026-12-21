@@ -82,7 +82,11 @@ export function buildNight(gsap: typeof Gsap, stage: HTMLElement, lite: boolean)
       start: 'top top',
       end: () => `+=${Math.round(window.innerHeight * NIGHT_SCREENS)}`,
       pin: true,
-      scrub: 0.9,
+      // 0.9 se sentía lindo con scroll suave, pero en esta sección de 10 pantallas un
+      // scroll rápido (rueda fuerte, arrastrar la barra, flechas) deja a la animación muy
+      // atrás del scroll real: por un instante se alcanzan a ver dos escenas montadas o un
+      // tramo negro, hasta que se pone al día. Con menos retraso el salto no alcanza a notarse.
+      scrub: 0.35,
       anticipatePin: 1,
       invalidateOnRefresh: true,
     },

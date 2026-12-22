@@ -4833,3 +4833,22 @@ html[data-perf='mid'] .zv-sub-k,
 html[data-perf='mid'] .zv-altura-cap {
   background: rgba(5, 9, 19, 0.82);
 }
+
+/*
+ * Equipos débiles: `filter` obliga a dibujar el elemento aparte y difuminarlo en cada cuadro en que se
+ * mueve. Las sombras pasan a text-shadow (se pinta una vez) y los primeros planos entran sin desenfoque.
+ */
+html[data-perf='low'] .zv-sub-h,
+html[data-perf='low'] .zv-final .zv-col .zv-h2,
+html[data-perf='low'] .zv-hero-main .zv-h1 {
+  filter: none;
+  text-shadow: 0 2px 14px rgba(3, 5, 12, 0.85);
+}
+html[data-perf='low'] .zv-giant-in {
+  filter: none;
+}
+html[data-perf='low'] .zv-fg-l,
+html[data-perf='low'] .zv-fg-l[data-state='on'],
+html[data-perf='low'] .zv-fg-l[data-state='out'] {
+  filter: none;
+}

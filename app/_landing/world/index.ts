@@ -9,6 +9,7 @@ import type { bus as Bus } from '../bus'
 import { ANA, OWNER, ROJAS, createCity, type Emitter } from './city'
 import { createParks } from './parks'
 import { getDevice } from './device'
+import { applyFastShading } from './fast'
 import { createDental } from './dental'
 import { lightAt } from './palette'
 import { sampleRig, timeOfDay } from './rig'
@@ -20,6 +21,9 @@ import { createStreet } from './street'
 import { configureTextures, glowTexture } from './textures'
 import { createTrail } from './trail'
 
+/** Cuánto sube la luz de relleno cuando no hay mapa de entorno (calibrado contra la versión completa). */
+const FAST_FILL = 1.7
+
 /**
  * El mundo de la landing: una cuadra de Santiago y la calle que sigue, de la
  * noche al amanecer, al día y de vuelta a la noche. Un solo renderer y una
@@ -29,6 +33,9 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
   const device = getDevice()
   const { tier, lite } = device
+  // Equipo débil: luz simple y dibujo directo a la pantalla, sin pasadas de post-proceso (ver fast.ts).
+  const fast = tier === 'low'
+  if (fast) applyFastShading()
   // El CSS también se adapta: en equipos que no son fuertes se apagan los efectos que más pesan sobre el lienzo.
   document.documentElement.dataset.perf = tier
 
@@ -44,14 +51,17 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   }
   bus.load = 0.2
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite, powerPreference: 'high-performance' })
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: fast || !lite, powerPreference: 'high-performance' })
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.shadowMap.enabled = !lite
   renderer.shadowMap.type = THREE.PCFShadowMap
   // Texturas al doble de resolución y con el filtrado máximo de la tarjeta: fachadas,
-  // calle y letreros nítidos también de reojo. En celulares, resolución normal (memoria).
-  configureTextures({ scale: lite ? 1 : 2, anisotropy: renderer.capabilities.getMaxAnisotropy() })
+  // calle y letreros nítidos también de reojo. En celulares, resolución normal (memoria) y menos
+  // filtrado: a 16x era casi la mitad del costo del cuadro en una GPU de entrada.
+  configureTextures({ scale: lite ? 1 : 2, anisotropy: Math.min(renderer.capabilities.getMaxAnisotropy(), fast ? 2 : lite ? 4 : 16) })
+  // De cerca a lejos: lo tapado se descarta antes de calcular su color (three agrupa por material primero).
+  if (fast) renderer.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || a.z - b.z || a.id - b.id)
 
   // Si la tarjeta de video pierde el contexto (poca memoria), no se queda negro: se recupera y baja un escalón.
   let contextLost = false
@@ -117,6 +127,8 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   let envTod = -99
   let envRT: THREE.WebGLRenderTarget | null = null
   const updateEnv = (tod: number, lamps: number) => {
+    // Sin mapa de entorno en equipos débiles: regenerarlo daba un tirón en cada cambio de hora del recorrido
+    if (fast) return
     if (Math.abs(tod - envTod) < 0.12) return
     envTod = tod
     envLamps.forEach((m) => (m.visible = lamps > 0.1))
@@ -316,9 +328,10 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   let bloom: UnrealBloomPass | null = null
   let grade: ShaderPass | null = null
   let smaa: SMAAPass | null = null
-  // Siempre hay post-proceso, también en celulares: el grado de lente es una sola pasada
-  // barata y es lo que le da el carácter de cine. El brillo (bloom) sí depende del equipo.
-  {
+  // En celulares también hay post-proceso: el grado de lente es una sola pasada y le da el carácter
+  // de cine. El brillo (bloom) sí depende del equipo. En los débiles no hay ninguna: con pantallas de
+  // 2500 px cada pasada cuesta casi lo mismo que la escena, y el color ya sale del material.
+  if (!fast) {
     // Con post-proceso el antialias del canvas no cuenta (la imagen se dibuja en un buffer propio):
     // los bordes se suavizan al final con SMAA, que casi no usa memoria de video. El multimuestreo
     // (MSAA) en un buffer de 16 bits a 2x agotaba la tarjeta gráfica y dejaba la pantalla en negro.
@@ -393,7 +406,22 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   // ?q=3 fija la calidad máxima y apaga el gobernador (para comparar o probar en equipos lentos)
   const forced = Number(new URLSearchParams(window.location.search).get('q'))
   const pinned = Number.isFinite(forced) && forced >= 1 && forced <= 3 ? forced : undefined
-  let quality = pinned ?? dev.__zvQuality ?? 3
+  // En la visita anterior ya se midió este equipo: se parte del escalón que le acomodó.
+  const memoryKey = `zv-calidad:${tier}`
+  const remembered = (() => {
+    try {
+      const v = Number(localStorage.getItem(memoryKey) ?? NaN)
+      return Number.isInteger(v) && v >= -1 && v <= 3 ? v : undefined
+    } catch {
+      return undefined
+    }
+  })()
+  // (Uno más arriba: si aquella vez fue un tropiezo puntual, se recupera; si no, baja en un segundo.)
+  const first = fast ? 1 : 3
+  let quality = pinned ?? dev.__zvQuality ?? (remembered === undefined ? first : Math.min(first, remembered + 1))
+  // Hasta dónde puede bajar: en computadores no menos de 1 (se vería borroso en una pantalla grande);
+  // en táctiles la nitidez del texto no cambia, y un fondo algo más suave es mejor que uno trabado.
+  const floor = lite ? -1 : 1
   const applyQuality = () => {
     // Al volver a subir también se reencienden las sombras (antes solo se apagaban).
     renderer.shadowMap.enabled = quality >= 3 && !lite && (dev as { __zvShadows?: boolean }).__zvShadows !== false
@@ -404,7 +432,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   if (dev.__zvShadows === false) renderer.shadowMap.enabled = false
   applyQuality()
   onRestored = () => {
-    quality = Math.max(1, Math.min(quality, 2))
+    quality = Math.max(floor, Math.min(quality - 1, 2))
     applyQuality()
     resize()
   }
@@ -416,7 +444,8 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     // Tope de resolución según el equipo: un Mac o iPad fuerte dibuja a resolución nativa (2x), un equipo
     // medio a 1,5x y uno débil a 1,25x. El celular se queda un escalón más abajo (pantalla chica, batería).
     const baseCap = device.phone ? (tier === 'high' ? 1.6 : 1.25) : tier === 'high' ? 2 : tier === 'mid' ? 1.5 : 1.25
-    const cap = quality >= 3 ? baseCap : quality === 2 ? Math.min(baseCap, lite ? 1.15 : 1.25) : quality === 1 ? Math.min(baseCap, 1) : 0.75
+    const cap =
+      quality >= 3 ? baseCap : quality === 2 ? Math.min(baseCap, lite ? 1.1 : 1.25) : quality === 1 ? Math.min(baseCap, 1) : quality === 0 ? 0.8 : 0.62
     // Presupuesto de píxeles: lo que la GPU puede mover por cuadro. Una tablet con pantalla grande tenía hasta
     // 7 veces los píxeles de un celular con una GPU peor; ahora el presupuesto lo pone la capacidad del equipo,
     // y también protege la memoria de video (que es lo que deja la pantalla en negro).
@@ -452,12 +481,10 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   // --- Bucle ----------------------------------------------------------------------
   const target = () => (bus.post > 0 ? bus.post : bus.hero < 1 ? bus.hero : 1 + bus.cam)
   let us = target()
+  // Milisegundos por cuadro, promediados por tiempo y no por cantidad de cuadros: a 8 fps, esperar
+  // 180 cuadros eran más de 20 segundos de tirones antes de bajar cada escalón.
   let slow = 16
-  let frames = 0
-  let heavy = 0
-  // Recuperación: si después de bajar el equipo anda holgado un buen rato, se vuelve a
-  // subir. Sin esto, un solo tirón (una sección nueva entrando en pantalla, otra
-  // pestaña ocupando la GPU) dejaba la escena en baja calidad para siempre.
+  let settled = -1.5 // segundos desde el último cambio (parte negativo: el arranque no cuenta)
   let smooth = 0
   // Cada vez que una subida termina en otra bajada, el techo baja: así no oscila
   // en un equipo que de verdad no da para el escalón de arriba.
@@ -472,11 +499,10 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   const moonDir = new THREE.Vector3(-0.45, 0.8, -0.4).normalize()
   let hoverTick = 0
   let firstFrame = true
-  // Tasa de dibujo: 1 = cada cuadro del navegador, 2 = uno sí y uno no (30 fps parejos). En un equipo débil
-  // 30 fps estables se sienten mejor que 18 fps con tirones, y la GPU se libera a la mitad, así que la
-  // imagen puede quedarse nítida en vez de bajar la resolución. Los equipos débiles parten así.
-  let divisor = tier === 'low' ? 2 : 1
-  let skipTick = 0
+  // Ritmo de dibujo en milisegundos (0 = cada cuadro de la pantalla). Se mide en tiempo, no en cuadros:
+  // en una tableta de 120 Hz, saltarse uno de cada dos seguía pidiendo 60 por segundo.
+  let pace = fast ? 33 : 0
+  let still = 0
 
   // ?perf=1 muestra un panel con los datos del equipo (para diagnosticar en una tablet real sin herramientas).
   const perfOn = new URLSearchParams(window.location.search).has('perf')
@@ -485,6 +511,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   let perfN = 0
   if (perfOn) {
     renderer.info.autoReset = false
+    Object.assign(window, { __zvDbg: { renderer, scene, camera, THREE } })
     perfEl = document.createElement('div')
     perfEl.setAttribute('aria-hidden', 'true')
     perfEl.style.cssText =
@@ -495,15 +522,13 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   const frame = (now: number) => {
     raf = 0
     if (!running) return
-    // Con tasa partida se salta un cuadro de cada dos sin tocar el estado (`last` sigue en el último dibujado).
     // La escena de Altura, si está en pantalla, también dibuja: se reparte la GPU entre las dos.
-    const div = divisor > 1 || (bus.altura && tier !== 'high') ? 2 : 1
-    if (div > 1) {
-      skipTick = (skipTick + 1) % div
-      if (skipTick !== 0) {
-        raf = requestAnimationFrame(frame)
-        return
-      }
+    // Y en un equipo débil, con el scroll quieto, se dibuja menos (queda GPU para el resto de la página).
+    const moving = Math.abs(target() - us) > 0.002
+    const wait = fast && bus.altura ? (moving ? 50 : 120) : fast && still > 1 && !moving ? 66 : bus.altura && tier !== 'high' ? 33 : pace
+    if (now - last < wait - 5) {
+      raf = requestAnimationFrame(frame)
+      return
     }
     const rawDt = (now - last) / 1000
     const dt = Math.min(0.05, rawDt)
@@ -512,7 +537,11 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
 
     // Para grabar el recorrido cuadro a cuadro en desarrollo: la cámara salta al plano exacto.
     const snap = process.env.NODE_ENV !== 'production' && (window as unknown as { __zvSnap?: boolean }).__zvSnap
-    us = snap ? target() : us + (target() - us) * (1 - Math.exp(-dt * 4.2))
+    // La cámara usa el tiempo real: con el tope de 50 ms, a pocos cuadros por segundo avanzaba en cámara lenta
+    // y se quedaba atrás del dedo.
+    const camDt = Math.min(0.4, rawDt)
+    us = snap ? target() : us + (target() - us) * (1 - Math.exp(-camDt * (fast ? 6 : 4.2)))
+    still = moving ? 0 : still + camDt
     pointer.sx += (pointer.nx - pointer.sx) * (1 - Math.exp(-dt * 2.4))
     pointer.sy += (pointer.ny - pointer.sy) * (1 - Math.exp(-dt * 2.4))
 
@@ -540,7 +569,8 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     renderer.setClearColor(L.fog)
     hemi.color.copy(L.hemiSky)
     hemi.groundColor.copy(L.hemiGround)
-    hemi.intensity = L.hemi
+    // Sin mapa de entorno, la luz de relleno la pone el cielo
+    hemi.intensity = fast ? L.hemi * FAST_FILL : L.hemi
 
     sky.update(L, t, us, camera)
     // Luz principal: el sol si está arriba; si no, la luna.
@@ -595,50 +625,50 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     if (bloom) bloom.strength = 0.42 - Math.min(0.15, Math.max(0, L.sunHeight) * 0.15)
     if (grade) grade.uniforms.uTime.value = t
 
-    // Gobernador de calidad: si el equipo no da la talla, primero se apagan sombras y brillo,
-    // después baja la resolución. Reacciona rápido a cuadros muy lentos y despacio a los apenas lentos.
-    if (rawDt < 0.2) {
-      slow = slow * 0.95 + rawDt * 1000 * 0.05
-      frames += 1
-      heavy = 0
-    } else if (rawDt < 2.5 && !document.hidden) {
-      heavy += 1
-    }
-    // Baja un escalón si el promedio pasa de ~33 ms por cuadro (bajo ~30 fps). Cada escalón
-    // abarata el dibujo sin apagar el look de cine; ver `applyQuality`.
+    // Gobernador de calidad: si el equipo no da la talla baja un escalón (sombras, brillo, resolución),
+    // o dos de una vez si va muy lejos. Al final, 30 cuadros parejos en vez de tirones.
     const governed = dev.__zvQuality === undefined && pinned === undefined
-    // Mínimo 1 (resolución normal): el escalón 0 dejaba la imagen borrosa y la
-    // escena perdía todo su valor. Se exige un mal rendimiento sostenido (~3 s),
-    // no un par de cuadros lentos.
-    const struggling = (frames > 180 && slow > 38) || heavy >= 6
-    if (governed && quality === 1 && divisor === 1 && struggling) {
-      // Ya en el escalón más bajo y todavía no da: se pasa a 30 fps parejos.
-      divisor = 2
-      frames = 0
-      heavy = 0
-      slow = 16
-    } else if (governed && quality > 1 && struggling) {
-      // Si recién había subido y vuelve a no dar, ese escalón queda vedado.
-      if (lastWasUp) ceiling = quality - 1
-      lastWasUp = false
-      quality -= 1
-      frames = 0
-      heavy = 0
-      smooth = 0
-      slow = 16
-      applyQuality()
-      resize()
-    } else if (governed && quality < ceiling) {
-      // ~6 s seguidos holgados (bajo 22 ms por cuadro): se sube un escalón.
-      smooth = slow < (div > 1 ? 36 : 22) && rawDt < 0.05 ? smooth + 1 : 0
-      if (smooth > 360) {
-        quality += 1
-        lastWasUp = true
+    // Solo cuenta al ritmo normal: en reposo se dibuja menos a propósito y eso no es lentitud.
+    if (wait !== pace) {
+      slow = Math.max(pace, 16)
+      settled = Math.min(settled, 0.6)
+    } else if (governed && rawDt < 2.5 && !document.hidden) {
+      const k = 1 - Math.exp(-rawDt * 2.5)
+      slow += (rawDt * 1000 - slow) * k
+      settled += rawDt
+      const goal = Math.max(wait, 25)
+      const change = (next: number) => {
+        quality = Math.max(floor, Math.min(3, next))
+        settled = 0
         smooth = 0
-        frames = 0
-        slow = 16
+        slow = goal
         applyQuality()
         resize()
+        try {
+          localStorage.setItem(memoryKey, String(quality))
+        } catch {
+          // Sin almacenamiento, la próxima visita se mide de nuevo.
+        }
+      }
+      if (settled > 1.2 && slow > goal * 1.4) {
+        if (quality > floor) {
+          // Si recién había subido y vuelve a no dar, ese escalón queda vedado.
+          if (lastWasUp) ceiling = quality - 1
+          lastWasUp = false
+          change(quality - (slow > goal * 2.2 ? 2 : 1))
+        } else if (pace === 0) {
+          pace = 33
+          settled = 0
+          slow = 33
+        }
+      } else if (quality < ceiling && pace === 0) {
+        // ~6 s seguidos holgados: se sube un escalón. Solo a ritmo libre: con el ritmo topado no se
+        // puede saber si sobra capacidad.
+        smooth = slow < 20 ? smooth + rawDt : 0
+        if (smooth > 6) {
+          lastWasUp = true
+          change(quality + 1)
+        }
       }
     }
     if (contextLost) {
@@ -656,7 +686,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
         perfEl.textContent =
           `ZeroVisto perf · tier ${tier}${lite ? ' · lite' : ''}\n` +
           `${device.gpu || 'gpu ?'}\n` +
-          `fps ${fps.toFixed(0)} · cuadro ${slow.toFixed(0)} ms · tasa 1/${div}\n` +
+          `fps ${fps.toFixed(1)} · real ${(1000 / fps).toFixed(0)} ms · cuadro ${slow.toFixed(0)} ms · ritmo ${wait || 'libre'}\n` +
           `calidad ${quality} · dpr ${renderer.getPixelRatio().toFixed(2)} · ${width}x${height}\n` +
           `llamadas ${info.render.calls} · triángulos ${(info.render.triangles / 1000).toFixed(0)}k\n` +
           `geometrías ${info.memory.geometries} · texturas ${info.memory.textures}`

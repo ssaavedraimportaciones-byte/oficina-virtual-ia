@@ -222,10 +222,10 @@ function gradePass(): ShaderPass {
   })
 }
 
-export function createAlturaScene(canvas: HTMLCanvasElement, opts: { motion: boolean; lite: boolean }): AlturaScene {
-  const { lite } = opts
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.25 : 2))
+export function createAlturaScene(canvas: HTMLCanvasElement, opts: { motion: boolean; lite: boolean; fast?: boolean }): AlturaScene {
+  const { lite, fast = false } = opts
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: fast, powerPreference: 'high-performance' })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, fast ? 1 : lite ? 1.25 : 2))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.0
@@ -816,6 +816,7 @@ export function createAlturaScene(canvas: HTMLCanvasElement, opts: { motion: boo
     width = w
     height = h
     renderer.setSize(w, h, false)
+    if (fast) return
     composer.setPixelRatio(renderer.getPixelRatio())
     composer.setSize(w, h)
     if (lite) bloom.resolution.set(w * 0.5, h * 0.5)
@@ -842,12 +843,18 @@ export function createAlturaScene(canvas: HTMLCanvasElement, opts: { motion: boo
     camera.lookAt(camLook)
     camera.updateProjectionMatrix()
     grade.uniforms.uTime.value = clock
-    composer.render()
+    // Equipo débil: directo a la pantalla, sin pasadas aparte
+    if (fast) renderer.render(scene, camera)
+    else composer.render()
   }
 
   const drift = new THREE.Vector3()
   function frame(now: number) {
     raf = 0
+    if (fast && last && now - last < 28) {
+      raf = requestAnimationFrame(frame)
+      return
+    }
     const dt = Math.min(0.1, last ? (now - last) / 1000 : 0)
     last = now
     clock += dt

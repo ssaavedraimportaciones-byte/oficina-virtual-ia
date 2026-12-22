@@ -112,7 +112,7 @@ export default function AlturaCaso({ caso }: { caso: Caso }) {
     let disposed = false
     let starting = false
     const motion = document.documentElement.classList.contains('js-motion')
-    const { lite } = getDevice()
+    const { lite, tier } = getDevice()
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -127,7 +127,7 @@ export default function AlturaCaso({ caso }: { caso: Caso }) {
         import('./altura/scene')
           .then(({ createAlturaScene }) => {
             if (disposed) return
-            const created = createAlturaScene(canvas, { motion, lite })
+            const created = createAlturaScene(canvas, { motion, lite, fast: tier === 'low' })
             sceneRef.current = created
             // Si el chat ya avanzó mientras cargaba, la escena parte en el punto correcto
             if (viewRef.current.kind !== 'orbit') created.setView(viewRef.current)

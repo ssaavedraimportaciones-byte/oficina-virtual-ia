@@ -39,6 +39,7 @@ import {
 } from './store'
 import { businessNow } from './timezone'
 import { recordIncident } from './incidents'
+import { recordUnanswered } from './unanswered'
 import {
   AgendaProError,
   createBooking as createAgendaProBooking,
@@ -69,8 +70,35 @@ export const HANDOFF_TOOL: LlmTool = {
         description:
           'En una frase, qué necesita el contacto y por qué lo derivas. Lo lee el equipo para retomar sin releer toda la charla.',
       },
+      pregunta_sin_respuesta: {
+        type: 'string',
+        description:
+          'Solo si derivas porque te falta un dato del negocio que no está en tu información: la pregunta, en general y sin datos personales del contacto ("¿Tienen estacionamiento?"). Si derivas por otro motivo, no lo mandes.',
+      },
     },
     required: ['motivo'],
+  },
+}
+
+/** Alimenta la bandeja «Lo que no supe responder» (lib/unanswered.ts). */
+export const PREGUNTA_TOOL: LlmTool = {
+  name: 'anotar_pregunta_sin_respuesta',
+  description:
+    'Anota una pregunta sobre el negocio que no puedes contestar porque el dato no está en tu información, para que el dueño la responda y la sepas la próxima vez. Úsalo cada vez que vayas a decir que lo confirmas o lo consultas con el equipo. No lo uses para casos particulares de este contacto (su pedido, su reclamo) ni si vas a derivar (ahí va en derivar_a_humano). No se lo menciones al contacto.',
+  parameters: {
+    type: 'object',
+    properties: {
+      pregunta: {
+        type: 'string',
+        description:
+          'La pregunta, en general y en una frase, sin nombres, teléfonos ni datos personales o de salud del contacto ("¿Hacen despacho a Maipú?").',
+      },
+      contexto: {
+        type: 'string',
+        description: 'Opcional. En una frase, qué necesitaba saber y para qué. Sin datos personales.',
+      },
+    },
+    required: ['pregunta'],
   },
 }
 
@@ -722,13 +750,35 @@ async function runAnotarEnTablero(
   return 'Anotado en el tablero. Sigue la conversación con normalidad: no le menciones esto al cliente.'
 }
 
-async function runDerivarAHumano(ctx: ToolContext, input: { motivo?: string }): Promise<string> {
+/** Best-effort: que falle la anotación no puede dejar al cliente sin respuesta. */
+async function noteUnanswered(ctx: ToolContext, question: unknown, context?: unknown): Promise<void> {
+  if (isSimulation(ctx) || typeof question !== 'string') return
+  await recordUnanswered({
+    businessId: ctx.business.id,
+    conversationId: ctx.conversation.id,
+    question,
+    context: typeof context === 'string' ? context : '',
+  }).catch((error) => {
+    console.error('[preguntas] no se pudo anotar la pregunta:', error)
+  })
+}
+
+async function runAnotarPregunta(ctx: ToolContext, input: { pregunta?: string; contexto?: string }): Promise<string> {
+  await noteUnanswered(ctx, input.pregunta, input.contexto)
+  return 'Anotado. Dile al contacto que lo confirmas con el equipo y sigue la conversación, sin mencionar esta nota ni prometer plazos.'
+}
+
+async function runDerivarAHumano(
+  ctx: ToolContext,
+  input: { motivo?: string; pregunta_sin_respuesta?: string },
+): Promise<string> {
   const reason = input.motivo?.trim() || 'El contacto necesita hablar con una persona.'
   const conversation = await setAgentPaused(ctx.conversation.id, true, reason)
   // En el simulador solo se pausa la conversación de prueba: sin asignar vendedor ni mandar avisos reales.
   if (isSimulation(ctx)) {
     return simulated('Listo: la conversación quedó derivada al equipo y ya les avisamos. Dile al contacto, en una frase, que una persona le va a responder por acá. No hagas nada más en esta conversación.')
   }
+  await noteUnanswered(ctx, input.pregunta_sin_respuesta, reason)
   // Si el negocio cargó vendedores, la conversación queda con dueño y se le avisa:
   // sin esto, "ya te responde alguien" depende de que alguien mire el panel.
   const seller = await autoAssign(ctx.business.id, ctx.conversation.id).catch(() => null)
@@ -889,7 +939,10 @@ export async function runAgentTool(
       return await runAnotarEnTablero(ctx, input as { etapa?: string; como_nos_conocio?: string; resumen?: string })
     }
     if (name === 'derivar_a_humano') {
-      return await runDerivarAHumano(ctx, input as { motivo?: string })
+      return await runDerivarAHumano(ctx, input as { motivo?: string; pregunta_sin_respuesta?: string })
+    }
+    if (name === 'anotar_pregunta_sin_respuesta') {
+      return await runAnotarPregunta(ctx, input as { pregunta?: string; contexto?: string })
     }
     return `Herramienta desconocida: ${name}`
   } catch (error) {

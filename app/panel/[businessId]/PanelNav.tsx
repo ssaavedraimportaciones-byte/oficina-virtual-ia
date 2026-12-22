@@ -13,6 +13,8 @@ export interface NavItem {
   icon: string
   /** Para los pasos de armar el agente: listo o pendiente. */
   done?: boolean
+  /** Pendientes por atender; 0 o ausente no se muestra. */
+  count?: number
 }
 
 export interface NavProps {
@@ -45,6 +47,12 @@ function Item({ item, active, onNavigate }: { item: NavItem; active: boolean; on
           className={`flex items-center gap-2 text-[0.95rem] font-medium ${active ? 'text-amber-300' : 'text-gray-100'}`}
         >
           {item.label}
+          {item.count ? (
+            <span className="rounded-full bg-amber-500 px-1.5 text-xs font-semibold text-gray-950">
+              {item.count}
+              <span className="sr-only"> pendientes</span>
+            </span>
+          ) : null}
           {item.done !== undefined &&
             (item.done ? (
               <span className="rounded-full bg-emerald-500/15 px-1.5 text-xs text-emerald-400" title="Listo">

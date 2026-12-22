@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import type { PublicBusiness } from '@/lib/publicBusiness'
 import { getIndustryTemplate } from '@/lib/industries'
-import AgentConfigForm, { type ConfigFormState } from '../../AgentConfigForm'
+import AgentConfigForm, { Field, type ConfigFormState } from '../../AgentConfigForm'
 import LogoUploader from './LogoUploader'
 import StepIntro from '../StepIntro'
 
@@ -15,6 +15,7 @@ export default function ConfigurarPage() {
   const [form, setForm] = useState<ConfigFormState | null>(null)
   const [templateId, setTemplateId] = useState('otro')
   const [logoVersion, setLogoVersion] = useState<number | null>(null)
+  const [alertPhone, setAlertPhone] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
@@ -28,6 +29,7 @@ export default function ConfigurarPage() {
           setForm(rest)
           setTemplateId(data.business.templateId)
           setLogoVersion(data.business.logoVersion)
+          setAlertPhone(data.business.alertPhone ? `+${data.business.alertPhone}` : '')
         }
       })
   }, [params.businessId])
@@ -43,13 +45,14 @@ export default function ConfigurarPage() {
     const res = await fetch(`/api/businesses/${params.businessId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
+      body: JSON.stringify({ ...form, alertPhone }),
     })
 
     setSaving(false)
 
     if (!res.ok) {
-      setError('Revisa que todos los campos estén completos.')
+      const data = await res.json().catch(() => null)
+      setError(typeof data?.error === 'string' ? data.error : 'Revisa que todos los campos estén completos.')
       return
     }
 
@@ -93,6 +96,28 @@ export default function ConfigurarPage() {
 
       <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-6">
         <AgentConfigForm form={form} onChange={setForm} />
+
+        <Field
+          label="Celular para avisarte (opcional)"
+          hint="Cuando un cliente necesite a una persona, te avisamos por WhatsApp además del correo."
+        >
+          <input
+            type="tel"
+            autoComplete="tel"
+            maxLength={25}
+            value={alertPhone}
+            onChange={(e) => setAlertPhone(e.target.value)}
+            placeholder="+56 9 1234 5678"
+            className="input"
+          />
+        </Field>
+        <p className="-mt-4 text-xs text-gray-500">
+          Para que siempre te llegue, elige la plantilla de aviso a tu vendedor en{' '}
+          <Link href={`/panel/${params.businessId}/seguimiento`} className="text-amber-400 hover:underline">
+            Seguimiento
+          </Link>
+          .
+        </p>
 
         {error && <p className="text-sm text-danger">{error}</p>}
         {saved && <p className="text-sm text-success">Guardado.</p>}

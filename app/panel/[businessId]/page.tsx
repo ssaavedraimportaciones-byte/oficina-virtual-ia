@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getBusiness, listConversations } from '@/lib/store'
+import { countUnattendedHandoffs } from '@/lib/pipelineRecovery'
 import NewConversationButton from './NewConversationButton'
 import ConversationList from './ConversationList'
 import SetupNext from './SetupNext'
@@ -13,7 +14,10 @@ export default async function ConversacionesPage({
 }) {
   const { businessId } = await params
   const business = await getBusiness(businessId)
-  const conversations = await listConversations(businessId)
+  const [conversations, unattended] = await Promise.all([
+    listConversations(businessId),
+    countUnattendedHandoffs(businessId),
+  ])
 
   return (
     <div className="px-4 py-8 sm:px-8 sm:py-10">
@@ -27,6 +31,14 @@ export default async function ConversacionesPage({
         </div>
         <NewConversationButton businessId={businessId} />
       </div>
+
+      {unattended > 0 && (
+        <p className="mb-6 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
+          {unattended === 1
+            ? '1 cliente derivado espera que una persona le responda.'
+            : `${unattended} clientes derivados esperan que una persona les responda.`}
+        </p>
+      )}
 
       {conversations.length === 0 ? (
         <p className="text-sm text-gray-500">

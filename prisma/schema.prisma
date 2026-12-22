@@ -251,6 +251,11 @@ model Business {
   catalogConnections CatalogConnection[]
   sellers            Seller[]
   campaigns          Campaign[]
+  unansweredQuestions UnansweredQuestion[]
+
+  /// Celular del dueño para avisarle por WhatsApp cuando el agente deriva una
+  /// conversación (solo dígitos, con código de país). Vacío = solo correo.
+  alertPhone String @default("")
 
   @@map("businesses")
 }
@@ -270,6 +275,8 @@ model Conversation {
   agentPaused   Boolean  @default(false)
   /// Por qué se derivó, para que quien la toma sepa qué pasó sin leer todo.
   handoffReason String   @default("")
+  /// Desde cuándo está pausado. null = no lo está, o se pausó antes de que existiera el dato.
+  agentPausedAt DateTime?
   /// Último mensaje de seguimiento automático: uno por cada vez que el
   /// cliente escribe, nunca más (ver lib/followUps.ts).
   lastFollowUpAt DateTime?
@@ -290,6 +297,7 @@ model Conversation {
   business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
   seller   Seller?   @relation(fields: [sellerId], references: [id], onDelete: SetNull)
   messages Message[]
+  unansweredQuestions UnansweredQuestion[]
 
   @@unique([businessId, channel, contactHandle])
   @@index([businessId, updatedAt])
@@ -307,6 +315,9 @@ model Message {
   /// en recibir el 200: con esto el mismo mensaje no se procesa dos veces
   /// (dos respuestas, dos pedidos, dos turnos).
   externalId     String?  @unique
+  /// Estado de entrega que informa Meta para lo que enviamos: sent | delivered |
+  /// read | failed. null = entrante, o todavía sin aviso.
+  deliveryStatus String?
   timestamp      DateTime @default(now())
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
@@ -316,6 +327,29 @@ model Message {
 }
 
 // --- Base de conocimiento ---
+
+/// Pregunta que el agente no pudo responder con lo que sabe (ver lib/unanswered.ts).
+/// El dueño la contesta una vez y pasa a KnowledgeEntry.
+model UnansweredQuestion {
+  id             String    @id @default(uuid())
+  businessId     String
+  conversationId String?
+  question       String
+  context        String    @default("")
+  /// pendiente | respondida | descartada
+  status         String    @default("pendiente")
+  answer         String    @default("")
+  timesAsked     Int       @default(1)
+  createdAt      DateTime  @default(now())
+  answeredAt     DateTime?
+
+  business     Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  @@index([businessId, status, createdAt])
+  @@index([conversationId])
+  @@map("unanswered_questions")
+}
 
 model KnowledgeEntry {
   id         String   @id @default(uuid())

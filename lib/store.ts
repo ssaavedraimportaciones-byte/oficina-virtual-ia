@@ -13,6 +13,7 @@ import type {
   ChannelCredentials,
   Conversation,
   ConversationStatus,
+  DeliveryStatus,
   KnowledgeEntry,
   KnowledgeSource,
   Message,
@@ -61,11 +62,13 @@ function mapBusiness(row: {
   hours: unknown
   createdAt: Date
   logo?: { updatedAt: Date } | null
+  alertPhone: string
 }): Business {
   return {
     id: row.id,
     templateId: row.templateId,
     logoVersion: row.logo ? row.logo.updatedAt.getTime() : null,
+    alertPhone: row.alertPhone,
     config: {
       agentName: row.agentName,
       businessName: row.businessName,
@@ -92,12 +95,14 @@ function mapMessage(row: {
   sender: string
   text: string
   timestamp: Date
+  deliveryStatus?: string | null
 }): Message {
   return {
     id: row.id,
     sender: row.sender as MessageSender,
     text: row.text,
     timestamp: row.timestamp.toISOString(),
+    ...(row.deliveryStatus ? { deliveryStatus: row.deliveryStatus as DeliveryStatus } : {}),
   }
 }
 
@@ -118,7 +123,7 @@ function mapConversation(row: {
   handoffReason: string
   createdAt: Date
   updatedAt: Date
-  messages: Array<{ id: string; sender: string; text: string; timestamp: Date }>
+  messages: Array<{ id: string; sender: string; text: string; timestamp: Date; deliveryStatus?: string | null }>
 }): Conversation {
   return {
     id: row.id,
@@ -320,6 +325,11 @@ export async function updateBusinessConfig(id: string, config: AgentConfig): Pro
       channels: config.channels,
     },
   })
+  return mapBusiness(row)
+}
+
+export async function setAlertPhone(id: string, alertPhone: string): Promise<Business> {
+  const row = await prisma.business.update({ where: { id }, data: { alertPhone }, include: WITH_LOGO_VERSION })
   return mapBusiness(row)
 }
 
@@ -571,6 +581,31 @@ export async function appendIncomingMessage(
   }
 }
 
+/** Meta puede avisar en desorden: un estado nunca retrocede, y lo entregado ya no puede fallar. */
+const DELIVERY_REPLACES: Record<DeliveryStatus, DeliveryStatus[]> = {
+  sent: [],
+  delivered: ['sent', 'failed'],
+  read: ['sent', 'delivered', 'failed'],
+  failed: ['sent'],
+}
+
+export function isDeliveryStatus(value: unknown): value is DeliveryStatus {
+  return typeof value === 'string' && Object.hasOwn(DELIVERY_REPLACES, value)
+}
+
+/** Guarda el estado de entrega de un mensaje enviado por este negocio (por su wamid). */
+export async function setDeliveryStatus(businessId: string, externalId: string, status: DeliveryStatus): Promise<void> {
+  await prisma.message.updateMany({
+    where: {
+      externalId,
+      sender: { not: 'contact' },
+      conversation: { businessId },
+      OR: [{ deliveryStatus: null }, { deliveryStatus: { in: DELIVERY_REPLACES[status] } }],
+    },
+    data: { deliveryStatus: status },
+  })
+}
+
 /**
  * Pausa o reactiva al agente en una conversación. Pausado, los mensajes del
  * cliente se siguen guardando pero nadie contesta automáticamente: responde
@@ -581,11 +616,18 @@ export async function setAgentPaused(
   paused: boolean,
   reason = '',
 ): Promise<Conversation> {
-  const row = await prisma.conversation.update({
-    where: { id: conversationId },
-    data: { agentPaused: paused, handoffReason: paused ? reason : '' },
-    include: CONVERSATION_INCLUDE,
-  })
+  // `agentPausedAt` marca cuándo empezó la pausa: si ya estaba pausada, no se corre.
+  const [, row] = await prisma.$transaction([
+    prisma.conversation.updateMany({
+      where: { id: conversationId, ...(paused ? { agentPaused: false } : {}) },
+      data: { agentPausedAt: paused ? new Date() : null },
+    }),
+    prisma.conversation.update({
+      where: { id: conversationId },
+      data: { agentPaused: paused, handoffReason: paused ? reason : '' },
+      include: CONVERSATION_INCLUDE,
+    }),
+  ])
   return mapConversation(row)
 }
 

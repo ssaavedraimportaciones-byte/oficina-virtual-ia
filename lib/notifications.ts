@@ -36,31 +36,37 @@ export async function notifyHandoff(
     business.id,
     handoffEmail(business.config.businessName, conversation.contactName, reason, url),
   )
-  await alertSellersByWhatsApp(business, conversation, reason)
+  await alertTeamByWhatsApp(business, conversation, reason)
 }
 
 /**
  * El correo solo no alcanza: un dueño que no mira su casilla deja al cliente en visto. Si la
  * conversación no quedó asignada a nadie (autoAssign no encontró a quién), se avisa por WhatsApp
  * a los vendedores activos que cargaron su número (con plantilla si no escribieron en 24 h, ver
- * `notifyAssignment`). Si ya tiene vendedor asignado, ese aviso ya salió desde la herramienta.
+ * `notifyAssignment`). Si ya tiene vendedor asignado, ese aviso ya salió desde la herramienta. El
+ * celular de avisos del dueño (`alertPhone`) recibe el aviso siempre.
  * Best-effort: nunca lanza.
  */
-export async function alertSellersByWhatsApp(business: Business, conversation: Conversation, reason: string): Promise<number> {
+export async function alertTeamByWhatsApp(business: Business, conversation: Conversation, reason: string): Promise<number> {
   try {
-    const current = await prisma.conversation.findUnique({ where: { id: conversation.id }, select: { sellerId: true } })
-    if (current?.sellerId) return 0
-    const sellers = await prisma.seller.findMany({
-      where: { businessId: business.id, active: true, phone: { not: '' } },
-      take: 5,
-    })
-    if (sellers.length === 0) return 0
+    const current = await prisma.conversation.findUnique({ where: { id: conversation.id }, select: { sellerId: true, seller: { select: { phone: true } } } })
+    const sellers = current?.sellerId
+      ? []
+      : await prisma.seller.findMany({
+          where: { businessId: business.id, active: true, phone: { not: '' } },
+          take: 5,
+          select: { name: true, phone: true },
+        })
+    const recipients = sellers.filter((seller) => seller.phone !== business.alertPhone)
+    // Si el dueño es también el vendedor asignado, ya recibió el aviso de la asignación.
+    if (business.alertPhone && current?.seller?.phone !== business.alertPhone) recipients.push({ name: business.config.businessName, phone: business.alertPhone })
+    if (recipients.length === 0) return 0
     const text =
       `🔔 Un cliente espera que una persona lo atienda: ${conversation.contactName}.\n${reason}\n\n` +
       `Responde desde el panel: ${appUrl()}/panel/${business.id}/conversaciones/${conversation.id}`
     const credentials = decryptCredentials(business.credentials)
     await Promise.all(
-      sellers.map(async (seller) => {
+      recipients.map(async (seller) => {
         try {
           // Si el vendedor le escribió al número del negocio hace poco va un mensaje normal; si no
           // (lo habitual), Meta exige una plantilla aprobada.
@@ -75,7 +81,7 @@ export async function alertSellersByWhatsApp(business: Business, conversation: C
         }
       }),
     )
-    return sellers.length
+    return recipients.length
   } catch (error) {
     console.error('[notifications] no se pudo avisar por WhatsApp:', error)
     return 0

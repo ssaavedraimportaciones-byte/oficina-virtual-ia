@@ -173,15 +173,21 @@ export interface Business {
   createdAt: string
   /** null = sin logo cargado; usa el emoji del rubro como respaldo. */
   logoVersion: number | null
+  /** Celular del dueño para los avisos de derivación, solo dígitos con país. Vacío = no hay. */
+  alertPhone?: string
 }
 
 export type MessageSender = 'contact' | 'agent' | 'human'
+
+export type DeliveryStatus = 'sent' | 'delivered' | 'read' | 'failed'
 
 export interface Message {
   id: string
   sender: MessageSender
   text: string
   timestamp: string
+  /** Solo en mensajes enviados por WhatsApp, cuando Meta ya informó el estado. */
+  deliveryStatus?: DeliveryStatus
 }
 
 export type ConversationStatus = 'abierta' | 'calificada' | 'cerrada'
@@ -201,6 +207,16 @@ export interface Conversation {
   handoffReason: string
   createdAt: string
   updatedAt: string
+}
+
+/** Pregunta pendiente de la bandeja «Lo que no supe responder». */
+export interface UnansweredQuestion {
+  id: string
+  conversationId: string | null
+  question: string
+  context: string
+  timesAsked: number
+  createdAt: string
 }
 
 export type KnowledgeSource = 'manual' | 'web' | 'instagram'

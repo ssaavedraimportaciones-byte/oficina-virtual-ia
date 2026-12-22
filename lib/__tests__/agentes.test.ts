@@ -138,7 +138,7 @@ describe('motor del agente', () => {
       toolContext: { business, conversation },
     })
 
-    expect(requests[0].tools?.map((t) => t.name)).toEqual(['anotar_en_tablero', 'derivar_a_humano'])
+    expect(requests[0].tools?.map((t) => t.name)).toEqual(['anotar_en_tablero', 'anotar_pregunta_sin_respuesta', 'derivar_a_humano'])
   })
 })
 
@@ -176,7 +176,7 @@ describe('derivar a una persona', () => {
 
 describe('respuesta de una persona desde el panel', () => {
   it('sale por WhatsApp de verdad y pausa al agente', async () => {
-    const send = vi.spyOn(whatsapp, 'sendWhatsAppMessage').mockResolvedValue()
+    const send = vi.spyOn(whatsapp, 'sendWhatsAppMessageWithId').mockResolvedValue(`wamid.${randomUUID()}`)
     const business = await newBusiness()
     const conversation = await store.createConversation({
       businessId: business.id, channel: 'whatsapp', contactName: 'Ana', contactHandle: '5491100000009',
@@ -190,7 +190,7 @@ describe('respuesta de una persona desde el panel', () => {
   })
 
   it('si WhatsApp rechaza el envío, no queda guardado como enviado', async () => {
-    vi.spyOn(whatsapp, 'sendWhatsAppMessage').mockRejectedValue(new Error('WhatsApp API respondió 400'))
+    vi.spyOn(whatsapp, 'sendWhatsAppMessageWithId').mockRejectedValue(new Error('WhatsApp API respondió 400'))
     const business = await newBusiness()
     const conversation = await store.createConversation({
       businessId: business.id, channel: 'whatsapp', contactName: 'Ana', contactHandle: randomUUID(),

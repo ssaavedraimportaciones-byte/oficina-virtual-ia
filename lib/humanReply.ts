@@ -1,7 +1,8 @@
+import { HUMAN_REPLIED_REASON } from './handoffReasons'
 import { sendInstagramMessage } from './instagram'
 import { appendMessage, decryptCredentials, setAgentPaused } from './store'
 import type { Business, Conversation } from './types'
-import { sendWhatsAppMessage } from './whatsapp'
+import { sendWhatsAppMessageWithId } from './whatsapp'
 
 /**
  * Una persona del equipo le responde al contacto desde el panel. El mensaje
@@ -18,18 +19,19 @@ export async function sendHumanReply(
   text: string,
 ): Promise<Conversation> {
   const credentials = decryptCredentials(business.credentials)
+  let externalId: string | undefined
   if (conversation.channel === 'whatsapp') {
-    await sendWhatsAppMessage(conversation.contactHandle, text, credentials)
+    externalId = await sendWhatsAppMessageWithId(conversation.contactHandle, text, credentials)
   } else if (conversation.channel === 'instagram') {
     await sendInstagramMessage(conversation.contactHandle, text, credentials)
   }
 
-  await appendMessage(conversation.id, { sender: 'human', text })
+  await appendMessage(conversation.id, { sender: 'human', text, ...(externalId ? { externalId } : {}) })
   return setAgentPaused(
     conversation.id,
     true,
     conversation.agentPaused && conversation.handoffReason
       ? conversation.handoffReason
-      : 'Respondió una persona del equipo.',
+      : HUMAN_REPLIED_REASON,
   )
 }

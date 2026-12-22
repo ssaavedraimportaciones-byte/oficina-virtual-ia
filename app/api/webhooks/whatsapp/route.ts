@@ -1,6 +1,6 @@
 import { after, NextRequest, NextResponse } from 'next/server'
 import { handleIncomingMessage } from '@/lib/agentPipeline'
-import { decryptCredentials, findBusinessByChannelId } from '@/lib/store'
+import { decryptCredentials, findBusinessByChannelId, isDeliveryStatus, setDeliveryStatus } from '@/lib/store'
 import { describeWhatsAppError, sendWhatsAppMessageWithId, sendWhatsAppTyping } from '@/lib/whatsapp'
 import type { Business } from '@/lib/types'
 import { safeEqual, verifyMetaSignature } from '@/lib/webhookSignature'
@@ -148,6 +148,11 @@ async function processWebhook(body: WhatsAppWebhookBody): Promise<WebhookChangeO
       // pausada…): antes quedaban como «enviados» en el panel y nadie se enteraba. Queda un incidente
       // sin datos del cliente, con el motivo ya traducido.
       for (const status of value?.statuses ?? []) {
+        if (status.id && isDeliveryStatus(status.status)) {
+          await setDeliveryStatus(business.id, status.id, status.status).catch((error) => {
+            console.error('[webhook whatsapp] no se pudo guardar el estado de entrega:', error)
+          })
+        }
         if (status.status !== 'failed') continue
         const error = status.errors?.[0]
         await recordIncident({

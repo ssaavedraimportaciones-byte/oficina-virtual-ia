@@ -25,42 +25,11 @@ model PendingReply {
 }
 ```
 
-## 2. Estado de entrega por mensaje
+## Ya implementado (migración `20261222180000_aprendizaje_y_entrega`)
 
-Hoy el `wamid` del mensaje saliente se guarda en `Message.externalId` y los `statuses: failed` de Meta
-quedan como incidente (sin datos del cliente). Para marcar en el panel «no entregado» en el mensaje
-concreto haría falta una columna:
-
-```sql
-ALTER TABLE messages ADD COLUMN "deliveryStatus" text;  -- sent | delivered | read | failed
-```
-
-## 3. Teléfono de aviso del dueño
-
-Las derivaciones a humano avisan por correo a los dueños y por WhatsApp a los **vendedores activos con
-número** (si no hay vendedor asignado). No existe un teléfono del dueño, así que un negocio sin
-vendedores solo recibe correo. Propuesta:
-
-```sql
-ALTER TABLE businesses ADD COLUMN "alertPhone" text NOT NULL DEFAULT '';
-```
-
-más un campo en «Configurar» del panel y usarlo en `alertSellersByWhatsApp` (lib/notifications.ts).
-
-## 4. Momento exacto de la derivación
-
-El plazo de atención (`HANDOFF_SLA_MINUTES`, 15 por defecto) y la reanudación automática
-(`AGENT_AUTO_RESUME_HOURS`, 12 por defecto; 0 la desactiva) se calculan con el último mensaje de la
-conversación porque no hay `agentPausedAt`. Con la columna sería exacto:
-
-```sql
-ALTER TABLE conversations ADD COLUMN "agentPausedAt" timestamptz;
-```
-
-## 5. Contador «derivadas sin atender» en el panel
-
-`countUnattendedHandoffs(businessId)` (lib/pipelineRecovery.ts) ya existe y está probado; falta mostrarlo
-en el panel (página de conversaciones / resumen). No se tocó la interfaz del panel en este frente.
+Aplicar la migración **antes** de desplegar el código. Solo agrega: `messages.deliveryStatus`,
+`businesses.alertPhone`, `conversations.agentPausedAt` y la tabla `unanswered_questions` («Lo que no
+supe responder»). El contador de derivadas sin atender ya se ve en el menú y en Conversaciones.
 
 ## Variables de entorno nuevas (todas opcionales)
 

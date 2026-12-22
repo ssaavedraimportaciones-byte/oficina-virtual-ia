@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { HUMAN_TOOK_REASON } from '@/lib/handoffReasons'
 import { requireBusinessAccess } from '@/lib/authz'
 import { getConversation, setAgentPaused } from '@/lib/store'
 
@@ -43,7 +44,7 @@ export async function PATCH(
   const updated = await setAgentPaused(
     id,
     parsed.data.agentPaused,
-    parsed.data.agentPaused ? 'La tomó una persona del equipo.' : '',
+    parsed.data.agentPaused ? HUMAN_TOOK_REASON : '',
   )
   return NextResponse.json({ conversation: updated })
 }

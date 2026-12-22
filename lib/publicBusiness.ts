@@ -6,6 +6,7 @@ export interface PublicBusiness {
   config: AgentConfig
   createdAt: string
   logoVersion: number | null
+  alertPhone: string
   /** Estado de los canales, sin exponer nunca los tokens al navegador. */
   channels: {
     whatsapp: { connected: boolean; accountId: string | null }
@@ -21,6 +22,7 @@ export function toPublicBusiness(business: Business): PublicBusiness {
     config: business.config,
     createdAt: business.createdAt,
     logoVersion: business.logoVersion,
+    alertPhone: business.alertPhone ?? '',
     channels: {
       whatsapp: {
         connected: Boolean(credentials.whatsappPhoneNumberId),

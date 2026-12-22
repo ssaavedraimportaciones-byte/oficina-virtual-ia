@@ -5,6 +5,8 @@ import { getIndustryTemplate } from '@/lib/industries'
 import { getSetupProgress } from '@/lib/onboarding'
 import { getSalesSettings } from '@/lib/payments'
 import { getStockAlerts } from '@/lib/stockAlerts'
+import { countUnattendedHandoffs } from '@/lib/pipelineRecovery'
+import { countPendingQuestions } from '@/lib/unanswered'
 import StockAlertBanner from './StockAlertBanner'
 import PanelNav, { type NavItem } from './PanelNav'
 
@@ -26,10 +28,12 @@ export default async function BusinessLayout({
   // acceso: no le confirma a nadie que un negocio ajeno existe.
   if (!canAccessBusiness(user, businessId)) notFound()
   // Todo en paralelo: este menú se arma en cada página del panel.
-  const [business, facts, sales] = await Promise.all([
+  const [business, facts, sales, unattended, pendingQuestions] = await Promise.all([
     getBusiness(businessId),
     getSetupFacts(businessId),
     getSalesSettings(businessId),
+    countUnattendedHandoffs(businessId),
+    countPendingQuestions(businessId),
   ])
   if (!business) notFound()
 
@@ -58,6 +62,14 @@ export default async function BusinessLayout({
       label: 'Conversaciones',
       hint: 'Lo que hablan tus clientes con el agente',
       icon: '💬',
+      count: unattended,
+    },
+    {
+      href: `${base}/preguntas`,
+      label: 'Lo que no supe responder',
+      hint: 'Respóndelo una vez y tu agente lo aprende',
+      icon: '💡',
+      count: pendingQuestions,
     },
     {
       href: `${base}/agenda`,

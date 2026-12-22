@@ -184,6 +184,9 @@ export default function ConversationPage() {
                 {message.sender === 'human' && (
                   <span className="mt-0.5 text-[10px] text-gray-500">Equipo</span>
                 )}
+                {message.deliveryStatus === 'failed' && (
+                  <span className="mt-0.5 text-xs text-danger">No entregado</span>
+                )}
               </div>
             ))}
             <div ref={bottomRef} />

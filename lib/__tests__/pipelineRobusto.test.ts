@@ -218,7 +218,7 @@ describe('el pipeline del agente', () => {
     expect(conversation.messages.some((m) => m.sender === 'agent')).toBe(false) // no figura como contestado
     expect((await listPending('reply')).some((p) => p.conversationId === conversation.id)).toBe(true)
 
-    const resend = vi.spyOn(whatsapp, 'sendWhatsAppMessageWithId').mockResolvedValue('wamid.REENVIO')
+    const resend = vi.spyOn(whatsapp, 'sendWhatsAppMessageWithId').mockImplementation(async () => `wamid.REENVIO.${randomUUID()}`)
     // el reintento espera un minuto: se corre el reloj
     const out = await retryPendingReplies(new Date(Date.now() + 2 * 60_000))
     expect(out.sent).toBeGreaterThanOrEqual(1)
@@ -240,7 +240,7 @@ describe('el pipeline del agente', () => {
     const conversation = (await store.findConversationByContact(business.id, 'whatsapp', handle))!
     expect((await listPending('ai')).some((p) => p.conversationId === conversation.id)).toBe(true)
 
-    const resend = vi.spyOn(whatsapp, 'sendWhatsAppMessageWithId').mockResolvedValue('wamid.IA')
+    const resend = vi.spyOn(whatsapp, 'sendWhatsAppMessageWithId').mockImplementation(async () => `wamid.IA.${randomUUID()}`)
     const out = await retryDegradedAi()
     expect(out.replied).toBeGreaterThanOrEqual(1)
     expect(resend).toHaveBeenCalledWith(handle, 'respuesta de la IA', expect.anything())
@@ -258,8 +258,8 @@ describe('el pipeline del agente', () => {
     expect(await countUnattendedHandoffs(business.id)).toBe(1)
 
     // el mensaje del cliente tiene 30 minutos de antigüedad
-    await prisma.conversation.update({ where: { id: conversation.id }, data: { updatedAt: new Date(Date.now() - 30 * 60_000) } })
-    const sent = vi.spyOn(whatsapp, 'sendWhatsAppMessageWithId').mockResolvedValue('wamid.SLA')
+    await prisma.conversation.update({ where: { id: conversation.id }, data: { updatedAt: new Date(Date.now() - 30 * 60_000), agentPausedAt: new Date(Date.now() - 30 * 60_000) } })
+    const sent = vi.spyOn(whatsapp, 'sendWhatsAppMessageWithId').mockImplementation(async () => `wamid.SLA.${randomUUID()}`)
     vi.spyOn(notifications, 'emailOwners').mockResolvedValue()
 
     expect((await runHandoffSla()).notified).toBeGreaterThanOrEqual(1)
@@ -282,7 +282,13 @@ describe('el pipeline del agente', () => {
     expect((await store.getConversation(conversation.id))!.agentPaused).toBe(true)
 
     process.env.AGENT_AUTO_RESUME_HOURS = '12'
-    await prisma.conversation.update({ where: { id: conversation.id }, data: { updatedAt: new Date(Date.now() - 13 * 3600_000) } })
+    const old = new Date(Date.now() - 13 * 3600_000)
+    await prisma.conversation.update({ where: { id: conversation.id }, data: { updatedAt: old } })
+    // conversación vieja, pero recién tomada: no se le quita a la persona
+    await resumeStalePauses()
+    expect((await store.getConversation(conversation.id))!.agentPaused).toBe(true)
+
+    await prisma.conversation.update({ where: { id: conversation.id }, data: { agentPausedAt: old } })
     expect(await resumeStalePauses()).toBeGreaterThanOrEqual(1)
     expect((await store.getConversation(conversation.id))!.agentPaused).toBe(false)
   })

@@ -2,6 +2,7 @@ import { generateAgentReply } from './agentEngine'
 import { appUrl } from './auth'
 import { AI_DOWN_REPLY, loadAgentInputs } from './agentPipeline'
 import { prisma } from './db'
+import { HUMAN_REPLIED_REASON, HUMAN_TOOK_REASON } from './handoffReasons'
 import { recordIncident } from './incidents'
 import { sendInstagramMessage } from './instagram'
 import { emailOwners } from './notifications'
@@ -165,34 +166,60 @@ export async function retryDegradedAi(now: Date = new Date()): Promise<{ replied
   return out
 }
 
+/** Pausas que puso una persona a mano: alguien ya está encima, no es una derivación en espera. */
+const TAKEN_BY_PERSON = [HUMAN_TOOK_REASON, HUMAN_REPLIED_REASON]
+
+interface PausedRow {
+  id: string
+  handoffReason: string
+  agentPausedAt: Date | null
+  updatedAt: Date
+  messages: Array<{ id: string; sender: string; timestamp: Date }>
+}
+
+/**
+ * Si un cliente pausado espera a una persona, desde cuándo; null si no espera. `key` identifica la
+ * espera, para avisar una sola vez por cada una.
+ */
+function waitingSince(row: PausedRow): { since: Date; key: string } | null {
+  const last = row.messages[0]
+  const byLastMessage = last?.sender === 'contact' ? { since: row.updatedAt, key: last.id } : null
+  // Pausas anteriores a `agentPausedAt`: se calcula con la última actividad, como antes.
+  const pausedAt = row.agentPausedAt
+  if (!pausedAt || TAKEN_BY_PERSON.includes(row.handoffReason)) return byLastMessage
+  const answered = row.messages.some((m) => m.sender === 'human' && m.timestamp >= pausedAt)
+  return answered ? byLastMessage : { since: pausedAt, key: `${row.id}:${pausedAt.getTime()}` }
+}
+
+const PAUSED_SELECT = {
+  id: true,
+  handoffReason: true,
+  agentPausedAt: true,
+  updatedAt: true,
+  messages: { orderBy: { timestamp: 'desc' }, take: 20, select: { id: true, sender: true, timestamp: true } },
+} as const
+
 /** 3. Derivaciones a humano que nadie atendió dentro del plazo. */
 export async function runHandoffSla(now: Date = new Date()): Promise<{ notified: number }> {
   const out = { notified: 0 }
   const slaMs = handoffSlaMinutes() * 60_000
   if (slaMs <= 0) return out
+  const cutoff = new Date(now.getTime() - slaMs)
   const waiting = await prisma.conversation.findMany({
     where: {
       agentPaused: true,
       channel: { in: ['whatsapp', 'instagram'] },
-      updatedAt: { gt: new Date(now.getTime() - WINDOW_MS), lt: new Date(now.getTime() - slaMs) },
+      updatedAt: { gt: new Date(now.getTime() - WINDOW_MS) },
+      OR: [{ updatedAt: { lt: cutoff } }, { agentPausedAt: { lt: cutoff } }],
     },
-    take: 50,
-    select: {
-      id: true,
-      businessId: true,
-      channel: true,
-      contactHandle: true,
-      contactName: true,
-      handoffReason: true,
-      messages: { orderBy: { timestamp: 'desc' }, take: 1, select: { id: true, sender: true } },
-    },
+    orderBy: { updatedAt: 'desc' },
+    take: 200,
+    select: { ...PAUSED_SELECT, businessId: true, channel: true, contactHandle: true, contactName: true },
   })
   for (const conversation of waiting) {
-    const last = conversation.messages[0]
-    // Solo si lo último es del cliente: si alguien del equipo ya contestó, no está desatendido.
-    if (!last || last.sender !== 'contact') continue
-    // Un aviso por cada mensaje del cliente que quedó sin respuesta.
-    if (!(await rateLimit(`handoff-sla:${last.id}`, 1, 24 * 60 * 60 * 1000)).allowed) continue
+    const wait = waitingSince(conversation)
+    if (!wait || wait.since >= cutoff) continue
+    if (!(await rateLimit(`handoff-sla:${wait.key}`, 1, 24 * 60 * 60 * 1000)).allowed) continue
     const business = await getBusiness(conversation.businessId)
     if (!business) continue
     try {
@@ -223,7 +250,8 @@ export async function resumeStalePauses(now: Date = new Date()): Promise<number>
   if (hours <= 0) return 0
   const cutoff = new Date(now.getTime() - hours * 60 * 60 * 1000)
   const stale = await prisma.conversation.findMany({
-    where: { agentPaused: true, updatedAt: { lt: cutoff } },
+    // Pausar no cambia `updatedAt`: sin mirar la pausa, tomar una conversación vieja la reanudaba al tiro.
+    where: { agentPaused: true, updatedAt: { lt: cutoff }, OR: [{ agentPausedAt: null }, { agentPausedAt: { lt: cutoff } }] },
     select: { id: true },
     take: 200,
   })
@@ -231,14 +259,14 @@ export async function resumeStalePauses(now: Date = new Date()): Promise<number>
   return stale.length
 }
 
-/** Derivadas a una persona cuyo último mensaje es del cliente: lo que el panel muestra como «sin atender». */
+/** Clientes derivados que siguen esperando a una persona: lo que el panel muestra como «sin atender». */
 export async function countUnattendedHandoffs(businessId: string): Promise<number> {
   const rows = await prisma.conversation.findMany({
-    where: { businessId, agentPaused: true },
+    where: { businessId, agentPaused: true, channel: { not: 'simulador' } },
     take: 200,
-    select: { messages: { orderBy: { timestamp: 'desc' }, take: 1, select: { sender: true } } },
+    select: PAUSED_SELECT,
   })
-  return rows.filter((row) => row.messages[0]?.sender === 'contact').length
+  return rows.filter((row) => waitingSince(row) !== null).length
 }
 
 export interface RecoveryResult {

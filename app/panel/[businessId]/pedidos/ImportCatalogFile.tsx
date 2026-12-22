@@ -122,7 +122,7 @@ export default function ImportCatalogFile({ businessId, onImported }: { business
           <input
             ref={fileInput}
             type="file"
-            accept="image/*,.pdf,.xlsx,.xls,.csv"
+            accept="image/*,.pdf,.xlsx,.csv"
             disabled={busy}
             onChange={(e) => {
               const file = e.target.files?.[0]

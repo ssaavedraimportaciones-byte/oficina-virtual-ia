@@ -59,6 +59,36 @@ pierde ese archivo, los tokens de Meta ya conectados habría que volver a pegarl
 3. En **Conexiones**, cada canal trae la guía para sacar el token de Meta. Las URLs de
    webhook se copian desde esa misma pantalla, y el verify token es el que mostró el script.
 
+## 5. Tareas programadas (seguimientos, campañas, informes, pagos vencidos)
+
+Una sola tarea lo hace todo: `/api/cron/seguimientos`. **No está en `vercel.json`** (ahí solo corre `/api/health`
+una vez al día): la dispara `pg_cron` desde la base de Supabase cada 10 minutos, con
+`Authorization: Bearer <CRON_SECRET>`. La ruta exige un `CRON_SECRET` de al menos 24 caracteres; sin él responde 401
+y no corre nada.
+
+En cada corrida: vence pedidos impagos, envía seguimientos y recordatorios, sincroniza tiendas enlazadas
+(Shopify, Bsale…), manda la siguiente tanda de campañas, el informe mensual a los dueños (primeros días del mes),
+reanuda pausas de plan vencidas y poda las tablas `rate_limit_hits` (más de 65 días) y `api_access_logs`
+(más de 90 días).
+
+Cómo comprobar que sigue viva (en el SQL editor de Supabase):
+
+```sql
+select jobname, schedule, active from cron.job;                          -- debe estar "zv-seguimientos", activo
+select status, start_time from cron.job_run_details
+  where jobid = (select jobid from cron.job where jobname = 'zv-seguimientos')
+  order by start_time desc limit 5;                                       -- las últimas 5 corridas
+```
+
+Si `pg_cron` se detiene (proyecto pausado, extensión desactivada, `CRON_SECRET` rotado sin actualizar el job) nadie
+recibe aviso: los seguimientos y las campañas simplemente dejan de salir. Revisa las corridas después de cada
+cambio de `CRON_SECRET`, de un restore o de reactivar el proyecto, y mira de vez en cuando la última corrida.
+
+## Integración continua
+
+`.github/workflows/ci.yml` corre `tsc --noEmit` y `vitest run` en cada push a `main` y en cada pull request.
+Vercel solo hace `next build`, que no corre las pruebas.
+
 ## Si algo falla
 
 - *“La clave de la base de datos no es correcta”*: revisa que la copiaste completa.

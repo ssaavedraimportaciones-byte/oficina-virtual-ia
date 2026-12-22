@@ -1,5 +1,5 @@
 import { lookup } from 'dns/promises'
-import { isIP } from 'net'
+import { BlockList, isIP } from 'net'
 
 /**
  * El importador de conocimiento descarga una URL que elige el usuario, desde el
@@ -8,33 +8,79 @@ import { isIP } from 'net'
  * internos que no están expuestos a internet.
  */
 
-function ipv4IsPrivate(ip: string): boolean {
-  const [a, b] = ip.split('.').map(Number)
-  if (a === 10 || a === 127 || a === 0) return true
-  if (a === 172 && b >= 16 && b <= 31) return true
-  if (a === 192 && b === 168) return true
-  // Link-local, incluye la metadata del cloud (169.254.169.254).
-  if (a === 169 && b === 254) return true
-  // Carrier-grade NAT.
-  if (a === 100 && b >= 64 && b <= 127) return true
-  return false
+/**
+ * Rangos que nunca se descargan. `BlockList` compara los bytes de la dirección, así que da igual cómo venga
+ * escrita (`::ffff:169.254.169.254` y `::ffff:a9fe:a9fe` son la misma): la regex anterior solo reconocía la
+ * forma con puntos, y `new URL()` normaliza el host a la hexadecimal.
+ */
+const blocked = new BlockList()
+for (const [net, prefix] of [
+  ['0.0.0.0', 8],
+  ['10.0.0.0', 8],
+  ['100.64.0.0', 10], // carrier-grade NAT
+  ['127.0.0.0', 8],
+  ['169.254.0.0', 16], // link-local, incluye la metadata del cloud
+  ['172.16.0.0', 12],
+  ['192.0.0.0', 24],
+  ['192.168.0.0', 16],
+  ['198.18.0.0', 15],
+  ['224.0.0.0', 4], // multicast
+  ['240.0.0.0', 4], // reservado
+] as const) {
+  blocked.addSubnet(net, prefix, 'ipv4')
+}
+for (const [net, prefix] of [
+  ['::', 128], // sin especificar
+  ['::1', 128],
+  ['fc00::', 7], // unique local
+  ['fe80::', 10], // link-local
+  ['ff00::', 8], // multicast
+  ['64:ff9b::', 96], // NAT64: encapsula una IPv4 cualquiera
+  ['100::', 64],
+  ['2001:db8::', 32],
+] as const) {
+  blocked.addSubnet(net, prefix, 'ipv6')
 }
 
-function ipv6IsPrivate(ip: string): boolean {
-  const value = ip.toLowerCase().replace(/^\[|\]$/g, '')
-  if (value === '::1' || value === '::') return true
-  // Unique local (fc00::/7) y link-local (fe80::/10).
-  if (/^f[cd]/.test(value) || /^fe[89ab]/.test(value)) return true
-  // IPv4 mapeada: ::ffff:169.254.169.254
-  const mapped = value.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/)
-  if (mapped) return ipv4IsPrivate(mapped[1])
-  return false
+/** Saca la IPv4 incrustada en una IPv6 mapeada (`::ffff:a.b.c.d`) o compatible (`::a.b.c.d`), en cualquier notación. */
+function embeddedIpv4(ip: string): string | null {
+  const groups = expandIpv6(ip)
+  if (!groups) return null
+  const high = groups.slice(0, 5).every((g) => g === 0)
+  const mapped = groups[5] === 0xffff || groups[5] === 0
+  if (!high || !mapped) return null
+  return `${groups[6] >> 8}.${groups[6] & 255}.${groups[7] >> 8}.${groups[7] & 255}`
+}
+
+function expandIpv6(ip: string): number[] | null {
+  let value = ip.toLowerCase().replace(/^\[|\]$/g, '').split('%')[0]
+  const dotted = value.match(/^(.*:)(\d+)\.(\d+)\.(\d+)\.(\d+)$/)
+  if (dotted) {
+    const [a, b, c, d] = [dotted[2], dotted[3], dotted[4], dotted[5]].map(Number)
+    value = `${dotted[1]}${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`
+  }
+  const halves = value.split('::')
+  if (halves.length > 2) return null
+  const head = halves[0] ? halves[0].split(':') : []
+  const tail = halves.length === 2 && halves[1] ? halves[1].split(':') : []
+  const missing = 8 - head.length - tail.length
+  if (halves.length === 1 ? missing !== 0 : missing < 0) return null
+  const all = [...head, ...Array(halves.length === 2 ? missing : 0).fill('0'), ...tail]
+  const nums = all.map((g) => parseInt(g, 16))
+  return nums.length === 8 && nums.every((n) => Number.isInteger(n) && n >= 0 && n <= 0xffff) ? nums : null
 }
 
 export function isPrivateAddress(ip: string): boolean {
-  if (isIP(ip) === 4) return ipv4IsPrivate(ip)
-  if (isIP(ip) === 6) return ipv6IsPrivate(ip)
-  return false
+  const value = ip.replace(/^\[|\]$/g, '')
+  const family = isIP(value)
+  if (family === 4) return blocked.check(value, 'ipv4')
+  if (family === 6) {
+    if (blocked.check(value, 'ipv6')) return true
+    const inner = embeddedIpv4(value)
+    return inner ? blocked.check(inner, 'ipv4') : false
+  }
+  // Algo que no es una IP válida no se descarga.
+  return true
 }
 
 export type UrlCheck = { ok: true; url: URL } | { ok: false; reason: string }

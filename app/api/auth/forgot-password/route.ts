@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { readJson } from '@/lib/http'
 import { requestPasswordReset } from '@/lib/auth'
 import { clientIp, rateLimit } from '@/lib/rateLimit'
 
@@ -10,7 +11,7 @@ const MAX_ATTEMPTS = 5
 const WINDOW_MS = 15 * 60 * 1000
 
 export async function POST(request: NextRequest) {
-  const body = await request.json()
+  const body = await readJson(request)
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
     return NextResponse.json({ error: 'Email requerido' }, { status: 400 })

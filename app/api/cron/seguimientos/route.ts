@@ -6,6 +6,8 @@ import { syncDueConnections } from '@/lib/integrations/connections'
 import { runCampaigns } from '@/lib/campanas'
 import { runMonthlyReports } from '@/lib/informeMensual'
 import { resumeExpiredPauses } from '@/lib/pausaPlan'
+import { runPipelineRecovery } from '@/lib/pipelineRecovery'
+import { prunePlatformLogs } from '@/lib/rateLimit'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -56,7 +58,12 @@ async function handle(request: NextRequest) {
     console.error('[cron] reanudar pausas:', error)
     return 0
   })
-  return NextResponse.json({ ok: true, expired, synced, campaigns, reports, resumed, ...result })
+  // Poda de tablas que solo crecen (rate limit y registro de la API).
+  const pruned = await prunePlatformLogs().catch((error) => {
+    console.error('[cron] podar registros:', error)
+    return { rateLimitHits: 0, apiAccessLogs: 0 }
+  })
+  return NextResponse.json({ ok: true, expired, synced, campaigns, reports, resumed, pruned, ...result })
 }
 
 export const GET = handle

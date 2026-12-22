@@ -5,6 +5,7 @@ import { requireBusinessAccess } from '@/lib/authz'
 import { updateContactNotes } from '@/lib/contactNotes'
 import { sendHumanReply } from '@/lib/humanReply'
 import { getMaintenance } from '@/lib/platform'
+import { rateLimit } from '@/lib/rateLimit'
 import { getAgentUsage, quotaMessage } from '@/lib/usage'
 import { loadAgentInputs } from '@/lib/agentPipeline'
 import { appendMessage, getBusiness, getConversation } from '@/lib/store'
@@ -70,6 +71,15 @@ export async function POST(
     return NextResponse.json({ conversation })
   }
 
+  // El simulador también llama a la IA con la clave de la plataforma: tope por persona.
+  const simulator = await rateLimit(`simulator:${user.id}`, 30, 10 * 60 * 1000)
+  if (!simulator.allowed) {
+    return NextResponse.json(
+      { conversation, error: `Probaste muchas veces seguidas. Espera ${Math.ceil(simulator.retryAfterSeconds / 60)} min y sigue.` },
+      { status: 429, headers: { 'Retry-After': String(simulator.retryAfterSeconds) } },
+    )
+  }
+
   const maintenance = await getMaintenance()
   if (maintenance.enabled) {
     return NextResponse.json(
@@ -87,7 +97,7 @@ export async function POST(
     const { knowledge, options } = await loadAgentInputs(business)
     const reply = await generateAgentReply(business.config, knowledge, conversation.messages, {
       ...options,
-      toolContext: { business, conversation },
+      toolContext: { business, conversation, simulation: true },
       contactNotes: conversation.notes,
     })
     conversation = await appendMessage(conversation.id, { sender: 'agent', text: reply })

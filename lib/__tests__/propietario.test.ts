@@ -8,7 +8,7 @@ import type { LlmProvider } from '../llm'
 import * as notifications from '../notifications'
 import * as store from '../store'
 import { prisma } from '../db'
-import { handleIncomingMessage } from '../agentPipeline'
+import { AI_DOWN_REPLY, handleIncomingMessage } from '../agentPipeline'
 import {
   DEFAULT_MAINTENANCE_REPLY,
   createAnnouncement,
@@ -262,7 +262,7 @@ describe('mensajes de reparación: modo mantenimiento y contingencia', () => {
     expect(send).toHaveBeenCalledWith('respuesta de la IA')
   })
 
-  it('si la IA falla, el cliente recibe el mensaje de contingencia en vez de silencio', async () => {
+  it('si la IA falla, el cliente recibe un aviso de demora propio (no el de mantenimiento) en vez de silencio', async () => {
     complete.mockRejectedValue(new Error('Anthropic caído'))
     vi.spyOn(console, 'error').mockImplementation(() => {})
     await setMaintenance({ enabled: false, message: 'Tuvimos un problema técnico, te escribimos en breve.' })
@@ -273,7 +273,7 @@ describe('mensajes de reparación: modo mantenimiento y contingencia', () => {
 
     const result = await handleIncomingMessage(incoming(business, handle, 'hola'), deps)
     expect(result.status).toBe('degraded')
-    expect(send).toHaveBeenCalledWith('Tuvimos un problema técnico, te escribimos en breve.')
+    expect(send).toHaveBeenCalledWith(AI_DOWN_REPLY)
 
     // Si sigue fallando, no se le repite el mismo aviso al cliente.
     await handleIncomingMessage(incoming(business, handle, 'hola?'), deps)

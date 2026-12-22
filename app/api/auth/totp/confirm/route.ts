@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { readJson } from '@/lib/http'
 import { confirmTotpEnrollment } from '@/lib/auth'
 import { requireUser } from '@/lib/authz'
 
@@ -9,7 +10,7 @@ export async function POST(request: NextRequest) {
   const user = await requireUser()
   if (user instanceof NextResponse) return user
 
-  const body = await request.json()
+  const body = await readJson(request)
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
     return NextResponse.json({ error: 'Falta el código.' }, { status: 400 })

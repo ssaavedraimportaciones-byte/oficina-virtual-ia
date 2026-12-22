@@ -1,13 +1,14 @@
 import { after, NextRequest, NextResponse } from 'next/server'
 import { handleIncomingMessage } from '@/lib/agentPipeline'
 import { decryptCredentials, findBusinessByChannelId } from '@/lib/store'
-import { sendWhatsAppMessage, sendWhatsAppTyping } from '@/lib/whatsapp'
+import { describeWhatsAppError, sendWhatsAppMessageWithId, sendWhatsAppTyping } from '@/lib/whatsapp'
 import type { Business } from '@/lib/types'
-import { verifyMetaSignature } from '@/lib/webhookSignature'
+import { safeEqual, verifyMetaSignature } from '@/lib/webhookSignature'
 import { recordWebhook, type WebhookChangeOutcome } from '@/lib/webhookLog'
 import { recordIncident } from '@/lib/incidents'
 import { audioMessageText } from '@/lib/incomingMedia'
 import { receiptMessageText } from '@/lib/receipts'
+import { POSITIVE_REACTIONS, locationText, orderText } from '@/lib/whatsappInbound'
 
 // Handshake de verificación que pide Meta al configurar el webhook.
 export async function GET(request: NextRequest) {
@@ -16,7 +17,7 @@ export async function GET(request: NextRequest) {
   const token = params.get('hub.verify_token')
   const challenge = params.get('hub.challenge')
 
-  if (mode === 'subscribe' && token === process.env.WHATSAPP_VERIFY_TOKEN) {
+  if (mode === 'subscribe' && safeEqual(token, process.env.WHATSAPP_VERIFY_TOKEN)) {
     return new NextResponse(challenge, { status: 200 })
   }
   return new NextResponse('Token inválido', { status: 403 })
@@ -31,6 +32,16 @@ interface WhatsAppMessage {
   image?: { id?: string }
   button?: { text?: string }
   interactive?: { button_reply?: { title?: string }; list_reply?: { title?: string } }
+  location?: { latitude?: number; longitude?: number; name?: string; address?: string }
+  reaction?: { message_id?: string; emoji?: string }
+  order?: { catalog_id?: string; text?: string; product_items?: Array<{ product_retailer_id?: string; quantity?: number; item_price?: number; currency?: string }> }
+}
+
+/** Estado de entrega de un mensaje que mandamos (Meta lo avisa aparte, después del envío). */
+interface WhatsAppStatus {
+  id?: string
+  status?: string
+  errors?: Array<{ code?: number; title?: string; message?: string; error_data?: { details?: string } }>
 }
 
 interface WhatsAppWebhookBody {
@@ -41,7 +52,7 @@ interface WhatsAppWebhookBody {
         metadata?: { phone_number_id?: string }
         contacts?: Array<{ profile?: { name?: string }; wa_id?: string }>
         messages?: WhatsAppMessage[]
-        statuses?: unknown[]
+        statuses?: WhatsAppStatus[]
       }
     }>
   }>
@@ -66,6 +77,12 @@ const MEDIA_LABELS: Record<string, string> = {
  */
 function messageText(message: WhatsAppMessage): string | null {
   if (message.type === 'text') return message.text?.body ?? null
+  if (message.type === 'location' && message.location) return locationText(message.location)
+  if (message.type === 'order' && message.order) return orderText(message.order)
+  if (message.type === 'reaction') {
+    const emoji = message.reaction?.emoji
+    return emoji && POSITIVE_REACTIONS.has(emoji) ? `[El contacto reaccionó con ${emoji} a tu último mensaje]` : null
+  }
   if (message.type === 'button') return message.button?.text ?? null
   if (message.type === 'interactive') {
     return message.interactive?.button_reply?.title ?? message.interactive?.list_reply?.title ?? null
@@ -127,6 +144,21 @@ async function processWebhook(body: WhatsAppWebhookBody): Promise<WebhookChangeO
       if (!business) continue
       outcome.matched = true
 
+      // Mensajes nuestros que Meta no pudo entregar (número bloqueado, fuera de las 24 h, plantilla
+      // pausada…): antes quedaban como «enviados» en el panel y nadie se enteraba. Queda un incidente
+      // sin datos del cliente, con el motivo ya traducido.
+      for (const status of value?.statuses ?? []) {
+        if (status.status !== 'failed') continue
+        const error = status.errors?.[0]
+        await recordIncident({
+          source: 'whatsapp',
+          severity: error?.code === 131047 || error?.code === 131026 ? 'media' : 'alta',
+          code: `entrega_${error?.code ?? 'fallida'}`,
+          message: `Un mensaje no se pudo entregar: ${describeWhatsAppError(400, JSON.stringify({ error: { code: error?.code, message: error?.message ?? error?.title, error_data: error?.error_data } }))}`,
+          businessId: business.id,
+        })
+      }
+
       for (const message of messages) {
         const text = await resolveText(message, business)
         if (!text) continue
@@ -147,8 +179,8 @@ async function processWebhook(body: WhatsAppWebhookBody): Promise<WebhookChangeO
               externalId: message.id,
             },
             {
-              send: (reply) =>
-                sendWhatsAppMessage(message.from, reply, decryptCredentials(business.credentials)),
+              // Devuelve el wamid del mensaje enviado: se guarda para enlazar sus estados de entrega.
+              send: (reply) => sendWhatsAppMessageWithId(message.from, reply, decryptCredentials(business.credentials)),
               defer: after,
             },
           )

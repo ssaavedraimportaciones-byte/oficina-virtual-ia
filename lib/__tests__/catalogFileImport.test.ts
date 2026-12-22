@@ -128,11 +128,10 @@ describe('importación de catálogo: PDF', () => {
 
 describe('importación de catálogo: Excel y CSV', () => {
   async function toXlsxBuffer(rows: unknown[][]): Promise<Uint8Array> {
-    const XLSX = await import('xlsx')
-    const sheet = XLSX.utils.aoa_to_sheet(rows)
-    const workbook = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(workbook, sheet, 'Carta')
-    return XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }) as Uint8Array
+    const { default: writeXlsxFile } = await import('write-excel-file/node')
+    const data = rows.map((row) => row.map((value) => (value === '' || value === null || value === undefined ? null : { value: value as string | number })))
+    const file = await writeXlsxFile(data as never)
+    return new Uint8Array(await file.toBuffer())
   }
 
   it('reconoce las columnas por encabezado, en cualquier orden', async () => {
@@ -187,6 +186,40 @@ describe('importación de catálogo: Excel y CSV', () => {
     const { parseExcelCatalog } = await import('../catalogFileImport')
     const bytes = await toXlsxBuffer([['nombre', 'precio']])
     await expect(parseExcelCatalog(bytes)).rejects.toThrow(/no se encontraron productos/i)
+  })
+
+  it('un CSV de Excel en español (punto y coma, comillas, BOM) se lee bien', async () => {
+    const { parseExcelCatalog } = await import('../catalogFileImport')
+    const csv = Buffer.from('\uFEFFNombre;Precio;Stock\r\n"Completo, mediano";1500;4\r\n"Sopa ""casera""";$2.500;\r\n', 'utf-8')
+    const items = await parseExcelCatalog(csv)
+    expect(items).toEqual([
+      { name: 'Completo, mediano', price: 1500, stock: 4, active: true },
+      { name: 'Sopa "casera"', price: 2500, stock: null, active: true },
+    ])
+  })
+
+  it('pone un tope de filas: un archivo enorme no llena la memoria', async () => {
+    const { parseExcelCatalog } = await import('../catalogFileImport')
+    const lines = ['nombre,precio']
+    for (let i = 0; i < 20000; i += 1) lines.push(`Producto ${i},${1000 + i}`)
+    const items = await parseExcelCatalog(Buffer.from(lines.join('\n')))
+    expect(items.length).toBeLessThanOrEqual(300)
+  })
+
+  it('rechaza un .xls antiguo con un mensaje que dice qué hacer', async () => {
+    const { parseExcelCatalog } = await import('../catalogFileImport')
+    const xls = Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(64)])
+    await expect(parseExcelCatalog(xls)).rejects.toThrow(/\.xlsx o CSV/)
+  })
+
+  it('rechaza un zip que declara descomprimirse a gigas (zip bomb)', async () => {
+    const { parseExcelCatalog } = await import('../catalogFileImport')
+    const local = Buffer.alloc(30)
+    local.writeUInt32LE(0x04034b50, 0)
+    const central = Buffer.alloc(46)
+    central.writeUInt32LE(0x02014b50, 0)
+    central.writeUInt32LE(2 * 1024 * 1024 * 1024, 24)
+    await expect(parseExcelCatalog(Buffer.concat([local, central]))).rejects.toThrow(/demasiado grande por dentro/)
   })
 
   it('rechaza un archivo mayor a 10 MB sin leerlo', async () => {

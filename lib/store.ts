@@ -101,6 +101,11 @@ function mapMessage(row: {
   }
 }
 
+/** Las lecturas acotadas (includeRecent) traen los mensajes del más nuevo al más viejo. */
+function isNewestFirst(messages: Array<{ timestamp: Date }>): boolean {
+  return messages.length > 1 && messages[0].timestamp.getTime() > messages[messages.length - 1].timestamp.getTime()
+}
+
 function mapConversation(row: {
   id: string
   businessId: string
@@ -122,7 +127,7 @@ function mapConversation(row: {
     contactName: row.contactName,
     contactHandle: row.contactHandle,
     status: row.status as ConversationStatus,
-    messages: row.messages.map(mapMessage),
+    messages: (isNewestFirst(row.messages) ? row.messages.slice().reverse() : row.messages).map(mapMessage),
     notes: row.notes,
     agentPaused: row.agentPaused,
     handoffReason: row.handoffReason,
@@ -408,6 +413,17 @@ export async function findBusinessByChannelId(
 
 const CONVERSATION_INCLUDE = { messages: { orderBy: { timestamp: 'asc' as const } } }
 
+/**
+ * Cuántos mensajes recientes lee el agente de una conversación. El modelo usa 40 (MAX_HISTORY_MESSAGES)
+ * y la ficha del contacto resume lo anterior: traer cientos de mensajes en cada lectura solo cuesta.
+ */
+export const AGENT_MESSAGE_WINDOW = 60
+
+/** Los últimos `limit` mensajes (se leen del final y se reordenan en `mapConversation`). */
+function includeRecent(limit: number) {
+  return { messages: { orderBy: { timestamp: 'desc' as const }, take: limit } }
+}
+
 export async function listConversations(businessId: string): Promise<Conversation[]> {
   const rows = await prisma.conversation.findMany({
     where: { businessId },
@@ -450,10 +466,10 @@ export async function countOpenConversationsByBusiness(
   return new Map(rows.map((r) => [r.businessId, r._count._all]))
 }
 
-export async function getConversation(id: string): Promise<Conversation | null> {
+export async function getConversation(id: string, recent?: number): Promise<Conversation | null> {
   const row = await prisma.conversation.findUnique({
     where: { id },
-    include: CONVERSATION_INCLUDE,
+    include: recent ? includeRecent(recent) : CONVERSATION_INCLUDE,
   })
   return row ? mapConversation(row) : null
 }
@@ -462,20 +478,22 @@ export async function findConversationByContact(
   businessId: string,
   channel: Conversation['channel'],
   contactHandle: string,
+  recent?: number,
 ): Promise<Conversation | null> {
   const row = await prisma.conversation.findUnique({
     where: { businessId_channel_contactHandle: { businessId, channel, contactHandle } },
-    include: CONVERSATION_INCLUDE,
+    include: recent ? includeRecent(recent) : CONVERSATION_INCLUDE,
   })
   return row ? mapConversation(row) : null
 }
 
 export async function createConversation(
   input: Pick<Conversation, 'businessId' | 'channel' | 'contactName' | 'contactHandle'>,
+  recent?: number,
 ): Promise<Conversation> {
   const row = await prisma.conversation.create({
     data: { ...input, status: 'abierta', notes: '' },
-    include: CONVERSATION_INCLUDE,
+    include: recent ? includeRecent(recent) : CONVERSATION_INCLUDE,
   })
   return mapConversation(row)
 }
@@ -492,14 +510,15 @@ function isUniqueViolation(error: unknown): boolean {
  */
 export async function findOrCreateConversation(
   input: Pick<Conversation, 'businessId' | 'channel' | 'contactName' | 'contactHandle'>,
+  recent?: number,
 ): Promise<{ conversation: Conversation; created: boolean }> {
-  const existing = await findConversationByContact(input.businessId, input.channel, input.contactHandle)
+  const existing = await findConversationByContact(input.businessId, input.channel, input.contactHandle, recent)
   if (existing) return { conversation: existing, created: false }
   try {
-    return { conversation: await createConversation(input), created: true }
+    return { conversation: await createConversation(input, recent), created: true }
   } catch (error) {
     if (!isUniqueViolation(error)) throw error
-    const winner = await findConversationByContact(input.businessId, input.channel, input.contactHandle)
+    const winner = await findConversationByContact(input.businessId, input.channel, input.contactHandle, recent)
     if (!winner) throw error
     return { conversation: winner, created: false }
   }
@@ -508,6 +527,7 @@ export async function findOrCreateConversation(
 export async function appendMessage(
   conversationId: string,
   message: Omit<Message, 'id' | 'timestamp'> & { externalId?: string },
+  recent?: number,
 ): Promise<Conversation> {
   const row = await prisma.conversation.update({
     where: { id: conversationId },
@@ -517,7 +537,7 @@ export async function appendMessage(
         create: { sender: message.sender, text: message.text, externalId: message.externalId },
       },
     },
-    include: CONVERSATION_INCLUDE,
+    include: recent ? includeRecent(recent) : CONVERSATION_INCLUDE,
   })
   return mapConversation(row)
 }
@@ -532,6 +552,7 @@ export async function appendIncomingMessage(
   conversationId: string,
   text: string,
   externalId: string | undefined,
+  recent?: number,
 ): Promise<{ conversation: Conversation; messageId: string } | null> {
   try {
     const [message] = await prisma.$transaction([
@@ -541,7 +562,7 @@ export async function appendIncomingMessage(
       }),
       prisma.conversation.update({ where: { id: conversationId }, data: { updatedAt: new Date() } }),
     ])
-    const conversation = await getConversation(conversationId)
+    const conversation = await getConversation(conversationId, recent)
     if (!conversation) throw new Error('La conversación desapareció mientras se guardaba el mensaje')
     return { conversation, messageId: message.id }
   } catch (error) {
@@ -629,12 +650,45 @@ export async function getProfessionalBusinessId(id: string): Promise<string | nu
   return row?.businessId ?? null
 }
 
-export async function listAppointments(businessId: string): Promise<Appointment[]> {
+/** `from` (YYYY-MM-DD): solo las citas de ese día en adelante; las pasadas no cambian ninguna disponibilidad. */
+export async function listAppointments(businessId: string, opts?: { from?: string }): Promise<Appointment[]> {
   const rows = await prisma.appointment.findMany({
-    where: { businessId },
+    where: { businessId, ...(opts?.from ? { startsAt: { gte: `${opts.from}T00:00` } } : {}) },
     orderBy: { startsAt: 'asc' },
   })
   return rows.map(mapAppointment)
+}
+
+export type AppointmentDraft = Omit<Appointment, 'id' | 'status' | 'createdAt' | 'professionalId' | 'professionalName'> & {
+  professionalId?: string | null
+  professionalName?: string | null
+}
+
+export type BookingDecision = { ok: true; appointment: AppointmentDraft } | { ok: false; reason: string }
+
+/**
+ * Reserva sin carreras: dentro de una transacción y con un candado por negocio (consultivo de Postgres,
+ * no pide migración) se leen las citas vigentes, se decide si la hora sigue libre y se guarda. Dos
+ * clientes que piden la misma hora a la vez ya no ven los dos "libre": el segundo espera el candado,
+ * lee la cita del primero y recibe el rechazo. `decide` es síncrona a propósito (no mantiene la
+ * transacción abierta esperando a nadie).
+ */
+export async function bookAppointmentAtomic(
+  businessId: string,
+  fromDate: string,
+  decide: (existing: Appointment[]) => BookingDecision,
+): Promise<{ ok: true; appointment: Appointment } | { ok: false; reason: string }> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`zv-appt:${businessId}`}))`
+    const rows = await tx.appointment.findMany({
+      where: { businessId, startsAt: { gte: `${fromDate}T00:00` } },
+      orderBy: { startsAt: 'asc' },
+    })
+    const decision = decide(rows.map(mapAppointment))
+    if (!decision.ok) return decision
+    const row = await tx.appointment.create({ data: { ...decision.appointment, status: 'confirmado' } })
+    return { ok: true as const, appointment: mapAppointment(row) }
+  })
 }
 
 export async function addAppointment(
@@ -769,6 +823,9 @@ export type CreateOrderResult = { ok: true; order: Order } | { ok: false; reason
 
 class StockRaceError extends Error {}
 
+/** Ventana en que un pedido idéntico de la misma conversación se considera repetido. */
+const DUPLICATE_ORDER_WINDOW_MS = 2 * 60_000
+
 /**
  * Crea el pedido y descuenta el stock dentro de una transacción, con un UPDATE
  * condicional por producto (`stock >= cantidad`) en vez de leer-y-luego-escribir.
@@ -788,7 +845,13 @@ export async function createOrder(input: {
 }): Promise<CreateOrderResult> {
   try {
     return await prisma.$transaction(async (tx) => {
-      const stored = (await tx.product.findMany({ where: { businessId: input.businessId } })).map(mapProduct)
+      // Candado por conversación: dos "crear_pedido" simultáneos (el modelo repite la llamada o reintenta)
+      // se ordenan en vez de correr juntos, y el segundo ve al primero en la guardia de duplicados.
+      if (input.conversationId) {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`zv-order:${input.conversationId}`}))`
+      }
+      // Solo los productos activos: un inactivo no se puede pedir de todos modos.
+      const stored = (await tx.product.findMany({ where: { businessId: input.businessId, active: true } })).map(mapProduct)
       // Con inventario de materia prima, el stock que se valida es lo que
       // alcanzan los ingredientes; el stock propio del producto sigue aparte.
       const inventory = await loadInventory(input.businessId, tx)
@@ -797,6 +860,31 @@ export async function createOrder(input: {
 
       const check = checkOrder(products, input.requested)
       if (!check.ok) return check
+
+      // Pedido idéntico (mismos productos y cantidades) en la misma conversación hace poco: es el mismo
+      // pedido repetido, no uno nuevo. Se rechaza antes de descontar stock una segunda vez.
+      if (input.conversationId) {
+        const signature = (lines: { productId: string; quantity: number }[]) =>
+          lines.map((l) => `${l.productId}x${l.quantity}`).sort().join('|')
+        const wanted = signature(check.items.map(({ product, quantity }) => ({ productId: product.id, quantity })))
+        const recent = await tx.order.findMany({
+          where: {
+            businessId: input.businessId,
+            conversationId: input.conversationId,
+            // Uno ya entregado o cancelado no cuenta: repetir el mismo pedido después de recibirlo es una compra nueva.
+            status: { notIn: ['cancelado', 'entregado'] },
+            createdAt: { gte: new Date(Date.now() - DUPLICATE_ORDER_WINDOW_MS) },
+          },
+          include: { items: true },
+        })
+        const same = recent.find((o) => signature(o.items) === wanted)
+        if (same) {
+          return {
+            ok: false as const,
+            reason: `Ese mismo pedido ya quedó registrado hace un momento a nombre de ${same.contactName} (total $${same.total.toLocaleString('es-CL')}). No lo registres de nuevo: confírmaselo al cliente con ese total. Si quiere otro pedido distinto, agrégalo aparte.`,
+          }
+        }
+      }
 
       for (const { product, quantity } of check.items) {
         if (storedStock.get(product.id) == null) continue

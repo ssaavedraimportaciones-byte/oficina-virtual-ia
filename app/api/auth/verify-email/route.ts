@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { readJson } from '@/lib/http'
 import { verifyEmailWithToken } from '@/lib/auth'
 
 const schema = z.object({ token: z.string().min(1) })
 
 export async function POST(request: NextRequest) {
-  const body = await request.json()
+  const body = await readJson(request)
   const parsed = schema.safeParse(body)
   if (!parsed.success) {
     return NextResponse.json({ error: 'Falta el token.' }, { status: 400 })

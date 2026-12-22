@@ -12,7 +12,7 @@ import {
 } from './agenda'
 import { alertLowStock, claimPayment, getSalesSettings, requestPayment } from './payments'
 import { closedMessage, orderWindowAt } from './orderWindow'
-import { formatPrice, isOrderable, isSoldOut, stockLabel } from './catalog'
+import { checkOrder, formatPrice, isOrderable, isSoldOut, stockLabel } from './catalog'
 import {
   describeTable,
   findTableByLabel,
@@ -28,6 +28,7 @@ import { notifyHandoff } from './notifications'
 import { autoAssign, isStage, normalizeSource, notifyAssignment, setSource, setStage, type Stage } from './ventas'
 import {
   addAppointment,
+  bookAppointmentAtomic,
   createOrder,
   listAppointments,
   listSellableProducts,
@@ -37,6 +38,7 @@ import {
   setConversationNotes,
 } from './store'
 import { businessNow } from './timezone'
+import { recordIncident } from './incidents'
 import {
   AgendaProError,
   createBooking as createAgendaProBooking,
@@ -48,7 +50,8 @@ import {
   phoneFromHandle,
   slotsForDay as agendaProSlotsForDay,
 } from './integrations/agendapro'
-import type { Business, Conversation, Professional } from './types'
+import type { Appointment, Business, Conversation, Professional } from './types'
+import type { BookingDecision } from './store'
 
 /**
  * Disponible en todas las conversaciones, tenga o no agenda o catálogo el
@@ -271,7 +274,19 @@ export const MESAS_TOOLS: LlmTool[] = [
 export interface ToolContext {
   business: Business
   conversation: Conversation
+  /**
+   * Modo prueba (el simulador del panel): las herramientas validan igual que en real pero no escriben
+   * nada (ni citas, ni pedidos, ni stock, ni avisos). Solo lo activa quien llama (la ruta del simulador),
+   * no se deduce del canal: muchas conversaciones de ese canal se usan para operar de verdad.
+   */
+  simulation?: boolean
 }
+
+const isSimulation = (ctx: ToolContext) => ctx.simulation === true
+
+/** Lo que se le devuelve al modelo en modo prueba: el mismo mensaje de éxito, sin guardar nada. */
+const simulated = (message: string) =>
+  `${message} (Es una prueba en el simulador: no se guardó nada real. Respóndele al cliente igual que si fuera de verdad.)`
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -298,7 +313,7 @@ async function runConsultarDisponibilidad(
 
   const now = businessNow()
   const from = input.desde && DATE_RE.test(input.desde) && input.desde >= now.date ? input.desde : now.date
-  const appointments = await listAppointments(ctx.business.id)
+  const appointments = await listAppointments(ctx.business.id, { from: now.date })
   const team = await listProfessionals(ctx.business.id)
 
   if (team.length > 0) {
@@ -391,68 +406,60 @@ async function runAgendarTurno(
   }
 
   const startsAt = buildLocal(input.fecha, input.hora)
-  const appointments = await listAppointments(ctx.business.id)
   const team = await listProfessionals(ctx.business.id)
+  const today = businessNow().date
 
-  if (team.length > 0) {
-    const wanted = input.profesional?.trim() ? findProfessionalByName(team, input.profesional) : null
-    if (input.profesional?.trim() && !wanted) {
-      return `No hay nadie del equipo que se llame "${input.profesional}". El equipo es: ${teamNames(team)}.`
-    }
-    const pick = assignProfessional(
-      ctx.business.hours,
-      appointments,
-      team,
-      startsAt,
-      service.durationMinutes,
-      businessNow(),
-      wanted,
-    )
-    if (!pick.ok) {
-      return `No se pudo reservar: ${pick.reason} Ofrécele otro horario o a otra persona del equipo.`
-    }
-    await addAppointment({
+  let wanted: Professional | null = null
+  if (team.length > 0 && input.profesional?.trim()) {
+    wanted = findProfessionalByName(team, input.profesional)
+    if (!wanted) return `No hay nadie del equipo que se llame "${input.profesional}". El equipo es: ${teamNames(team)}.`
+  }
+
+  // Se revalida acá aunque el horario haya salido de consultar_disponibilidad: entre una cosa y la
+  // otra otro cliente puede haber tomado la hora. Y se decide dentro del candado de la reserva
+  // (bookAppointmentAtomic), con las citas leídas ahí mismo: dos pedidos a la vez ya no ven los dos "libre".
+  const decide = (appointments: Appointment[]): BookingDecision => {
+    const base = {
       businessId: ctx.business.id,
       conversationId: ctx.conversation.id,
       serviceId: service.id,
       serviceName: service.name,
-      professionalId: pick.professional.id,
-      professionalName: pick.professional.name,
-      contactName: input.nombre_cliente,
+      contactName: input.nombre_cliente!,
       contactHandle: ctx.conversation.contactHandle,
       startsAt,
       durationMinutes: service.durationMinutes,
-    })
-    await markStage(ctx, 'ganado')
-    return `Hora agendada: ${service.name} con ${pick.professional.name} el ${formatDateLabel(input.fecha)} a las ${input.hora}, a nombre de ${input.nombre_cliente}. Confírmaselo al cliente, diciéndole quién lo atiende.`
+    }
+    if (team.length > 0) {
+      const pick = assignProfessional(ctx.business.hours, appointments, team, startsAt, service.durationMinutes, businessNow(), wanted)
+      if (!pick.ok) return { ok: false, reason: `No se pudo reservar: ${pick.reason} Ofrécele otro horario o a otra persona del equipo.` }
+      return { ok: true, appointment: { ...base, professionalId: pick.professional.id, professionalName: pick.professional.name } }
+    }
+    const check = isSlotFree(ctx.business.hours, appointments, startsAt, service.durationMinutes, businessNow())
+    if (!check.ok) return { ok: false, reason: `No se pudo reservar: ${check.reason} Ofrécele otro horario al cliente.` }
+    return { ok: true, appointment: base }
   }
 
-  // Se revalida acá aunque el horario haya salido de consultar_disponibilidad:
-  // entre una cosa y la otra otro cliente puede haber tomado la hora.
-  const check = isSlotFree(
-    ctx.business.hours,
-    appointments,
-    startsAt,
-    service.durationMinutes,
-    businessNow(),
-  )
-  if (!check.ok) {
-    return `No se pudo reservar: ${check.reason} Ofrécele otro horario al cliente.`
-  }
+  const sim = isSimulation(ctx)
+  const outcome = sim
+    ? decideOnly(decide, await listAppointments(ctx.business.id, { from: today }))
+    : await bookAppointmentAtomic(ctx.business.id, today, decide)
+  if (!outcome.ok) return outcome.reason
 
-  await addAppointment({
-    businessId: ctx.business.id,
-    conversationId: ctx.conversation.id,
-    serviceId: service.id,
-    serviceName: service.name,
-    contactName: input.nombre_cliente,
-    contactHandle: ctx.conversation.contactHandle,
-    startsAt,
-    durationMinutes: service.durationMinutes,
-  })
-
+  const who = outcome.appointment.professionalName
+  const message = who
+    ? `Hora agendada: ${service.name} con ${who} el ${formatDateLabel(input.fecha)} a las ${input.hora}, a nombre de ${input.nombre_cliente}. Confírmaselo al cliente, diciéndole quién lo atiende.`
+    : `Hora agendada: ${service.name} el ${formatDateLabel(input.fecha)} a las ${input.hora}, a nombre de ${input.nombre_cliente}. Confírmaselo al cliente.`
+  if (sim) return simulated(message)
   await markStage(ctx, 'ganado')
-  return `Hora agendada: ${service.name} el ${formatDateLabel(input.fecha)} a las ${input.hora}, a nombre de ${input.nombre_cliente}. Confírmaselo al cliente.`
+  return message
+}
+
+/** Corre la decisión de reserva sin guardar (modo prueba). */
+function decideOnly(
+  decide: (existing: Appointment[]) => BookingDecision,
+  existing: Appointment[],
+): { ok: true; appointment: { professionalName?: string | null } } | { ok: false; reason: string } {
+  return decide(existing)
 }
 
 // --- Agenda en AgendaPro --------------------------------------------------------------
@@ -517,6 +524,11 @@ async function agendarEnAgendaPro(
     }
     const pick = options[0]
     if (!pick) return `No se pudo reservar: ese horario ya no está libre${input.profesional ? ` con ${input.profesional}` : ''}. Ofrécele otro horario al cliente.`
+    if (isSimulation(ctx)) {
+      return simulated(
+        `Hora agendada en la agenda del negocio: ${service.name} con ${pick.providerName} el ${formatDateLabel(input.fecha)} a las ${input.hora}, a nombre de ${input.nombre_cliente}. Confírmaselo al cliente, diciéndole quién lo atiende.`,
+      )
+    }
     await createAgendaProBooking(cfg, {
       serviceId: service.id,
       providerId: pick.providerId,
@@ -526,7 +538,10 @@ async function agendarEnAgendaPro(
       phone: ctx.conversation.channel === 'whatsapp' ? phoneFromHandle(ctx.conversation.contactHandle) : undefined,
       reference: `zv-${ctx.conversation.id}-${input.fecha}-${input.hora.replace(':', '')}`,
     })
-    await addAppointment({
+    // La reserva en AgendaPro ya existe: si el espejo en el panel falla, se reintenta y, si sigue
+    // fallando, se deja constancia para conciliarlo a mano. Nunca se le dice al modelo que falló
+    // (el cliente sí tiene su hora) ni se lo deja reservar de nuevo.
+    const local = {
       businessId: ctx.business.id,
       conversationId: ctx.conversation.id,
       serviceId: null,
@@ -536,7 +551,28 @@ async function agendarEnAgendaPro(
       contactHandle: ctx.conversation.contactHandle,
       startsAt: buildLocal(input.fecha, input.hora),
       durationMinutes: service.duration ?? 30,
-    })
+    }
+    let saved = false
+    let lastError: unknown = null
+    for (let attempt = 0; attempt < 3 && !saved; attempt += 1) {
+      try {
+        await addAppointment(local)
+        saved = true
+      } catch (error) {
+        lastError = error
+        await new Promise((resolve) => setTimeout(resolve, 250 * (attempt + 1)))
+      }
+    }
+    if (!saved) {
+      console.error('[agendar_turno] reservada en AgendaPro pero no se pudo guardar en el panel:', lastError)
+      await recordIncident({
+        source: 'whatsapp',
+        severity: 'alta',
+        code: 'cita_por_conciliar',
+        message: `Cita reservada en AgendaPro sin espejo en el panel: ${service.name} ${input.fecha} ${input.hora} con ${pick.providerName}.`,
+        businessId: ctx.business.id,
+      })
+    }
     await markStage(ctx, 'ganado')
     return `Hora agendada en la agenda del negocio: ${service.name} con ${pick.providerName} el ${formatDateLabel(input.fecha)} a las ${input.hora}, a nombre de ${input.nombre_cliente}. Confírmaselo al cliente, diciéndole quién lo atiende.`
   } catch (error) {
@@ -593,6 +629,15 @@ async function runCrearPedido(
   if (orderWin.state === 'closed') return closedMessage(orderWin, now)
   const preorderNote = orderWin.state === 'preorder' ? `Pedido anticipado: se prepara desde las ${orderWin.prepareAt}.` : ''
 
+  if (isSimulation(ctx)) {
+    // Se valida contra el catálogo real (productos, agotados, stock) pero no se crea el pedido ni se descuenta nada.
+    const products = (await listSellableProducts(ctx.business.id)).filter((p) => p.active)
+    const check = checkOrder(products, input.items)
+    if (!check.ok) return `No se pudo registrar el pedido: ${check.reason}`
+    const lines = check.items.map((i) => `${i.quantity}x ${i.product.name} (${formatPrice(i.product.price * i.quantity)})`).join(', ')
+    return simulated(`Pedido registrado a nombre de ${input.nombre_cliente}: ${lines}. Total ${formatPrice(check.total)}. Confírmaselo al cliente con el total.`)
+  }
+
   const result = await createOrder({
     businessId: ctx.business.id,
     conversationId: ctx.conversation.id,
@@ -631,6 +676,9 @@ async function runCrearPedido(
 }
 
 async function runAvisarPago(ctx: ToolContext): Promise<string> {
+  if (isSimulation(ctx)) {
+    return simulated('Listo: el local va a revisar la transferencia. Dile al cliente, con amabilidad, que apenas el local la vea su pedido entra a cocina y le avisas por aquí. No digas que el pago ya está confirmado.')
+  }
   const result = await claimPayment(ctx.business.id, ctx.conversation.id)
   if (!result.ok) return `${result.reason} Pregúntale con amabilidad a qué pedido se refiere.`
   if (result.order.paymentStatus === 'pagado') {
@@ -641,6 +689,8 @@ async function runAvisarPago(ctx: ToolContext): Promise<string> {
 
 /** Mueve la etapa sin ruido: que falle el tablero nunca puede cortarle la respuesta al cliente. */
 async function markStage(ctx: ToolContext, stage: Stage): Promise<void> {
+  // Una venta de prueba no debe contar como "ganada" en el tablero.
+  if (isSimulation(ctx)) return
   await setStage(ctx.business.id, ctx.conversation.id, stage, true).catch((error) => {
     console.error('[tablero] no se pudo mover la etapa:', error)
   })
@@ -675,6 +725,10 @@ async function runAnotarEnTablero(
 async function runDerivarAHumano(ctx: ToolContext, input: { motivo?: string }): Promise<string> {
   const reason = input.motivo?.trim() || 'El contacto necesita hablar con una persona.'
   const conversation = await setAgentPaused(ctx.conversation.id, true, reason)
+  // En el simulador solo se pausa la conversación de prueba: sin asignar vendedor ni mandar avisos reales.
+  if (isSimulation(ctx)) {
+    return simulated('Listo: la conversación quedó derivada al equipo y ya les avisamos. Dile al contacto, en una frase, que una persona le va a responder por acá. No hagas nada más en esta conversación.')
+  }
   // Si el negocio cargó vendedores, la conversación queda con dueño y se le avisa:
   // sin esto, "ya te responde alguien" depende de que alguien mire el panel.
   const seller = await autoAssign(ctx.business.id, ctx.conversation.id).catch(() => null)
@@ -776,6 +830,9 @@ async function runReservarMesa(
   }
 
   const settings = await getReservationSettings(ctx.business.id)
+  if (isSimulation(ctx)) {
+    return simulated(`Mesa reservada: ${describeTable(option)}, el ${formatDateLabel(input.fecha)} a las ${input.hora}, para ${partySize}, a nombre de ${input.nombre_cliente}${attendant ? `, lo atiende ${attendant}` : ''}. Confírmaselo al cliente.`)
+  }
   const result = await reserveTable({
     businessId: ctx.business.id,
     hours: ctx.business.hours,

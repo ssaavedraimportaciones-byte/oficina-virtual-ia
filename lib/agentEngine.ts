@@ -1,8 +1,8 @@
 import type { AgentConfig, KnowledgeEntry, Message, Product, Professional, Service } from './types'
-import { buildConversationContext, buildSystemPrompt } from './agentPrompt'
+import { buildConversationContext, buildSystemPrompt, sanitizeUntrusted } from './agentPrompt'
 import { AGENDA_TOOLS, HANDOFF_TOOL, MESAS_TOOLS, PAGO_TOOL, PEDIDO_TOOLS, VENTA_TOOL, runAgentTool, type ToolContext } from './agentTools'
 import { reservableTables, type Floor } from './mesas'
-import { getProvider, type LlmMessage } from './llm'
+import { completeWithFallback, getProvider, getSmallProvider, type LlmMessage } from './llm'
 import { businessNow } from './timezone'
 import { toChatText } from './voseo'
 
@@ -50,6 +50,22 @@ export function describeApiError(error: unknown): string {
   } catch {
     return error instanceof Error ? error.message : String(error)
   }
+}
+
+/**
+ * Mensajes que se resuelven sin pensar mucho: saludos, agradecimientos, preguntas sueltas de
+ * horario, dirección o precio. Con esfuerzo bajo el modelo contesta más rápido y barato. Reservas,
+ * pedidos, reclamos y cualquier mensaje largo o con números siguen con esfuerzo medio.
+ */
+const SIMPLE_MESSAGE = /^(hola|holi|buenas?|buen[oa]s? (d[ií]as?|tardes?|noches?)|gracias|muchas gracias|ok|oka|dale|listo|perfecto|genial|si|sí|no|cu[aá]nto (sale|cuesta|vale)|precio|horario|a qu[eé] hora|d[oó]nde (est[aá]n|quedan)|direcci[oó]n|ubicaci[oó]n)\b/i
+const COMPLEX_MESSAGE = /(reserv|agend|pedid|quiero|necesito|cambi|cancel|reclam|devol|problema|mal|enoj|descuent|factura|boleta|alerg|c[eé]liac|pagu|transfer|\d{3,})/i
+
+export function pickEffort(history: Message[]): 'low' | 'medium' {
+  const last = [...history].reverse().find((m) => m.sender === 'contact')
+  if (!last) return 'medium'
+  const text = last.text.trim()
+  if (text.length > 80 || COMPLEX_MESSAGE.test(text)) return 'medium'
+  return SIMPLE_MESSAGE.test(text) ? 'low' : 'medium'
 }
 
 /** Cuántas veces puede encadenar herramientas antes de tener que contestar. */
@@ -110,19 +126,24 @@ export async function generateAgentReply(
     paymentsEnabled: Boolean(options?.paymentsEnabled),
     orderWindow: options?.orderWindow ?? '',
   })
-  const context = buildConversationContext(businessNow(), options?.contactNotes)
+  const context = buildConversationContext(businessNow(), options?.contactNotes, products)
 
   const startedAt = Date.now()
+  const firstEffort = pickEffort(history)
   for (let round = 0; round <= MAX_TOOL_ROUNDS; round += 1) {
     if (round > 0 && Date.now() - startedAt > REPLY_BUDGET_MS) return FALLBACK_REPLY
-    const completion = await provider.complete({
-      system,
-      context,
-      messages,
-      maxTokens: REPLY_MAX_TOKENS,
-      effort: 'medium',
-      ...(tools.length > 0 ? { tools } : {}),
-    })
+    // Esfuerzo bajo solo en la primera vuelta de un mensaje simple y sin herramientas de por medio.
+    const completion = await completeWithFallback(
+      {
+        system,
+        context,
+        messages,
+        maxTokens: REPLY_MAX_TOKENS,
+        effort: round === 0 ? firstEffort : 'medium',
+        ...(tools.length > 0 ? { tools } : {}),
+      },
+      provider,
+    )
 
     if (completion.toolCalls.length === 0 || !toolContext) {
       // Una respuesta cortada o vacía no se le manda al cliente así.
@@ -143,12 +164,12 @@ export async function generateAgentReply(
       raw: completion.raw,
     })
 
-    const results = await Promise.all(
-      completion.toolCalls.map(async (call) => ({
-        id: call.id,
-        content: await runAgentTool(toolContext, call.name, call.input),
-      })),
-    )
+    // En serie, no en paralelo: varias herramientas con escritura en la misma vuelta (dos reservas, dos
+    // pedidos) deben ver el resultado de la anterior, no correr una encima de la otra.
+    const results: { id: string; content: string }[] = []
+    for (const call of completion.toolCalls) {
+      results.push({ id: call.id, content: await runAgentTool(toolContext, call.name, call.input) })
+    }
 
     messages.push({ role: 'tool_results', results })
   }
@@ -179,20 +200,27 @@ export async function generateContactNotes(
   history: Message[],
   previousNotes: string,
 ): Promise<string> {
-  const provider = getProvider()
-
-  const completion = await provider.complete({
+  const request = {
     system: NOTES_SYSTEM_PROMPT,
     maxTokens: 2000,
-    effort: 'low',
+    effort: 'low' as const,
     messages: [
       ...toLlmMessages(history),
       {
-        role: 'user',
-        text: `Ficha anterior:\n${previousNotes || '(vacía)'}\n\nActualiza la ficha con la conversación de arriba.`,
+        role: 'user' as const,
+        text: `Ficha anterior:\n${previousNotes ? sanitizeUntrusted(previousNotes, 1500) : '(vacía)'}\n\nActualiza la ficha con la conversación de arriba.`,
       },
     ],
-  })
+  }
+
+  // Tarea simple y frecuente: va al modelo chico. Si ese falla (modelo no disponible en la cuenta),
+  // se reintenta con el principal y su respaldo, para no perder la ficha.
+  let completion
+  try {
+    completion = await getSmallProvider().complete(request)
+  } catch {
+    completion = await completeWithFallback(request, getProvider())
+  }
 
   if (completion.incomplete) return previousNotes
   return completion.text || previousNotes

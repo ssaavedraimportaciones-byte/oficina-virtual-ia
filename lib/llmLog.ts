@@ -49,8 +49,21 @@ export async function recordLlmError(businessId: string, error: unknown, reason:
       status: typeof status === 'number' ? status : null,
       reason: redactSecrets(reason).slice(0, 400),
     }
-    const value = JSON.stringify([entry, ...(await listLlmErrors())].slice(0, MAX_ENTRIES))
-    await prisma.platformSetting.upsert({ where: { key: KEY }, create: { key: KEY, value }, update: { value } })
+    // Leer-modificar-escribir dentro de una transacción con la fila bloqueada: dos errores a la vez
+    // (justo lo que pasa cuando cae el proveedor) ya no se pisan y se pierde uno.
+    await prisma.$transaction(async (tx) => {
+      await tx.platformSetting.upsert({ where: { key: KEY }, create: { key: KEY, value: '[]' }, update: {} })
+      const rows = await tx.$queryRaw<Array<{ value: string }>>`SELECT value FROM platform_settings WHERE key = ${KEY} FOR UPDATE`
+      let current: LlmErrorEntry[] = []
+      try {
+        const parsed = JSON.parse(rows[0]?.value ?? '[]')
+        if (Array.isArray(parsed)) current = parsed as LlmErrorEntry[]
+      } catch {
+        current = []
+      }
+      const value = JSON.stringify([entry, ...current].slice(0, MAX_ENTRIES))
+      await tx.platformSetting.update({ where: { key: KEY }, data: { value } })
+    })
     await recordIncident({ source: 'ia', severity: llmSeverity(entry.status), code: entry.status ? `http_${entry.status}` : 'error', message: entry.reason, businessId })
   } catch (logError) {
     console.error('[pipeline] no se pudo anotar el error de la IA:', logError)

@@ -24,6 +24,8 @@ const SESSION_COOKIE = 'agentsapp_session'
  */
 const PUBLIC_API = [
   '/api/health',
+  // Avisos de la política de contenido (modo solo reporte): los manda el navegador, sin sesión.
+  '/api/csp-report',
   '/api/webhooks/',
   // API v1 de solo lectura: se autentica con clave (ver lib/apiV1.ts), no con cookie; health y openapi.json son públicos.
   '/api/v1/',

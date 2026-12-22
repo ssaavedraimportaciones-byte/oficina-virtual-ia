@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'crypto'
+import { createHash, createHmac, timingSafeEqual } from 'crypto'
 
 /**
  * Meta firma cada webhook con el App Secret sobre el cuerpo crudo del pedido.
@@ -36,4 +36,12 @@ export function verifyMetaSignature(rawBody: string, header: string | null): Sig
   }
 
   return { ok: true }
+}
+
+/** Compara en tiempo constante (sin filtrar por tiempo cuántos caracteres coinciden). Falso si falta alguno. */
+export function safeEqual(a: string | null | undefined, b: string | null | undefined): boolean {
+  if (!a || !b) return false
+  const left = createHash('sha256').update(a).digest()
+  const right = createHash('sha256').update(b).digest()
+  return timingSafeEqual(left, right)
 }

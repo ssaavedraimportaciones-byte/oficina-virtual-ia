@@ -109,13 +109,14 @@ interface Block {
   windows?: boolean
 }
 
-export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: { x: number; y: number }[] }) {
+export function createCity(scene: THREE.Scene, opts: { lite: boolean; soft?: boolean; reserved: { x: number; y: number }[] }) {
   const rand = mulberry32(99)
   const emitters: Emitter[] = []
   const lightLevel = { lamps: 1, windows: 1, wet: 1, mist: 1 }
 
   // --- Suelo ------------------------------------------------------------------
-  const asphalt = asphaltTexture()
+  // En pantallas dibujadas a menor resolución el grano fuerte parpadea al moverse y se ve como ruido.
+  const asphalt = asphaltTexture(opts.soft ? 0.35 : 1)
   asphalt.repeat.set(60, 14)
   const rough = groundRoughness()
   rough.repeat.set(40, 9)
@@ -758,6 +759,7 @@ export function createCity(scene: THREE.Scene, opts: { lite: boolean; reserved: 
   // --- Neblina baja -----------------------------------------------------------------
   const mistUniforms = { uTime: { value: 0 }, uLevel: { value: 1 }, uColor: { value: new THREE.Color('#8fa0c8') } }
   const mistMat = new THREE.ShaderMaterial({
+    name: 'bruma',
     transparent: true,
     depthWrite: false,
     uniforms: mistUniforms,

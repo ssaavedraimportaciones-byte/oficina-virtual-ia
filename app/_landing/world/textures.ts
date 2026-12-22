@@ -306,7 +306,7 @@ export const glassTexture = () =>
   })
 
 /** Asfalto: grano, parches y charcos (en el canal alfa va la rugosidad, ver groundRoughness). */
-export const asphaltTexture = () =>
+export const asphaltTexture = (grain = 1) =>
   repeat(
     canvasTexture(512, 512, (g, w, h) => {
       const rand = mulberry32(77)
@@ -325,8 +325,8 @@ export const asphaltTexture = () =>
         g.fillStyle = tr
         g.fillRect(x - 30, 0, 60, h)
       }
-      speckle(g, w, h, rand, 26000, 0.25)
-      speckle(g, w, h, rand, 9000, 0.06, true)
+      speckle(g, w, h, rand, 26000, 0.25 * grain)
+      speckle(g, w, h, rand, 9000, 0.06 * grain, true)
       // Grietas y juntas de reparación
       g.strokeStyle = 'rgba(8,8,10,0.22)'
       g.lineWidth = 1.2

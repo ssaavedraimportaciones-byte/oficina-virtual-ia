@@ -9,7 +9,7 @@ import type { bus as Bus } from '../bus'
 import { ANA, OWNER, ROJAS, createCity, type Emitter } from './city'
 import { createParks } from './parks'
 import { getDevice } from './device'
-import { applyFastShading } from './fast'
+import { adaptMaterials, applyFastShading } from './fast'
 import { createDental } from './dental'
 import { lightAt } from './palette'
 import { sampleRig, timeOfDay } from './rig'
@@ -23,6 +23,8 @@ import { createTrail } from './trail'
 
 /** Cuánto sube la luz de relleno cuando no hay mapa de entorno (calibrado contra la versión completa). */
 const FAST_FILL = 1.7
+/** Fuerza del resplandor por luz en equipos débiles. */
+const GLOW = 0.16
 
 /**
  * El mundo de la landing: una cuadra de Santiago y la calle que sigue, de la
@@ -82,7 +84,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
 
   // --- El mundo ----------------------------------------------------------------
   const sky = createSky(scene, { lite })
-  const city = createCity(scene, { lite, reserved: [ANA, OWNER, ROJAS].map((p) => ({ x: p.x, y: p.y })) })
+  const city = createCity(scene, { lite, soft: fast, reserved: [ANA, OWNER, ROJAS].map((p) => ({ x: p.x, y: p.y })) })
   const parks = createParks(scene, { lite })
   const shop = createShop(scene)
   const story = createStory(scene, shop.door)
@@ -106,6 +108,13 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   key.shadow.bias = -0.0005
   key.shadow.normalBias = 0.04
   scene.add(key, key.target)
+
+  // Calima del sol: el velo de luz que en equipos fuertes sale del post-proceso
+  const haze = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#ffeccc', transparent: true, opacity: 0, depthWrite: false, depthTest: false, fog: false, blending: THREE.AdditiveBlending }))
+  haze.scale.setScalar(420)
+  haze.renderOrder = 5
+  haze.visible = false
+  if (fast) scene.add(haze)
 
   // Mapa de entorno: lo que reflejan vidrios, autos y charcos. Se regenera cuando cambia la hora.
   const pmrem = new THREE.PMREMGenerator(renderer)
@@ -243,6 +252,27 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     scene.add(s)
     return { e, s }
   })
+  // Resplandor alrededor de cada luz: en equipos fuertes lo hace el post-proceso (bloom); acá, una
+  // imagen liviana por luz.
+  const glows = fast
+    ? emitters.map((e) => {
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: e.color, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }))
+        s.position.copy(e.pos)
+        s.position.z += 0.5
+        s.scale.setScalar(e.size * 2.4)
+        scene.add(s)
+        return { e, s }
+      })
+    : []
+  // El brillo ancho de los dos faroles cercanos sobre el asfalto mojado (en equipos fuertes sale del relieve de la calle).
+  const sheens = fast
+    ? city.emitters.slice(1, 3).map((e) => {
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, color: '#ffa64d', transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }))
+        s.renderOrder = 1
+        scene.add(s)
+        return { e, s }
+      })
+    : []
   const mirrored = new THREE.Vector3()
   const rayDir = new THREE.Vector3()
   const REFLECT_MAX_DIST = 28
@@ -485,6 +515,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   // Compilar los shaders antes de mostrar nada: evita el tirón del primer scroll. Asíncrono
   // (KHR_parallel_shader_compile): el navegador compila en paralelo y la pantalla de carga
   // sigue animándose, en vez de congelarse mientras se compila todo de una vez.
+  if (fast) adaptMaterials(scene)
   await renderer.compileAsync(scene, camera)
   bus.load = 0.8
 
@@ -531,16 +562,6 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     window.addEventListener('touchend', onTouchEnd, { passive: true })
     window.addEventListener('touchcancel', onTouchEnd, { passive: true })
     window.addEventListener('resize', onResized)
-    // Hojas y barandas: el recorte usa el suavizado de la pantalla en vez de cortar a píxel completo.
-    scene.traverse((o) => {
-      const m = (o as THREE.Mesh).material
-      for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
-        if (!mat.alphaTest) continue
-        mat.alphaToCoverage = true
-        mat.transparent = false
-        mat.needsUpdate = true
-      }
-    })
   }
   /** Si la toma nítida le cuesta demasiado a este equipo, la próxima se pide más chica. */
   const measureSharp = (from: number) => {
@@ -644,7 +665,16 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     hemi.color.copy(L.hemiSky)
     hemi.groundColor.copy(L.hemiGround)
     // Sin mapa de entorno, la luz de relleno la pone el cielo
-    hemi.intensity = fast ? L.hemi * FAST_FILL : L.hemi
+    hemi.intensity = L.hemi
+    if (fast) {
+      const day = THREE.MathUtils.clamp(L.sunHeight, 0, 1)
+      hemi.intensity *= FAST_FILL + day * 1.5
+      // De día el cielo ilumina también lo que mira hacia abajo o a la sombra: sin esto las fachadas se iban a negro
+      hemi.groundColor.lerp(L.skyMid, 0.2 + day * 0.4)
+      haze.visible = day > 0.02
+      haze.position.copy(sky.sunDir).multiplyScalar(300).add(camera.position)
+      haze.material.opacity = 0.34 * day
+    }
 
     sky.update(L, t, us, camera)
     // Luz principal: el sol si está arriba; si no, la luna.
@@ -664,6 +694,21 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     dental.update(L, t, bus.dental, us)
     updateEnv(tod, L.lamps)
     updateReflections(L.wet)
+    for (const { e, s } of sheens) {
+      mirrored.set(e.pos.x, -e.pos.y, e.pos.z)
+      rayDir.subVectors(mirrored, camera.position)
+      const k = (0.05 - camera.position.y) / rayDir.y
+      s.visible = L.wet * L.lamps > 0.02 && k > 0 && k < 1 && camera.position.y < 14
+      if (!s.visible) continue
+      s.position.copy(camera.position).addScaledVector(rayDir, k)
+      s.scale.set(5.5, 1.5, 1)
+      s.material.opacity = 0.3 * L.wet * L.lamps
+    }
+    for (const { e, s } of glows) {
+      const level = Math.min(1, e.level())
+      s.visible = level > 0.02
+      s.material.opacity = level * GLOW * (0.35 + 0.65 * L.lamps)
+    }
 
     rainUniforms.uTime.value = t
     rainUniforms.uIntensity.value = bus.rain

@@ -36,7 +36,15 @@ export function applyFastShading() {
     pars.slice(0, from) +
     /* glsl */ `
     void RE_Direct_Physical( const in IncidentLight directLight, ${args} ) {
-      reflectedLight.directDiffuse += saturate( dot( geometryNormal, directLight.direction ) ) * directLight.color * BRDF_Lambert( material.diffuseContribution );
+      vec3 irradiance = saturate( dot( geometryNormal, directLight.direction ) ) * directLight.color;
+      reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );
+      // Brillo aproximado, solo donde se nota: asfalto mojado, vidrios, latas.
+      if ( material.roughness < 0.7 ) {
+        float zvH = saturate( dot( geometryNormal, normalize( directLight.direction + geometryViewDir ) ) );
+        float zvA = material.roughness * material.roughness;
+        float zvD = zvH * zvH * ( zvA * zvA - 1.0 ) + 1.0;
+        reflectedLight.directSpecular += irradiance * material.specularColor * min( 40.0, ( material.roughness * 0.25 + 0.25 ) * zvA * zvA / ( zvD * zvD ) );
+      }
     }
     void RE_IndirectDiffuse_Physical( const in vec3 irradiance, ${args} ) {
       reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseContribution );
@@ -58,4 +66,39 @@ export function applyFastShading() {
       gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );
     #endif
   `
+}
+
+/**
+ * Las luces que se suman (halos, reflejos, charcos de luz) y la bruma están calculadas para sumarse en luz
+ * lineal, antes del tono. Dibujando directo a la pantalla se suman ya convertidas, y un brillo tenue perdía
+ * casi toda su fuerza: la calle quedaba apagada y plana. Se compensa en su transparencia.
+ */
+const append = (shader: { fragmentShader: string }, code: string) => {
+  const end = shader.fragmentShader.lastIndexOf('}')
+  shader.fragmentShader = `${shader.fragmentShader.slice(0, end)}\n ${code}\n}`
+}
+const ALPHA = 'gl_FragColor.a = pow( clamp( gl_FragColor.a, 0.0, 1.0 ), 0.6 );'
+const boostMist = (shader: { fragmentShader: string }) => append(shader, ALPHA)
+// Al convertirse, los colores cálidos palidecen: se les devuelve la saturación para que el farol siga siendo ámbar.
+const boostGlow = (shader: { fragmentShader: string }) => append(shader, `${ALPHA} gl_FragColor.rgb *= gl_FragColor.rgb;`)
+
+export function adaptMaterials(scene: THREE.Object3D) {
+  const seen = new Set<THREE.Material>()
+  scene.traverse((o) => {
+    const m = (o as THREE.Mesh).material
+    for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
+      if (seen.has(mat)) continue
+      seen.add(mat)
+      if (mat.alphaTest) {
+        // Hojas y barandas: el recorte usa el suavizado de la pantalla en vez de cortar a píxel completo.
+        mat.alphaToCoverage = true
+        mat.transparent = false
+      } else if (mat.blending === THREE.AdditiveBlending) {
+        mat.onBeforeCompile = boostGlow
+      } else if (mat.name === 'bruma') {
+        mat.onBeforeCompile = boostMist
+      } else continue
+      mat.needsUpdate = true
+    }
+  })
 }

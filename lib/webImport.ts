@@ -1,5 +1,6 @@
+import { fetch, type Response } from 'undici'
 import { BRAND } from './brand'
-import { assertPublicUrl } from './ssrf'
+import { assertPublicUrl, publicOnlyAgent } from './ssrf'
 
 const MAX_CHARS = 12000
 
@@ -53,6 +54,7 @@ export async function importPageText(url: string): Promise<{ title: string; text
     const response = await fetch(check.url, {
       headers: { 'User-Agent': `Mozilla/5.0 (compatible; ${BRAND.name}Bot/1.0)` },
       redirect: 'manual',
+      dispatcher: publicOnlyAgent,
       signal: AbortSignal.timeout(15000),
     })
 
@@ -77,11 +79,15 @@ export async function importPageText(url: string): Promise<{ title: string; text
     throw new Error('La dirección no devuelve una página de texto.')
   }
 
-  const buffer = await res.arrayBuffer()
-  if (buffer.byteLength > MAX_BYTES) {
-    throw new Error('La página es demasiado grande para importar.')
+  // Se cuenta mientras llega: medir al final ya habría cargado todo en memoria.
+  const parts: Uint8Array[] = []
+  let size = 0
+  for await (const part of res.body ?? []) {
+    size += part.byteLength
+    if (size > MAX_BYTES) throw new Error('La página es demasiado grande para importar.')
+    parts.push(part)
   }
-  const html = new TextDecoder().decode(buffer)
+  const html = new TextDecoder().decode(Buffer.concat(parts))
   const titleMatch = html.match(/<title[^>]*>([^<]*)<\/title>/i)
   const text = htmlToText(html).slice(0, MAX_CHARS)
 

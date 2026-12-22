@@ -10,7 +10,7 @@ const schema = z.object({
   // gastar CPU en el hash.
   password: z.string().min(8, 'La contraseña necesita al menos 8 caracteres').max(128),
   acceptTerms: z.literal(true, {
-    errorMap: () => ({ message: 'Tienes que aceptar los términos y la política de privacidad' }),
+    error: 'Tienes que aceptar los términos y la política de privacidad',
   }),
 })
 

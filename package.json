@@ -7,7 +7,7 @@
     "build": "prisma generate && next build",
     "vercel-build": "prisma generate && prisma migrate deploy && next build",
     "start": "prisma migrate deploy && next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "test": "vitest",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate dev",
@@ -25,7 +25,7 @@
     "gsap": "^3.15.0",
     "lenis": "^1.3.26",
     "lucide-react": "^1.89.0",
-    "next": "^15.5.31",
+    "next": "^16.5.3",
     "nodemailer": "^11.1.0",
     "openai": "^7.4.0",
     "pdf-parse": "^2.4.5",
@@ -37,7 +37,8 @@
     "read-excel-file": "^9.3.32",
     "stripe": "^22.4.0",
     "three": "^0.186.1",
-    "zod": "^3.23.8"
+    "undici": "^7.30.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@scalar/openapi-parser": "^0.29.25",
@@ -50,11 +51,16 @@
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.0.1",
     "eslint": "^9",
-    "eslint-config-next": "15.1.0",
+    "eslint-config-next": "^16.5.3",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5",
     "vitest": "^2.1.8",
     "write-excel-file": "^4.1.21"
+  },
+  "overrides": {
+    "mysql2": "^3.24.7",
+    "effect": "^3.22.1",
+    "cross-spawn": "^7.1.1"
   }
 }

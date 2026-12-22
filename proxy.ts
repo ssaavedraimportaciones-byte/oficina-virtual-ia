@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 /**
- * Primer filtro de la API, en el runtime Edge. Las sesiones ahora viven en
- * Postgres (para poder revocarlas, saber a qué negocios pertenece cada
- * usuario, etc.) y Edge no puede abrir una conexión TCP a la base — por eso
- * esto SOLO verifica que exista la cookie de sesión, no que sea válida.
+ * Primer filtro de la API. Las sesiones viven en Postgres (para poder
+ * revocarlas, saber a qué negocios pertenece cada usuario, etc.) y acá no se
+ * consulta la base, para no sumar una lectura a cada petición: esto SOLO verifica que exista la cookie de sesión, no que sea válida.
  *
  * La autorización real (¿la sesión sigue viva? ¿este usuario puede ver este
  * negocio puntual?) pasa en runtime Node, adentro de cada ruta y cada página,
@@ -42,7 +41,7 @@ const PUBLIC_API = [
   '/api/auth/verify-email',
 ]
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
   if (PUBLIC_API.some((prefix) => pathname.startsWith(prefix))) {

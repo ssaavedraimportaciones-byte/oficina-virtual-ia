@@ -1,5 +1,7 @@
+import { lookup as lookupCallback } from 'dns'
 import { lookup } from 'dns/promises'
-import { BlockList, isIP } from 'net'
+import { BlockList, isIP, type LookupFunction } from 'net'
+import { Agent } from 'undici'
 
 /**
  * El importador de conocimiento descarga una URL que elige el usuario, desde el
@@ -128,3 +130,22 @@ export async function assertPublicUrl(raw: string): Promise<UrlCheck> {
 
   return { ok: true, url }
 }
+
+/**
+ * Resuelve el dominio y solo entrega direcciones públicas. Se usa al ABRIR la conexión: revisar antes y
+ * dejar que la descarga vuelva a resolver permitía que el dominio cambiara a una IP interna entre medio
+ * (DNS rebinding). Así, la dirección revisada es la misma a la que se conecta.
+ */
+export const publicLookup: LookupFunction = (hostname, options, callback) => {
+  lookupCallback(hostname, { ...options, all: true }, (error, addresses) => {
+    if (error) return callback(error, '', 0)
+    if (addresses.length === 0 || addresses.some((a) => isPrivateAddress(a.address))) {
+      return callback(new Error('No se pueden importar direcciones internas.') as NodeJS.ErrnoException, '', 0)
+    }
+    if (options.all) return callback(null, addresses)
+    callback(null, addresses[0].address, addresses[0].family)
+  })
+}
+
+/** Conexiones para descargar direcciones que elige el usuario (usar con el `fetch` de undici). */
+export const publicOnlyAgent = new Agent({ connect: { lookup: publicLookup } })

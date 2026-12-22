@@ -8,6 +8,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import type { bus as Bus } from '../bus'
 import { ANA, OWNER, ROJAS, createCity, type Emitter } from './city'
 import { createParks } from './parks'
+import { getDevice } from './device'
 import { createDental } from './dental'
 import { lightAt } from './palette'
 import { sampleRig, timeOfDay } from './rig'
@@ -25,10 +26,11 @@ import { createTrail } from './trail'
  * sola escena para toda la página; el scroll (vía `bus`) decide el plano.
  */
 export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): Promise<() => void> {
-  const small = window.matchMedia('(max-width: 820px)').matches
-  const coarse = window.matchMedia('(pointer: coarse)').matches
   const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches
-  const lite = small || coarse
+  const device = getDevice()
+  const { tier, lite } = device
+  // El CSS también se adapta: en equipos que no son fuertes se apagan los efectos que más pesan sobre el lienzo.
+  document.documentElement.dataset.perf = tier
 
   // Los letreros se pintan con las fuentes de la página: esperarlas.
   try {
@@ -411,11 +413,15 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   const resize = () => {
     width = canvas.clientWidth || window.innerWidth
     height = canvas.clientHeight || window.innerHeight
-    // Tope de resolución: en pantallas Retina 1,5x se ve nítido (con el grano) y pesa bastante menos que 2x
-    const cap = quality >= 3 ? (lite ? 1.25 : 2) : quality === 2 ? (lite ? 1.1 : 1.25) : quality === 1 ? 1 : 0.75
-    // Presupuesto de píxeles: en pantallas muy grandes la resolución baja sola (nunca por debajo de lo nítido)
-    // para no pasarse de la memoria de video, que es lo que deja la pantalla en negro.
-    const budget = quality >= 3 ? 4.6e6 : 2.6e6
+    // Tope de resolución según el equipo: un Mac o iPad fuerte dibuja a resolución nativa (2x), un equipo
+    // medio a 1,5x y uno débil a 1,25x. El celular se queda un escalón más abajo (pantalla chica, batería).
+    const baseCap = device.phone ? (tier === 'high' ? 1.6 : 1.25) : tier === 'high' ? 2 : tier === 'mid' ? 1.5 : 1.25
+    const cap = quality >= 3 ? baseCap : quality === 2 ? Math.min(baseCap, lite ? 1.15 : 1.25) : quality === 1 ? Math.min(baseCap, 1) : 0.75
+    // Presupuesto de píxeles: lo que la GPU puede mover por cuadro. Una tablet con pantalla grande tenía hasta
+    // 7 veces los píxeles de un celular con una GPU peor; ahora el presupuesto lo pone la capacidad del equipo,
+    // y también protege la memoria de video (que es lo que deja la pantalla en negro).
+    const tierBudget = tier === 'high' ? (device.phone ? 2.6e6 : 7e6) : tier === 'mid' ? 2.8e6 : 1.5e6
+    const budget = quality >= 3 ? tierBudget : Math.min(tierBudget, 2.6e6)
     const dpr = Math.min(window.devicePixelRatio || 1, cap, Math.max(1, Math.sqrt(budget / (width * height))))
     // Sin cambios reales de tamaño (p. ej. la barra del navegador del celular), no se toca nada:
     // redimensionar el lienzo lo borra y se notaba como un parpadeo al hacer scroll.
@@ -466,10 +472,39 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   const moonDir = new THREE.Vector3(-0.45, 0.8, -0.4).normalize()
   let hoverTick = 0
   let firstFrame = true
+  // Tasa de dibujo: 1 = cada cuadro del navegador, 2 = uno sí y uno no (30 fps parejos). En un equipo débil
+  // 30 fps estables se sienten mejor que 18 fps con tirones, y la GPU se libera a la mitad, así que la
+  // imagen puede quedarse nítida en vez de bajar la resolución. Los equipos débiles parten así.
+  let divisor = tier === 'low' ? 2 : 1
+  let skipTick = 0
+
+  // ?perf=1 muestra un panel con los datos del equipo (para diagnosticar en una tablet real sin herramientas).
+  const perfOn = new URLSearchParams(window.location.search).has('perf')
+  let perfEl: HTMLDivElement | null = null
+  let perfT = 0
+  let perfN = 0
+  if (perfOn) {
+    renderer.info.autoReset = false
+    perfEl = document.createElement('div')
+    perfEl.setAttribute('aria-hidden', 'true')
+    perfEl.style.cssText =
+      'position:fixed;left:8px;bottom:8px;z-index:99999;padding:8px 10px;border-radius:8px;background:rgba(0,0,0,.78);color:#8f8;font:11px/1.35 ui-monospace,Menlo,monospace;white-space:pre;pointer-events:none'
+    document.body.appendChild(perfEl)
+  }
 
   const frame = (now: number) => {
     raf = 0
     if (!running) return
+    // Con tasa partida se salta un cuadro de cada dos sin tocar el estado (`last` sigue en el último dibujado).
+    // La escena de Altura, si está en pantalla, también dibuja: se reparte la GPU entre las dos.
+    const div = divisor > 1 || (bus.altura && tier !== 'high') ? 2 : 1
+    if (div > 1) {
+      skipTick = (skipTick + 1) % div
+      if (skipTick !== 0) {
+        raf = requestAnimationFrame(frame)
+        return
+      }
+    }
     const rawDt = (now - last) / 1000
     const dt = Math.min(0.05, rawDt)
     last = now
@@ -575,7 +610,14 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     // Mínimo 1 (resolución normal): el escalón 0 dejaba la imagen borrosa y la
     // escena perdía todo su valor. Se exige un mal rendimiento sostenido (~3 s),
     // no un par de cuadros lentos.
-    if (governed && quality > 1 && ((frames > 180 && slow > 38) || heavy >= 6)) {
+    const struggling = (frames > 180 && slow > 38) || heavy >= 6
+    if (governed && quality === 1 && divisor === 1 && struggling) {
+      // Ya en el escalón más bajo y todavía no da: se pasa a 30 fps parejos.
+      divisor = 2
+      frames = 0
+      heavy = 0
+      slow = 16
+    } else if (governed && quality > 1 && struggling) {
       // Si recién había subido y vuelve a no dar, ese escalón queda vedado.
       if (lastWasUp) ceiling = quality - 1
       lastWasUp = false
@@ -588,7 +630,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
       resize()
     } else if (governed && quality < ceiling) {
       // ~6 s seguidos holgados (bajo 22 ms por cuadro): se sube un escalón.
-      smooth = slow < 22 && rawDt < 0.05 ? smooth + 1 : 0
+      smooth = slow < (div > 1 ? 36 : 22) && rawDt < 0.05 ? smooth + 1 : 0
       if (smooth > 360) {
         quality += 1
         lastWasUp = true
@@ -603,8 +645,25 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
       raf = requestAnimationFrame(frame)
       return
     }
+    if (perfEl) renderer.info.reset()
     if (composer) composer.render()
     else renderer.render(scene, camera)
+    if (perfEl) {
+      perfN += 1
+      if (now - perfT > 500) {
+        const info = renderer.info
+        const fps = (perfN * 1000) / Math.max(1, now - perfT)
+        perfEl.textContent =
+          `ZeroVisto perf · tier ${tier}${lite ? ' · lite' : ''}\n` +
+          `${device.gpu || 'gpu ?'}\n` +
+          `fps ${fps.toFixed(0)} · cuadro ${slow.toFixed(0)} ms · tasa 1/${div}\n` +
+          `calidad ${quality} · dpr ${renderer.getPixelRatio().toFixed(2)} · ${width}x${height}\n` +
+          `llamadas ${info.render.calls} · triángulos ${(info.render.triangles / 1000).toFixed(0)}k\n` +
+          `geometrías ${info.memory.geometries} · texturas ${info.memory.textures}`
+        perfT = now
+        perfN = 0
+      }
+    }
     if (firstFrame) {
       firstFrame = false
       bus.load = 1
@@ -652,6 +711,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
         mat?.dispose?.()
       }
     })
+    perfEl?.remove()
     envRT?.dispose()
     pmrem.dispose()
     composer?.dispose()

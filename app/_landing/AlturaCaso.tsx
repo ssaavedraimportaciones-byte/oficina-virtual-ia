@@ -3,8 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { AlturaScene, AlturaView } from './altura/scene'
 import { CHOSEN, FACING_TEXT, PLACE, TABLES } from './altura/plan'
+import { bus } from './bus'
 import { CasoPhone, CasoSteps } from './CasoParts'
 import type { Caso } from './data'
+import { getDevice } from './world/device'
 
 /**
  * El ejemplo de reservas, actuado como los otros ejemplos: el chat avanza con
@@ -110,10 +112,11 @@ export default function AlturaCaso({ caso }: { caso: Caso }) {
     let disposed = false
     let starting = false
     const motion = document.documentElement.classList.contains('js-motion')
-    const lite = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches
+    const { lite } = getDevice()
 
     const observer = new IntersectionObserver(
       ([entry]) => {
+        bus.altura = entry.isIntersecting
         const scene = sceneRef.current
         if (scene) {
           scene.setVisible(entry.isIntersecting && document.visibilityState === 'visible')
@@ -144,6 +147,7 @@ export default function AlturaCaso({ caso }: { caso: Caso }) {
     document.addEventListener('visibilitychange', onVisibility)
     return () => {
       disposed = true
+      bus.altura = false
       observer.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)
       sceneRef.current?.dispose()

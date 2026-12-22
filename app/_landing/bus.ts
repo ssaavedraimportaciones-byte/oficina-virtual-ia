@@ -37,6 +37,8 @@ export const bus = {
   truck: { t: 0, msgAt: [] as number[], who: [] as string[] },
   /** Lo mismo para la urgencia dental (world/dental.ts). */
   dental: { t: 0, msgAt: [] as number[], who: [] as string[] },
+  /** La escena de Altura está en pantalla (dibuja su propia GPU): el mundo de fondo baja su ritmo. */
+  altura: false,
   /** Carga del mundo, para la precarga (0 a 1). */
   load: 0,
   /** Lo que está bajo el mouse en la escena ('' si nada). */

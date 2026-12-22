@@ -4801,3 +4801,35 @@ html:not(.js-motion) .zv-fab {
     grid-template-columns: 1fr;
   }
 }
+
+/*
+ * Equipos que no son fuertes (tablets Android, GPUs integradas viejas): el mundo 3D se redibuja todo el
+ * tiempo detrás de la página, y cada backdrop-filter obliga a la GPU a difuminar lo de atrás en cada
+ * cuadro (son 9 paneles). Es lo que más pesa al hacer scroll en una tablet. Sin el desenfoque los paneles
+ * se ven casi igual porque ya tienen fondo oscuro; se les sube un poco la opacidad para mantener el contraste.
+ * También se saca el grano CSS animado (mezcla `overlay` sobre un lienzo vivo): el mundo trae su propio grano.
+ * `data-perf` lo pone world/index.ts según la tarjeta gráfica (ver world/device.ts).
+ */
+html[data-perf='low'] *,
+html[data-perf='low'] *::before,
+html[data-perf='low'] *::after,
+html[data-perf='mid'] *,
+html[data-perf='mid'] *::before,
+html[data-perf='mid'] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-perf='low'] .zv-grain,
+html[data-perf='mid'] .zv-grain {
+  display: none;
+}
+html[data-perf='low'] .zv-hero-side,
+html[data-perf='mid'] .zv-hero-side {
+  background: linear-gradient(160deg, rgba(5, 9, 19, 0.84), rgba(5, 9, 19, 0.7));
+}
+html[data-perf='low'] .zv-sub-k,
+html[data-perf='low'] .zv-altura-cap,
+html[data-perf='mid'] .zv-sub-k,
+html[data-perf='mid'] .zv-altura-cap {
+  background: rgba(5, 9, 19, 0.82);
+}

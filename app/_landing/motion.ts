@@ -1,6 +1,7 @@
 import { bus } from './bus'
 import { CHAPTERS, FLIGHTS, RAIL, STREET } from './data'
 import { CHAPTER_UNITS, buildNight } from './Stage'
+import { getDevice } from './world/device'
 
 /**
  * El director de scroll de toda la página: un solo scroll suave (Lenis) y
@@ -170,7 +171,7 @@ export async function initMotion(): Promise<() => void> {
 
   const build = () => {
     builtWidth = window.innerWidth
-    const lite = window.matchMedia('(max-width: 820px), (pointer: coarse)').matches
+    const lite = getDevice().tier !== 'high' || window.matchMedia('(max-width: 820px)').matches
     // Cada armado parte del estado inicial: los tweens registran sus valores desde acá.
     Object.assign(bus, { hero: 0, cam: 0, post: 0, shop: 0.3, owner: 1, ownerPhone: 0, anaPhone: 0, sold: 0, dawn: 0, rain: 0, signs: 0, beams: 0 })
     FLIGHTS.forEach((f) => (bus.fl[f.id] = 0))

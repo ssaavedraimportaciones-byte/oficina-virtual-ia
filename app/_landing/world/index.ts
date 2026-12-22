@@ -418,7 +418,11 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   })()
   // (Uno más arriba: si aquella vez fue un tropiezo puntual, se recupera; si no, baja en un segundo.)
   const first = fast ? 1 : 3
-  let quality = pinned ?? dev.__zvQuality ?? (remembered === undefined ? first : Math.min(first, remembered + 1))
+  let quality = pinned ?? dev.__zvQuality ?? (remembered === undefined ? first : Math.min(3, fast ? remembered : remembered + 1))
+  // Toma nítida: con el recorrido quieto, un equipo débil dibuja una vez a la resolución de su pantalla y
+  // la deja fija. En movimiento va liviano; la vista solo nota el detalle cuando se detiene.
+  let sharp = false
+  let sharpBudget = ((navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 4) > 4 ? 4e6 : 2.4e6
   // Hasta dónde puede bajar: en computadores no menos de 1 (se vería borroso en una pantalla grande);
   // en táctiles la nitidez del texto no cambia, y un fondo algo más suave es mejor que uno trabado.
   const floor = lite ? -1 : 1
@@ -433,8 +437,11 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   applyQuality()
   onRestored = () => {
     quality = Math.max(floor, Math.min(quality - 1, 2))
+    sharpBudget = Math.max(1.4e6, sharpBudget * 0.6)
     applyQuality()
     resize()
+    // Al perder el contexto el bucle se detuvo: sin esto la escena quedaba congelada para siempre
+    start()
   }
   let tall = false
   let sizedKey = ''
@@ -451,7 +458,10 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     // y también protege la memoria de video (que es lo que deja la pantalla en negro).
     const tierBudget = tier === 'high' ? (device.phone ? 2.6e6 : 7e6) : tier === 'mid' ? 2.8e6 : 1.5e6
     const budget = quality >= 3 ? tierBudget : Math.min(tierBudget, 2.6e6)
-    const dpr = Math.min(window.devicePixelRatio || 1, cap, Math.max(1, Math.sqrt(budget / (width * height))))
+    const native = window.devicePixelRatio || 1
+    const dpr = sharp
+      ? Math.min(native, 2.5, Math.sqrt(sharpBudget / (width * height)))
+      : Math.min(native, cap, Math.max(1, Math.sqrt(budget / (width * height))))
     // Sin cambios reales de tamaño (p. ej. la barra del navegador del celular), no se toca nada:
     // redimensionar el lienzo lo borra y se notaba como un parpadeo al hacer scroll.
     const key = `${width}x${height}@${dpr}`
@@ -493,7 +503,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   let raf = 0
   let last = performance.now()
   let running = false
-  const clock0 = last
+  let clock0 = last
   const pos = new THREE.Vector3()
   const tgt = new THREE.Vector3()
   const moonDir = new THREE.Vector3(-0.45, 0.8, -0.4).normalize()
@@ -503,6 +513,49 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
   // en una tableta de 120 Hz, saltarse uno de cada dos seguía pidiendo 60 por segundo.
   let pace = fast ? 33 : 0
   let still = 0
+  let signature = ''
+  let quietSince = last
+  let heldAt = 0
+  let touching = false
+  let redraw = false
+  // Todo lo que el scroll cambia en la escena: si no varía, la imagen puede quedar fija.
+  const sceneSignature = () =>
+    [bus.hero, bus.cam, bus.post, bus.dawn, bus.rain, bus.shop, bus.owner, bus.ownerPhone, bus.anaPhone, bus.sold, bus.signs, bus.beams, bus.truck.t, bus.dental.t, ...Object.values(bus.fl)]
+      .map((v) => Number(v).toFixed(3))
+      .join()
+  const onTouch = () => (touching = true)
+  const onTouchEnd = (e: TouchEvent) => (touching = e.touches.length > 0)
+  const onResized = () => (redraw = true)
+  if (fast) {
+    window.addEventListener('touchstart', onTouch, { passive: true })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    window.addEventListener('resize', onResized)
+    // Hojas y barandas: el recorte usa el suavizado de la pantalla en vez de cortar a píxel completo.
+    scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material
+      for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
+        if (!mat.alphaTest) continue
+        mat.alphaToCoverage = true
+        mat.transparent = false
+        mat.needsUpdate = true
+      }
+    })
+  }
+  /** Si la toma nítida le cuesta demasiado a este equipo, la próxima se pide más chica. */
+  const measureSharp = (from: number) => {
+    const gl = renderer.getContext() as WebGL2RenderingContext
+    const fence = gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    if (!fence) return
+    gl.flush()
+    const check = () => {
+      const state = gl.isContextLost() ? gl.WAIT_FAILED : gl.clientWaitSync(fence, 0, 0)
+      if (state === gl.TIMEOUT_EXPIRED && performance.now() - from < 3000) return void window.setTimeout(check, 16)
+      gl.deleteSync(fence)
+      if (performance.now() - from > 450) sharpBudget = Math.max(1.4e6, sharpBudget * 0.7)
+    }
+    window.setTimeout(check, 16)
+  }
 
   // ?perf=1 muestra un panel con los datos del equipo (para diagnosticar en una tablet real sin herramientas).
   const perfOn = new URLSearchParams(window.location.search).has('perf')
@@ -525,15 +578,36 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     // La escena de Altura, si está en pantalla, también dibuja: se reparte la GPU entre las dos.
     // Y en un equipo débil, con el scroll quieto, se dibuja menos (queda GPU para el resto de la página).
     const moving = Math.abs(target() - us) > 0.002
+    if (fast) {
+      const next = sceneSignature()
+      if (next !== signature || moving || touching || bus.rain > 0.01) quietSince = now
+      signature = next
+      const quiet = now - quietSince > 350
+      if (sharp && quiet && !redraw) {
+        raf = requestAnimationFrame(frame)
+        return
+      }
+      redraw = false
+      if (quiet !== sharp) {
+        sharp = quiet
+        if (sharp) heldAt = now
+        else {
+          // El tiempo de la escena no corrió mientras estuvo fija: sigue desde donde quedó, sin salto.
+          clock0 += now - heldAt
+          last = now - pace
+        }
+        resize()
+      }
+    }
     const wait = fast && bus.altura ? (moving ? 50 : 120) : fast && still > 1 && !moving ? 66 : bus.altura && tier !== 'high' ? 33 : pace
-    if (now - last < wait - 5) {
+    if (!sharp && now - last < wait - 5) {
       raf = requestAnimationFrame(frame)
       return
     }
     const rawDt = (now - last) / 1000
     const dt = Math.min(0.05, rawDt)
     last = now
-    const t = (now - clock0) / 1000
+    const t = ((sharp ? heldAt : now) - clock0) / 1000
 
     // Para grabar el recorrido cuadro a cuadro en desarrollo: la cámara salta al plano exacto.
     const snap = process.env.NODE_ENV !== 'production' && (window as unknown as { __zvSnap?: boolean }).__zvSnap
@@ -629,7 +703,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     // o dos de una vez si va muy lejos. Al final, 30 cuadros parejos en vez de tirones.
     const governed = dev.__zvQuality === undefined && pinned === undefined
     // Solo cuenta al ritmo normal: en reposo se dibuja menos a propósito y eso no es lentitud.
-    if (wait !== pace) {
+    if (sharp || wait !== pace) {
       slow = Math.max(pace, 16)
       settled = Math.min(settled, 0.6)
     } else if (governed && rawDt < 2.5 && !document.hidden) {
@@ -650,7 +724,8 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
           // Sin almacenamiento, la próxima visita se mide de nuevo.
         }
       }
-      if (settled > 1.2 && slow > goal * 1.4) {
+      // Recién subido se exige más: si no mantiene la fluidez, se devuelve.
+      if (settled > 1.2 && slow > goal * (lastWasUp ? 1.2 : 1.4)) {
         if (quality > floor) {
           // Si recién había subido y vuelve a no dar, ese escalón queda vedado.
           if (lastWasUp) ceiling = quality - 1
@@ -661,11 +736,11 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
           settled = 0
           slow = 33
         }
-      } else if (quality < ceiling && pace === 0) {
-        // ~6 s seguidos holgados: se sube un escalón. Solo a ritmo libre: con el ritmo topado no se
-        // puede saber si sobra capacidad.
-        smooth = slow < 20 ? smooth + rawDt : 0
-        if (smooth > 6) {
+      } else if (quality < ceiling) {
+        // Varios segundos seguidos holgados: se prueba un escalón más arriba. Con el ritmo topado no se
+        // ve cuánto sobra, así que se prueba y, si no da, se devuelve en un segundo y no se insiste.
+        smooth = slow < (pace ? pace * 1.12 : 20) ? smooth + rawDt : 0
+        if (smooth > (pace ? 3 : 6)) {
           lastWasUp = true
           change(quality + 1)
         }
@@ -680,20 +755,21 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     else renderer.render(scene, camera)
     if (perfEl) {
       perfN += 1
-      if (now - perfT > 500) {
+      if (now - perfT > 500 || sharp) {
         const info = renderer.info
         const fps = (perfN * 1000) / Math.max(1, now - perfT)
         perfEl.textContent =
           `ZeroVisto perf · tier ${tier}${lite ? ' · lite' : ''}\n` +
           `${device.gpu || 'gpu ?'}\n` +
           `fps ${fps.toFixed(1)} · real ${(1000 / fps).toFixed(0)} ms · cuadro ${slow.toFixed(0)} ms · ritmo ${wait || 'libre'}\n` +
-          `calidad ${quality} · dpr ${renderer.getPixelRatio().toFixed(2)} · ${width}x${height}\n` +
+          `calidad ${quality}${sharp ? ' · nítida' : ''} · dpr ${renderer.getPixelRatio().toFixed(2)} · ${width}x${height}\n` +
           `llamadas ${info.render.calls} · triángulos ${(info.render.triangles / 1000).toFixed(0)}k\n` +
           `geometrías ${info.memory.geometries} · texturas ${info.memory.textures}`
         perfT = now
         perfN = 0
       }
     }
+    if (sharp) measureSharp(now)
     if (firstFrame) {
       firstFrame = false
       bus.load = 1
@@ -707,6 +783,7 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     if (running || document.hidden) return
     running = true
     last = performance.now()
+    redraw = true
     raf = requestAnimationFrame(frame)
   }
   const stop = () => {
@@ -727,6 +804,10 @@ export async function createWorld(canvas: HTMLCanvasElement, bus: typeof Bus): P
     stop()
     document.removeEventListener('visibilitychange', onVisibility)
     window.removeEventListener('resize', resize)
+    window.removeEventListener('touchstart', onTouch)
+    window.removeEventListener('touchend', onTouchEnd)
+    window.removeEventListener('touchcancel', onTouchEnd)
+    window.removeEventListener('resize', onResized)
     window.removeEventListener('pointermove', onPointer)
     document.documentElement.removeEventListener('pointerleave', onLeave)
     canvas.removeEventListener('webglcontextlost', onLost)

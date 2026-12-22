@@ -225,7 +225,7 @@ function gradePass(): ShaderPass {
 export function createAlturaScene(canvas: HTMLCanvasElement, opts: { motion: boolean; lite: boolean; fast?: boolean }): AlturaScene {
   const { lite, fast = false } = opts
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: fast, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, fast ? 1 : lite ? 1.25 : 2))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, fast ? 1.5 : lite ? 1.25 : 2))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.0
